@@ -15,6 +15,11 @@ run/main_scene="uid://by236q5iotngh"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
 
+[autoload]
+
+EventBus="*uid://dott02igfn28c"
+GameManager="*uid://bb8v6f0bfhmes"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
