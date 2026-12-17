@@ -56,6 +56,19 @@ func is_working(player: PlayerState) -> bool:
 	return player.alive or player.ability.works_when_dead()
 
 
+## Whether [param player] wakes and uses their ability tonight. A hexed info ability
+## still acts ([method tell] may make what it learns false); any other hexed ability doesn't.
+## Not the same as [method is_working], which says whether an ability affects queries.
+func can_act(player: PlayerState) -> bool:
+	if player.departed:
+		return false
+	if not (player.alive or player.ability.works_when_dead()):
+		return false
+	if player.has_status(Statuses.POISONED):
+		return player.ability.gives_info()
+	return true
+
+
 ## The script's [RoleDef] for [param role_id], or null if it isn't on the script.
 func script_role(role_id: StringName) -> RoleDef:
 	for r in script_roles:
@@ -130,6 +143,7 @@ func end_night() -> void:
 	day_number += 1
 
 
+## Wakes players in night order. Gate each one with [method can_act], not [method is_working].
 func run_night(choices: Dictionary) -> void:
 	pass
 
