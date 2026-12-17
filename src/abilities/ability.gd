@@ -1,0 +1,52 @@
+class_name Ability
+extends Resource
+
+class Connection:
+	var sig: Signal
+	var handler: Callable
+
+	func _init(p_sig: Signal, p_handler: Callable) -> void:
+		self.sig = p_sig
+		self.handler = p_handler
+
+var me: PlayerState
+var _connections: Array[Connection] = []
+
+##How many players this ability picks at night.
+func target_count() -> int:
+	return 0
+
+
+##Whether [param _target] is a legal pick tonight.
+func can_target(_target: PlayerState) -> bool:
+	return true
+
+## True for abilities that only learn things. A hexed info ability still acts,
+## but what it learns may be false. Any other hexed ability fails.
+func gives_info() -> bool:
+	return false
+
+## True if the ability keeps working after death.
+func works_when_dead() -> bool:
+	return false
+
+
+func act(_target: Array[PlayerState]) -> void:
+	pass
+
+func modify(_query: Query) -> void:
+	pass
+
+func connect_signals() -> void:
+	pass
+
+func listen(sig: Signal, handler: Callable) -> void:
+	sig.connect(handler)
+	_connections.append(Connection.new(sig, handler))
+
+func stop_listening() -> void:
+	for c in _connections:
+		if c.sig.is_connected(c.handler):
+			c.sig.disconnect(c.handler)
+
+	_connections.clear()
