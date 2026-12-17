@@ -56,6 +56,14 @@ func is_working(player: PlayerState) -> bool:
 	return player.alive or player.ability.works_when_dead()
 
 
+## The script's [RoleDef] for [param role_id], or null if it isn't on the script.
+func script_role(role_id: StringName) -> RoleDef:
+	for r in script_roles:
+		if r.id == role_id:
+			return r
+	return null
+
+
 func ask(query: Query) -> Query:
 	for p in players:
 		if is_working(p):
