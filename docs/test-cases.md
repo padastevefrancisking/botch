@@ -1,295 +1,233 @@
 # Botch: Test Cases
 
-Status: **v0.1**. Covers only code that is implemented today. Features that are still stubs or
-not started (e.g. `GameState.living_players`, night resolution, voting, win checks, lobby,
-movement, voice) get test cases when they are built.
+Status: **v0.2**. Rewritten for the autoload + EventBus layout (`src/autoloads`, `src/rules`,
+`src/info`, …). The v0.1 cases covered the old DDD layer, which was removed. Their history is
+kept in the run log (§4).
 
-**Naming:** `test_<case id>_<req id>_<description>`. The requirement part is only there when
-the case checks a rule from [rules.md](rules.md) or [requirements.md](requirements.md) (see
-requirements.md §7). For example, `test_ut_player_08_rule_40_not_in_play_when_dead` is case
-UT-PLAYER-08 and backs RULE-40. Searching for either ID finds the case here and the code in
+**What gets a test.** A case must back a rule or requirement in [rules.md](rules.md),
+[requirements.md](requirements.md) or [roster-draft.md](roster-draft.md), or guard an edge case
+where a bug would go unnoticed. Constructors that store fields, defaults, id formats, engine
+behaviour (signals emit, scripts parse, scenes load) and stubs don't get tests. Tests are written
+against the **docs**: when the code disagrees, the test fails and the mismatch is listed under
+Defects (§5) until it's fixed.
+
+**Naming:** `test_<case id>_<req id>_<description>`. The requirement part is only there when the
+case checks a rule (see requirements.md §7). For example, `test_ut_win_02_rule_40_good_wins_when_fiend_departs`
+is case UT-WIN-02 and backs RULE-40. Searching for either ID finds the case here and the code in
 `test/`. The **Req** column lists the requirement, or a section (§) for context only.
 
-**Layers** follow the README: `test/unit` is pure logic with no scene tree,
-`test/integration` puts nodes or scenes in the tree, and `test/e2e` boots the main scene.
+**Layers:** `test/unit` is pure logic that doesn't touch the autoloads. `test/integration` goes
+through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game (none yet, §3).
 
-Tests are role-agnostic: they build players from made-up fixture roles
-(`test/support/fixtures.gd`), not from the real role list.
+Tests are role-agnostic where they can be: they build players from made-up fixture roles and
+fixture abilities that copy a documented role's pattern (`test/support/fixtures.gd`). Night order
+(UT-NIGHT) and the Librarian (IT-LIB) use real role ids, because the behaviour is defined per role.
 
 **Result legend:** Pass · Fail (reason) · Not run
 
 How to run (from the project folder):
 
 ```powershell
-& "D:\GameDev\Godot Releases\Releases\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe" --headless -s addons/gut/gut_cmdln.gd -gdir=res://test/unit
+& "D:\GameDev\Godot Releases\Releases\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe" --headless -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json -gexit
 ```
 
-Swap `test/unit` for `test/integration` or `test/e2e` to run the other layers.
+Use `-gdir=res://test/unit -ginclude_subdirs` instead of `-gconfig` to run one layer. After adding
+a new `class_name`, run the same exe with `--headless --import` once so Godot registers it.
 
 ---
 
 ## 1. Unit tests (`test/unit`)
 
-Pure logic, no scene tree.
+### 1.1 Win check (`src/rules/win_check.gd`): `test/unit/rules/test_win_check.gd`
 
-### 1.1 Teams (`constants/players/teams.gd`): `test/unit/constants/test_teams.gd`
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-TEAM-01 | §1 | Good teams are not evil | Call `Teams.is_evil` with `TOWNSFOLK`, then `OUTSIDER` | Returns `false` for both | Pass |
-| UT-TEAM-02 | §1 | Evil teams are evil | Call `Teams.is_evil` with `MINION`, then `DEMON` | Returns `true` for both | Pass |
-| UT-TEAM-03 | | Team id format | Call `Teams.get_id` for every `Kind` | Returns `TEAM_` + the upper-case kind name (e.g. `TEAM_MINION`) | Pass |
-| UT-TEAM-04 | | Team ids are unique | Collect `get_id` for every `Kind` | No two kinds share an id | Pass |
-| UT-TEAM-05 | | Team id is a StringName | Call `Teams.get_id(TOWNSFOLK)` | Return type is `StringName` | Pass |
-
-### 1.2 Role ids (`constants/players/roles.gd`): `test/unit/constants/test_roles.gd`
-
-Generic checks on the id list only, no role behaviour.
+Seat 0 is the Fiend (Demon) in every game.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-ROLEID-01 | | Ids are not empty | Read every constant in `Roles` | Every value is a non-empty string | Pass |
-| UT-ROLEID-02 | | Ids are unique | Read every constant in `Roles` | No two constants share a value | Pass |
-| UT-ROLEID-03 | | Ids use the `ROLE_` prefix | Read every constant in `Roles` | Every value starts with `ROLE_` | Pass |
-| UT-ROLEID-04 | | Id format | Read every constant in `Roles` | Every value matches `^ROLE_[A-Z]+$` (upper case, no spaces) | Pass |
+| UT-WIN-01 | RULE-30 | Fiend dies | 5 players; Fiend dead | GOOD | Pass |
+| UT-WIN-02 | RULE-40 | Fiend departs | Fiend departed (still `alive`) | GOOD | Pass |
+| UT-WIN-03 | RULE-31 | Two living with the Fiend | Seats 1–3 dead | EVIL | Pass |
+| UT-WIN-04 | RULE-31 | Three living isn't the end | Seats 1–2 dead | NONE | Pass |
+| UT-WIN-05 | RULE-32 | Both conditions at once | Fiend dies, leaving 2 living | GOOD | Pass |
+| UT-WIN-06 | RULE-40 | Departed aren't living | 2 departed, 1 dead; Fiend + 1 in play | EVIL | Pass |
 
-### 1.3 Night order data (`src/logic/rules/night_order.gd`): `test/unit/rules/test_night_order.gd`
-
-Checks the lists are well formed. Waking roles is not built, so it isn't tested.
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-NIGHT-01 | §8 | First night has no duplicates | Read `NightOrder.FIRST_NIGHT` | Each role id appears once | Pass |
-| UT-NIGHT-02 | §8 | Other nights have no duplicates | Read `NightOrder.OTHER_NIGHTS` | Each role id appears once | Pass |
-| UT-NIGHT-03 | §8 | Every entry is a known role | Check each entry of both lists against the `Roles` constants | Every entry is a defined role id | Pass |
-| UT-NIGHT-04 | §8 | Lists are not empty | Read both lists | Both have at least one entry | Pass |
-
-### 1.4 RoleDef (`src/logic/model/role_def.gd`): `test/unit/model/test_role_def.gd`
+### 1.2 Voting (`src/rules/voting.gd`): `test/unit/rules/test_voting.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-ROLEDEF-01 | | Constructor stores fields | `RoleDef.new(&"ROLE_X", "X", MINION, ability)` | `id`, `display_name`, `team`, `ability` equal the arguments | Pass |
-| UT-ROLEDEF-02 | | Null ability allowed | `RoleDef.new(..., null)` | Object is created, `ability` is `null` | Pass |
-| UT-ROLEDEF-03 | | Each team can be stored | Build one role per `Kind` | `team` equals the kind passed in | Pass |
+| UT-VOTE-01 | RULE-24 | Half, rounded up | `needed(n)` for 5, 6, 7, 15 | 3, 3, 4, 8 | Pass |
+| UT-VOTE-02 | RULE-24 | Below the threshold | 2 votes, 5 living, no earlier nomination | Not on the block | Pass |
+| UT-VOTE-03 | RULE-24 | Beats the earlier best | 4 votes after an earlier 3 | On the block | Pass |
+| UT-VOTE-04 | RULE-25 | Ties the earlier best | 3 votes after an earlier 3 | Not on the block | Pass |
 
-### 1.5 PlayerState (`src/logic/model/player_state.gd`): `test/unit/model/test_player_state.gd`
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-PLAYER-01 | | Constructor stores fields | `PlayerState.new(&"p1", "Ann", 3, role, shown)` | `id`, `username`, `seat_no`, `role`, `shown_role` equal the arguments | Pass |
-| UT-PLAYER-02 | §2 | Defaults for a new player | Create a player | `alive` true, `has_last_vote` true, `departed` false, `statuses` empty | Pass |
-| UT-PLAYER-03 | | Missing status is false | `has_status(&"hexed")` on a new player | `false` | Pass |
-| UT-PLAYER-04 | | Set status is true | `statuses[&"hexed"] = true`, then `has_status(&"hexed")` | `true` | Pass |
-| UT-PLAYER-05 | | Cleared status is false | `statuses[&"hexed"] = false`, then `has_status(&"hexed")` | `false` | Pass |
-| UT-PLAYER-06 | | Statuses are independent | Set `hexed`, query `protected` | `protected` is `false` | Pass |
-| UT-PLAYER-07 | RULE-40 | In play: alive, not departed | Default player | `is_in_play()` is `true` | Pass |
-| UT-PLAYER-08 | RULE-40 | Not in play: dead | `alive = false` | `is_in_play()` is `false` | Pass |
-| UT-PLAYER-09 | RULE-40 | Not in play: departed | `departed = true` | `is_in_play()` is `false` | Pass |
-| UT-PLAYER-10 | RULE-40 | Not in play: dead and departed | `alive = false`, `departed = true` | `is_in_play()` is `false` | Pass |
-| UT-PLAYER-11 | RULE-08 | Shown role can differ from role | Create with different `role` and `shown_role` | Both are kept as given | Pass |
-| UT-PLAYER-12 | | Players don't share statuses | Two players; set a status on one | The other has no statuses | Pass |
-
-### 1.6 GameState: defaults and lookup (`src/logic/model/game_state.gd`): `test/unit/model/test_game_state.gd`
+### 1.3 Who may vote (`src/queries/vote_query.gd`): `test/unit/queries/test_vote_query.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-STATE-01 | §4 | Defaults for a new game | `GameState.new()` | `phase` SETUP, `day_number` 0, `night_number` 0, `result` null, no players | Pass |
-| UT-STATE-02 | | Find player by id | 5-player game; `find_player_by_id(&"p2")` | Returns the player in seat 2 | Pass |
-| UT-STATE-03 | | Unknown id | `find_player_by_id(&"nobody")` | `null` | Pass |
-| UT-STATE-04 | | Empty game | New state; `find_player_by_id(&"p0")` | `null` | Pass |
-| UT-STATE-05 | | Duplicate ids | Two players with id `p0` | Returns the first one in the list | Pass |
-| UT-STATE-06 | | Lookup finds dead players | Kill p2; look it up | Still returns p2 | Pass |
+| UT-VQ-01 | RULE-22 | Living player | New query for a living player | Allowed, weight 1 | Pass |
+| UT-VQ-02 | RULE-23 | Dead, last vote unused | Dead player | Allowed | Pass |
+| UT-VQ-03 | RULE-23 | Dead, last vote spent | Dead, `has_ghost_vote = false` | Not allowed | Pass |
+| UT-VQ-04 | RULE-40 | Departed | Departed, last vote unused | Not allowed | Pass |
 
-### 1.7 GameState: living neighbours: `test/unit/model/test_game_state_neighbours.gd`
+### 1.4 Living neighbours (`src/rules/seating.gd`): `test/unit/rules/test_seating.gd`
 
-Seats form a ring. A neighbour is the nearest **in-play** player on each side.
+The Lamplighter (rules.md §7) counts a player and their two living neighbours.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-STATE-07 | §7 | Middle seat, all alive | 5 players; neighbours of seat 2 | Seats 1 and 3 | Pass |
-| UT-STATE-08 | §7 | Wraps around the ring | 5 players; neighbours of seat 0 | Seats 4 and 1 | Pass |
-| UT-STATE-09 | §7 | Last seat wraps to first | 5 players; neighbours of seat 4 | Seats 3 and 0 | Pass |
-| UT-STATE-10 | | Uses seat order, not list order | Add players in shuffled order; neighbours of seat 2 | Seats 1 and 3 | Pass |
-| UT-STATE-11 | §7 | Skips a dead player | Kill seat 3; neighbours of seat 2 | Seats 1 and 4 | Pass |
-| UT-STATE-12 | RULE-40 | Skips a departed player | Seat 1 departed; neighbours of seat 2 | Seats 0 and 3 | Pass |
-| UT-STATE-13 | §7 | Skips several in a row | 7 players; kill seats 3, 4, 5; neighbours of seat 2 | Seats 1 and 6 | Pass |
-| UT-STATE-14 | | Two players in play | 5 players, only seats 0 and 2 alive; neighbours of seat 0 | Exactly one neighbour, seat 2, listed once | Pass |
-| UT-STATE-15 | | Nobody else in play | Everyone except seat 0 dead | Empty list | Pass |
-| UT-STATE-16 | | One-player game | 1 player | Empty list | Pass |
-| UT-STATE-17 | | Target is dead | Kill seat 2; neighbours of seat 2 | Still seats 1 and 3 | Pass |
-| UT-STATE-18 | | Does not reorder players | Shuffled players; call `living_neighbours` | `players` keeps its original order | Pass |
-| UT-STATE-19 | | Never includes the target | Every seat of a 5-player game | The player is never in its own list | Pass |
-| UT-STATE-20 | | At most two neighbours | Every seat of a 9-player game | List size is 2 | Pass |
+| UT-SEAT-01 | §7 | Wraps around | 5 players; seats 0 and 4 | {1, 4} and {0, 3} | Pass |
+| UT-SEAT-02 | §7, RULE-40 | Skips dead and departed | 7 players; seats 3–4 dead, 5 departed; seat 2 | {1, 6} | Pass |
+| UT-SEAT-03 | | Two in play | Only seats 0 and 2 in play | Seat 2, listed once | Pass |
+| UT-SEAT-04 | | Nobody else | Only seat 0 in play | Empty | Pass |
+| UT-SEAT-05 | §7 | Dead player chosen | Seat 2 dead; its neighbours | {1, 3} | Pass |
+| UT-SEAT-06 | | Not in the game | A player who isn't in the list | Empty (was O-1) | Pass |
 
-### 1.8 Reveals (`src/logic/info/reveal/*`): `test/unit/info/test_reveals.gd`
+### 1.5 Night order (`src/rules/night_order.gd`): `test/unit/rules/test_night_order.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-REVEAL-01 | | Role reveal kind | `RoleReveal.new(&"ROLE_A").kind()` | `RevealKind.ROLE` | Pass |
-| UT-REVEAL-02 | | Role reveal id | `RoleReveal.new(&"ROLE_A").id()` | `&"ROLE_A"` | Pass |
-| UT-REVEAL-03 | | Role reveal matches same role | Player with role `ROLE_A` | `matches` is `true` | Pass |
-| UT-REVEAL-04 | | Role reveal rejects other role | Player with role `ROLE_B` | `matches` is `false` | Pass |
-| UT-REVEAL-05 | RULE-08 | Role reveal uses real role | Player: real `ROLE_A`, shown `ROLE_B` | `RoleReveal(ROLE_A)` matches, `RoleReveal(ROLE_B)` does not | Pass |
-| UT-REVEAL-06 | | Team reveal kind | `TeamReveal.new(MINION).kind()` | `RevealKind.TEAM` | Pass |
-| UT-REVEAL-07 | | Team reveal id | `TeamReveal.new(k).id()` for every kind | Equals `Teams.get_id(k)` | Pass |
-| UT-REVEAL-08 | | Team reveal matches same team | Minion player; `TeamReveal(MINION)` | `true` | Pass |
-| UT-REVEAL-09 | | Team reveal rejects other team | Townsfolk player; `TeamReveal(MINION)` | `false` | Pass |
-| UT-REVEAL-10 | RULE-08 | Team reveal uses real team | Real Outsider, shown Townsfolk | `TeamReveal(OUTSIDER)` matches, `TeamReveal(TOWNSFOLK)` does not | Pass |
-| UT-REVEAL-11 | | Reveals are a `Reveal` | Create one of each | Both are `Reveal` instances | Pass |
+| UT-NIGHT-01 | §8 | Night order, not seat order | Seats: Butler, Librarian, Poisoner; first night | Poisoner, Librarian, Butler | Pass |
+| UT-NIGHT-02 | ST-06 | Skips who can't wake | Poisoner dead, Librarian departed, Soldier (never wakes), Empath | Only Empath | Pass |
+| UT-NIGHT-03 | RULE-08 | Wakes as the shown role | Drunk shown as Librarian, with Chef and Washerwoman | Washerwoman, Drunk, Chef | Pass |
+| UT-NIGHT-04 | §8 | First vs other nights | Monk and Librarian | First night: Librarian. Other nights: Monk | Pass |
+| UT-NIGHT-05 | §8 | Works when dead | Dead Ravenkeeper whose ability works when dead; other night | Wakes | **Fail (D-2)** |
 
-### 1.9 GameResult (`src/logic/info/result/game_result.gd`): `test/unit/info/test_game_result.gd`
+### 1.6 Team counts (`constants/distribution.gd`): `test/unit/constants/test_distribution.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-RESULT-01 | | Good win stores winners | `GameResult.new(true, [p0, p1])` | `good_won` true, `winners` is `[p0, p1]` | Pass |
-| UT-RESULT-02 | | Evil win stores winners | `GameResult.new(false, [p2])` | `good_won` false, `winners` is `[p2]` | Pass |
-| UT-RESULT-03 | | Empty winners allowed | `GameResult.new(true, [])` | `winners` is empty | Pass |
-
-### 1.10 PlayerView entry (`src/logic/model/player_view.gd`): `test/unit/model/test_player_view_entry.gd`
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-VIEW-01 | NET-07 | No reveal: empty id | `PlayerEntry` with no reveal; `reveal_id()` | `&""` | Pass |
-| UT-VIEW-02 | NET-07 | No reveal: empty kind | `PlayerEntry` with no reveal; `reveal_kind()` | `&""` | Pass |
-| UT-VIEW-03 | | Role reveal passes through | Entry with `RoleReveal(ROLE_A)` | `reveal_id` `ROLE_A`, `reveal_kind` `role` | Pass |
-| UT-VIEW-04 | | Team reveal passes through | Entry with `TeamReveal(MINION)` | `reveal_id` `TEAM_MINION`, `reveal_kind` `team` | Pass |
-
-### 1.11 Health (`src/logic/health.gd`): `test/unit/test_health.gd`
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-HEALTH-01 | | Starts at max | `Health.new(100)` | `current` is 100 | Pass |
-| UT-HEALTH-02 | | Damage reduces health | `take_damage(30)` | `current` is 70 | Pass |
-| UT-HEALTH-03 | | Floors at zero | `take_damage(999)` | `current` is 0 | Pass |
-| UT-HEALTH-04 | | Heal capped at max | `take_damage(10)`, `heal(50)` | `current` is 100 | Pass |
-| UT-HEALTH-05 | | Zero/negative ignored | `take_damage(n)`, `heal(n)` for n in -5, 0 | `current` stays 100 | Pass |
-| UT-HEALTH-06 | | `died` emitted once | `take_damage(100)`, `take_damage(10)` | `died` emitted exactly once | Pass |
-| UT-HEALTH-07 | | No healing when dead | `take_damage(100)`, `heal(50)` | Still dead | Pass |
-| UT-HEALTH-08 | | `changed` carries values | `take_damage(30)` | `changed` emitted with `(70, 100)` | Pass |
-| UT-HEALTH-09 | | Max is at least 1 | `Health.new(n)` for n in 0, -10 | `maximum` and `current` are 1 | Pass |
-| UT-HEALTH-10 | | Ignored amounts emit nothing | `take_damage(0)`, `heal(-5)` | `changed` not emitted | Pass |
-| UT-HEALTH-11 | | Alive at start | `Health.new(100)` | `is_dead()` false | Pass |
-
-### 1.12 PlayerView: who sees what: `test/unit/model/test_player_view.gd`
-
-Fixture game: seat 0 Demon, seats 1–2 Minions, seat 3 Outsider, seats 4–6 Townsfolk.
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-VIEW-05 | NET-07 | One entry per player | Build view for seat 4 | 7 entries; `observer_id` is `p4` | Pass |
-| UT-VIEW-06 | | Public fields copied | Kill seat 5, depart seat 6; build view | Each entry has the right id, username, seat, alive, departed | Pass |
-| UT-VIEW-07 | LOB-07 | Player sees own role | Build view for seat 4 | Own entry is `RoleReveal` of own role | Pass |
-| UT-VIEW-08 | RULE-08 | Player sees shown role, not real role | Seat 3: real Outsider, shown a Townsfolk role; build view for seat 3 | Own entry shows the shown role id | Pass |
-| UT-VIEW-09 | NET-07 | Townsfolk sees no one else | Build view for seat 4 | Every other entry has no reveal | Pass |
-| UT-VIEW-10 | NET-07 | Outsider sees no one else | Build view for seat 3 | Every other entry has no reveal | Pass |
-| UT-VIEW-11 | RULE-10 | Demon sees Minions as team only | Build view for seat 0 | Seats 1–2 are `TeamReveal(MINION)` | Pass |
-| UT-VIEW-12 | RULE-10 | Minion sees the Demon's role | Build view for seat 1 | Seat 0 is `RoleReveal` of the Demon's role | Pass |
-| UT-VIEW-13 | RULE-10 | Minion sees other Minion as team | Build view for seat 1 | Seat 2 is `TeamReveal(MINION)` | Pass |
-| UT-VIEW-14 | NET-07 | Evil sees no good roles | Build views for seats 0 and 1 | Seats 3–6 have no reveal | Pass |
-| UT-VIEW-15 | | Reveals are true | Build view for each evil player | Every reveal `matches` the player it is attached to | Pass |
-| UT-VIEW-16 | RULE-10 | Dead evil still known | Kill seat 2; build view for seat 0 | Seat 2 still `TeamReveal(MINION)`, `is_alive` false | Pass |
-| UT-VIEW-17 | | Building a view changes nothing | Build views for every player | Game state players unchanged (order, alive, departed, statuses) | Pass |
-| UT-VIEW-18 | NET-07 | Views are separate | Build views for seats 0 and 4 | They don't share entry objects | Pass |
-
-### 1.13 Seating over a game: `test/unit/model/test_seating.gd`
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-SEAT-01 | §7 | Neighbours update as players die | 7 players; kill seats 1, 6, 2, 5 one at a time; check seat 0 after each | Seat 0's neighbours move outward each step | Pass |
-| UT-SEAT-02 | RULE-40 | Departed counts like dead | Same game twice: once killing seat 1, once departing it | Seat 0's neighbours are the same both times | Pass |
-| UT-SEAT-03 | | Neighbours are mutual | 9 players with some dead; for every in-play pair | If A lists B, B lists A | Pass |
-| UT-SEAT-04 | | Revived player is a neighbour again | Kill seat 1, then set `alive = true` | Seat 0's neighbours include seat 1 again | Pass |
-
-### 1.14 Reveals over a game: `test/unit/info/test_reveals_in_game.gd`
-
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| UT-REVEAL-12 | | Team reveal counts | 7-player fixture game; for each kind count players `TeamReveal(kind)` matches | Counts are 3 Townsfolk, 1 Outsider, 2 Minion, 1 Demon | Pass |
-| UT-REVEAL-13 | | Role reveal hits one player | For each player, test `RoleReveal(player.role.id)` on everyone | Matches exactly that player | Pass |
-| UT-REVEAL-14 | | Exactly one Demon | Count `TeamReveal(DEMON)` matches | 1 | Pass |
+| UT-DIST-01 | RULE-03 | Rows add up | Every row | One row each for 5–15; each sums to its player count | Pass |
+| UT-DIST-02 | RULE-06 | One Fiend | Every row | Demon count is 1 | Pass |
+| UT-DIST-03 | RULE-03 | Matches the rules table | Every row vs rules.md (Village → townsfolk, Strays → outsider, Cultists → minion) | Equal | **Fail (D-1)** |
 
 ---
 
 ## 2. Integration tests (`test/integration`)
 
-Nodes and scenes in the scene tree.
+Each test starts a game with `GameManager.setup` and calls `GameManager.reset()` afterwards.
 
-### 2.1 Project loads: `test/integration/test_project_loads.gd`
+### 2.1 Kills (`GameManager.kill`): `test/integration/test_kill.gd`
 
-| Test ID | Req | Title | Steps | Expected behaviour | Result |
-| --- | --- | --- | --- | --- | --- |
-| IT-LOAD-01 | | All scripts load | Walk `res://src` and `res://constants`; `load()` every `.gd` | Every script loads (no parse errors) | Pass |
-| IT-LOAD-02 | | All scenes instantiate | Walk `res://scenes`; load and instantiate every `.tscn` | Every scene loads and instantiates | Pass |
-
-### 2.2 Health component: `test/integration/test_health_component.gd`
+Seat 0 is the Fiend, seat 1 the target.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-HEALTH-01 | | Health built from export | Add component with `max_health = 10` | `health.maximum` is 10 | Pass |
-| IT-HEALTH-02 | | Lethal damage emits `died` | `take_damage(10)` | `died` emitted | Pass |
-| IT-HEALTH-03 | | Lethal damage frees owner | `take_damage(10)`, wait 2 frames | Parent node is freed | Pass |
-| IT-HEALTH-04 | | Non-lethal damage keeps owner | `take_damage(5)`, wait 2 frames | Parent still valid, `died` not emitted | Pass |
+| IT-KILL-01 | §7 Fiend | Fiend attack | Demon kill on seat 1 | Dead; `player_died(p1, DEMON)` once | Pass |
+| IT-KILL-02 | §7 Warden | Protected | Seat 1 PROTECTED; Demon kill | Alive; no `player_died` | Pass |
+| IT-KILL-03 | RULE-26 | Protection vs execution | Seat 1 PROTECTED; execution | Dead | Pass |
+| IT-KILL-04 | §7 Sentinel | Attack prevented | Seat 1 has a preventing ability; Demon kill | Alive; no `player_died` | Pass |
+| IT-KILL-05 | Glossary "Hexed" | Hexed prevention fails | Same, seat 1 hexed | Dead | Pass |
+| IT-KILL-06 | | Not in play | Kill seat 1 twice; kill departed seat 2 | One `player_died`; seat 2 untouched | Pass |
+
+### 2.2 What information sees (`Reveal`, `ApparentRoleQuery`): `test/integration/test_reveals.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-REVEAL-01 | RULE-08 | Real role, not shown role | Outsider shown as a Townsfolk role | Role/Team reveals and `Reveal.of` use the real role | Pass |
+| IT-REVEAL-02 | RULE-50 | Registers as another role | Minion with a register-as-Village ability (Mimic pattern) | Matches that role, Townsfolk and good; `Reveal.of` gives it | Pass |
+| IT-REVEAL-03 | Glossary "Hexed" | Hexed register-as fails | Same Minion, hexed | Registers as the real role and evil | Pass |
+
+### 2.3 Telling information (`GameManager.tell`, `CountInfo`): `test/integration/test_tell.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-TELL-01 | RULE-50 | Healthy gets the truth | Tell a healthy player a count | Storyteller not asked; that info is emitted | Pass |
+| IT-TELL-02 | RULE-50 | Hexed gets the Storyteller's pick | Tell a hexed player | Asked once (IMPAIRED_INFO); options start with the truth; the pick is emitted | Pass |
+| IT-TELL-03 | §7 Lamplighter | False counts in range | Evil count among 3 players, true count 1 | False counts are exactly 0, 2, 3 | Pass |
+
+### 2.4 Who wakes (`GameManager.can_act`): `test/integration/test_can_act.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-ACT-01 | Glossary "Hexed" | Hexed info still acts | Hex an info ability and a plain one | `can_act` true / false; `is_working` false for both | Pass |
+| IT-ACT-02 | §8 | Dead players | Dead plain; dead works-when-dead; departed works-when-dead | false / true / false | Pass |
+
+### 2.5 Ability copies (`GameManager.add_player`, `Ability.listen`): `test/integration/test_ability_lifecycle.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-ABIL-01 | | One copy per player | Two players share one RoleDef | Separate copies, not the RoleDef's; `me` is each owner | Pass |
+| IT-ABIL-02 | | No leaks between games | A listening ability hears a death; reset; new game, another death | The old copy hears nothing more | Pass |
+
+### 2.6 Librarian (`LibrarianAbility`, `OneOfInfo`): `test/integration/test_librarian.gd`
+
+BotC Librarian: "one of these two players is a particular Outsider, or none are in play". It
+fills the "pinpoint info" gap in roster-draft §2 (not in rules.md yet, see O-3).
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-LIB-01 | | Outsider plus a decoy | Librarian, Washerwoman, Butler, Imp | OneOfInfo: subject Butler, reveal Butler, 2 shown, Librarian not shown | Pass |
+| IT-LIB-02 | NET-07 | View hides the answer | View of that info | No `subject` key; `among` in seat order | Pass |
+| IT-LIB-03 | | No Outsiders | Librarian, Washerwoman, Imp | CountInfo of Outsiders, 0 | Pass |
+| IT-LIB-04 | RULE-08 | Real role | Drunk shown as Chef | Drunk is the subject; reveal is Drunk | Pass |
+| IT-LIB-05 | Glossary "Register as" | Registers as an Outsider | Spy registering as Butler; no real Outsiders | Spy is the subject; reveal is Butler | Pass |
+| IT-LIB-06 | RULE-50 | Hexed Librarian | Hexed; Storyteller picks the last option | Told a different **Outsider** role | Pass |
+| IT-LIB-07 | | Team-scoped, scales | False versions of a pair; then 3 decoys | Only Saint and Drunk; 4 players shown | Pass |
+| IT-LIB-08 | | Single-player info | IdentityInfo false versions (Ravenkeeper case) | Include Imp and Washerwoman, not Butler | Pass |
+| IT-LIB-09 | | No room for a decoy | Librarian and Butler only | Only the Butler shown | Pass |
 
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
 
-Boot the real main scene.
-
-### 3.1 Main scene: `test/e2e/test_main_scene.gd`
+**None yet.** No game runs end to end: `run_night`, `execute`, `count_votes` and `check_win` are
+stubs and there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were
+dropped. First case to write once the flow exists:
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| E2E-BOOT-01 | | Main scene is set | Read `application/run/main_scene` | Set, and the path loads as a `PackedScene` | Pass |
-| E2E-BOOT-02 | | Main scene boots | Instantiate and add to tree | Node exists and is inside the tree | Pass |
-| E2E-BOOT-03 | | Survives a second | Wait 1 s | Main node still valid | Pass |
-| E2E-BOOT-04 | | Boots without errors | Boot and wait 1 s | No engine or `push_error` errors | Pass |
-| E2E-BOOT-05 | | Clean teardown | Free the main scene, wait 2 frames | Node is freed, no errors | Pass |
+| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Fiend | `game_over(GOOD)` emitted, phase is GAME_OVER | Not written |
 
 ---
 
 ## 4. Run log
 
-**Run 1: 2026-11-20**, branch `test/roles` @ `d4907cf`, Godot 4.6.3 headless, GUT 9.6.1.
+**Run 1: 2026-11-20**, branch `test/roles` @ `d4907cf`, Godot 4.6.3 headless, GUT 9.6.1. v0.1
+cases (old layout): 109 tests, all passing.
+
+**Run 2: 2026-11-20**, branch `feat/roles` @ `2a51b4f` + layer/naming changes. v0.1 cases:
+109 tests, all passing.
+
+**Run 3: 2026-12-18**, branch `feat/logic` (uncommitted), Godot 4.6.3 headless, GUT 9.6.1. v0.2 cases.
 
 | Layer | Scripts | Tests | Passing | Failing | Asserts |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Unit | 11 | 77 | 77 | 0 | 234 |
-| Integration | 5 | 27 | 27 | 0 | 196 |
-| E2E | 1 | 5 | 5 | 0 | 9 |
-| **Total** | **17** | **109** | **109** | **0** | **439** |
+| Unit | 6 | 28 | 26 | 2 | 58/66 |
+| Integration | 6 | 25 | 25 | 0 | 72/72 |
+| **Total** | **12** | **53** | **51** | **2** | **130/138** |
 
-**Run 2: 2026-11-20**, branch `feat/roles` @ `2a51b4f` + layer/naming changes. Three
-pure-logic files moved from integration to unit (IDs renumbered to UT-VIEW-05..18,
-UT-SEAT-01..04 and UT-REVEAL-12..14), and requirement IDs were added to test names.
+Both failures are known defects: UT-DIST-03 (D-1) and UT-NIGHT-05 (D-2). Godot's "resources still
+in use at exit" warning also shows on a bare GUT run, so it isn't from these tests.
 
-| Layer | Scripts | Tests | Passing | Failing | Asserts |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Unit | 14 | 98 | 98 | 0 | 404 |
-| Integration | 2 | 6 | 6 | 0 | 26 |
-| E2E | 1 | 5 | 5 | 0 | 9 |
-| **Total** | **17** | **109** | **109** | **0** | **439** |
+**Mutation checks** (each change made, suite run, change reverted):
 
-Each test case maps to one test function (109 cases, 109 tests). GUT counts a parameterised
-test once. `gdlint src test` and `gdformat --check src test` both pass.
-
-**Mutation check:** `PlayerView.build` was temporarily changed to reveal every player's real
-role to everyone. UT-VIEW-09, UT-VIEW-10 and UT-VIEW-14 failed as they should, then the
-change was reverted.
+| Change | Caught by |
+| --- | --- |
+| `OneOfInfo.to_view` also sends `subject` | IT-LIB-02 |
+| `OneOfInfo` false versions skip the team filter | IT-LIB-06, IT-LIB-07 |
+| `is_working` ignores POISONED | IT-ACT-01, IT-KILL-05, IT-REVEAL-03 |
+| `GameManager.reset` doesn't stop listeners | IT-ABIL-02 |
 
 ## 5. Defects and observations
 
-No defects found in implemented code on this run.
+### Defects
+
+| # | Area | Defect | Test |
+| --- | --- | --- | --- |
+| D-1 | `constants/distribution.gd` | The table isn't the RULE-03 table: rows for 6, 7, 9, 10, 11, 13 and 14 players differ (e.g. 6 players is 3/1/1/1, rules say 4/0/1/1). Keys are also `String` while every other id is a `StringName`. | UT-DIST-03 |
+| D-2 | `NightOrder.wake_list` | Skips every dead player, but §8 says dead players are skipped "unless the ability works when dead" (e.g. the Oracle the night they die). It should ask `ability.works_when_dead()`, or `GameManager.can_act()`. | UT-NIGHT-05 |
+
+### Observations
 
 | # | Area | Observation | Suggested action |
 | --- | --- | --- | --- |
-| O-1 | `GameState.living_neighbours` | Passing a player who isn't in `players` doesn't return empty or error: `find` gives -1 and the loop returns arbitrary players. No test, because no expected behaviour is defined. | Decide: return `[]` or `assert`. Then add UT-STATE-21. |
-| O-2 | `PlayerView.build` | Minions see the Demon's **shown** role, not the real one. That's the same today, because no Demon has a different shown role. If one ever does (e.g. a disguise), UT-VIEW-15 will flag it. | Confirm which one minions should see. |
-| O-3 | Roles | `constants/players/roles.gd` and `night_order.gd` use different role names from `rules.md` (Village/Strays/Cultists/Fiend). Role tests are role-agnostic until that's settled. | Align the constants with `rules.md`. |
+| O-1 | `Seating.living_neighbours` | Resolved: a player who isn't in the list now gets `[]`. | Covered by UT-SEAT-06. |
+| O-3 | Roles | The code uses BotC names (Librarian, Butler, Imp, Poisoner…); rules.md uses botch names (Village/Strays/Cultists/Fiend, Hexer, Archivist…). The Librarian and Ravenkeeper aren't in the docs at all. | Align the constants with rules.md, or add the roles to it. |
+| O-4 | Hexed info | A hexed Librarian can't be told the other shape of answer (a pair when there are no Outsiders, or "zero" when there are), and false roles only come from the script. | Decide whether the Storyteller needs those options. |
+| O-5 | `WinCheck` | Checks `role.team == DEMON` on the real role, so a future role change (roster-draft: Vessel, Possession) is picked up automatically, but registering as the Fiend isn't. That's correct for win checks. | None; noted for the Vessel work. |
 
 ### Not covered yet (stubs or not built)
 
-No test files until these are built: `GameState.living_players` (returns `[]`), `Ability` hooks,
-`NightOrder` waking, `Effect` / `GameEvent` / `Query` (abstract or empty), and everything in
-`rules.md` §3–6 and `requirements.md` (setup, voting, win checks, lobby, networking, movement,
-voice).
+`GameManager.run_night`, `execute`, `count_votes`, `check_win`, phase changes, `VoteRound` usage,
+RULE-21 (one nomination each), RULE-23 spending the last vote, and everything in requirements.md
+(lobby, networking, movement, voice). They get cases when they're built.
