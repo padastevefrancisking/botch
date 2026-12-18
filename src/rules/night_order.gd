@@ -33,9 +33,17 @@ static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[P
 	var out: Array[PlayerState] = []
 	for role_id in order:
 		for p in players:
-			if p.shown_role.id == role_id and p.is_in_play():
+			if p.shown_role.id == role_id and _wakes(p):
 				if not out.has(p):
 					out.append(p)
 				break
 
 	return out
+
+
+## Dead players stay asleep unless their real ability works when dead (rules.md §8).
+## Departed players never wake.
+static func _wakes(p: PlayerState) -> bool:
+	if p.departed:
+		return false
+	return p.alive or (p.ability != null and p.ability.works_when_dead())

@@ -90,7 +90,7 @@ The Lamplighter (rules.md §7) counts a player and their two living neighbours.
 | UT-NIGHT-02 | ST-06 | Skips who can't wake | Poisoner dead, Librarian departed, Soldier (never wakes), Empath | Only Empath | Pass |
 | UT-NIGHT-03 | RULE-08 | Wakes as the shown role | Drunk shown as Librarian, with Chef and Washerwoman | Washerwoman, Drunk, Chef | Pass |
 | UT-NIGHT-04 | §8 | First vs other nights | Monk and Librarian | First night: Librarian. Other nights: Monk | Pass |
-| UT-NIGHT-05 | §8 | Works when dead | Dead Ravenkeeper whose ability works when dead; other night | Wakes | **Fail (D-2)** |
+| UT-NIGHT-05 | §8 | Works when dead | Dead Ravenkeeper whose ability works when dead; other night | Wakes | Pass |
 
 ### 1.6 Team counts (`constants/distribution.gd`): `test/unit/constants/test_distribution.gd`
 
@@ -199,6 +199,15 @@ cases (old layout): 109 tests, all passing.
 Both failures are known defects: UT-DIST-03 (D-1) and UT-NIGHT-05 (D-2). Godot's "resources still
 in use at exit" warning also shows on a bare GUT run, so it isn't from these tests.
 
+**Run 4: 2026-12-19**, branch `feat/logic`, same setup, after the RULE-03 table change (D-1) and the
+`wake_list` fix (D-2). Unit and integration were also run on their own, as the CI matrix does.
+
+| Layer | Scripts | Tests | Passing | Failing | Asserts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unit | 6 | 28 | 28 | 0 | 66/66 |
+| Integration | 6 | 25 | 25 | 0 | 72/72 |
+| **Total** | **12** | **53** | **53** | **0** | **138/138** |
+
 **Mutation checks** (each change made, suite run, change reverted):
 
 | Change | Caught by |
@@ -215,7 +224,7 @@ in use at exit" warning also shows on a bare GUT run, so it isn't from these tes
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
 | D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
-| D-2 | `NightOrder.wake_list` | Skips every dead player, but §8 says dead players are skipped "unless the ability works when dead" (e.g. the Oracle the night they die). It should ask `ability.works_when_dead()`, or `GameManager.can_act()`. | UT-NIGHT-05 |
+| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Hexed gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
 
 ### Observations
 
