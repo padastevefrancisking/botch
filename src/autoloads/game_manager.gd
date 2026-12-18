@@ -98,7 +98,7 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	check_win()
 
 
-func execute(player: PlayerState) -> void:
+func execute(_player: PlayerState) -> void:
 	pass
 
 
@@ -125,8 +125,7 @@ func choose(options: Array, reason: StringName) -> Variant:
 	return storyteller.call(options, reason)
 
 
-@warning_ignore("unused_parameter")
-func count_votes(voters: Array[PlayerState]) -> int:
+func count_votes(_voters: Array[PlayerState]) -> int:
 	return 0
 
 
@@ -144,7 +143,7 @@ func end_night() -> void:
 
 
 ## Wakes players in night order. Gate each one with [method can_act], not [method is_working].
-func run_night(choices: Dictionary) -> void:
+func run_night(_choices: Dictionary) -> void:
 	pass
 
 
