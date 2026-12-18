@@ -32,5 +32,6 @@ func has_status(status: StringName) -> bool:
 func is_in_play() -> bool:
 	return self.alive and not self.departed
 
+
 func is_evil() -> bool:
 	return Teams.is_evil(self.role.team)

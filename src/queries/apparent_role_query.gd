@@ -8,13 +8,11 @@ var team: Teams.Kind
 var is_evil: bool
 
 
-func _init(
-	p_subject: PlayerState,
-	p_viewer: PlayerState
-) -> void:
+func _init(p_subject: PlayerState, p_viewer: PlayerState) -> void:
 	self.subject = p_subject
 	self.viewer = p_viewer
 	appear_as(p_subject.role)
+
 
 func appear_as(role: RoleDef) -> void:
 	self.role_id = role.id

@@ -1,9 +1,9 @@
 class_name Seating
 extends RefCounted
 
+
 static func living_neighbours(
-	players: Array[PlayerState],
-	player: PlayerState
+	players: Array[PlayerState], player: PlayerState
 ) -> Array[PlayerState]:
 	var ring := players.duplicate()
 	var out: Array[PlayerState] = []
@@ -16,7 +16,7 @@ static func living_neighbours(
 	for direction in directions:
 		var sz = ring.size()
 		for i in range(1, sz):
-			var idx := posmod(direction*i + start, sz)
+			var idx := posmod(direction * i + start, sz)
 			var p: PlayerState = ring[idx]
 
 			if p.is_in_play():

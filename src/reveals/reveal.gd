@@ -13,21 +13,14 @@ extends RefCounted
 @abstract func _fits(seen: ApparentRoleQuery) -> bool
 
 
-func matches(
-	player: PlayerState,
-	viewer: PlayerState
-) -> bool:
+func matches(player: PlayerState, viewer: PlayerState) -> bool:
 	var query := ApparentRoleQuery.new(player, viewer) as ApparentRoleQuery
 	return _fits(GameManager.ask(query))
 
 
 ## The reveal of [param p_kind] that [param player] shows to [param viewer].
 ## Used to build "X is the ___" info.
-static func of(
-	p_kind: StringName,
-	player: PlayerState,
-	viewer: PlayerState
-) -> Reveal:
+static func of(p_kind: StringName, player: PlayerState, viewer: PlayerState) -> Reveal:
 	var seen := GameManager.ask(ApparentRoleQuery.new(player, viewer)) as ApparentRoleQuery
 
 	match p_kind:

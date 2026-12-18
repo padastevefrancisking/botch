@@ -1,6 +1,7 @@
 class_name WinCheck
 extends RefCounted
 
+
 static func check(players: Array[PlayerState]) -> StringName:
 	var imp_in_play := false
 	var living := 0

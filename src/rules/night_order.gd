@@ -26,10 +26,8 @@ const OTHER_NIGHTS: Array[StringName] = [
 	Roles.BUTLER
 ]
 
-static func wake_list(
-	players: Array[PlayerState],
-	first_night: bool
-) -> Array[PlayerState]:
+
+static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[PlayerState]:
 	var order := FIRST_NIGHT if first_night else OTHER_NIGHTS
 
 	var out: Array[PlayerState] = []
