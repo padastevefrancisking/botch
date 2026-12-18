@@ -1,6 +1,8 @@
 class_name Teams
 extends RefCounted
 
+## The team a role belongs to. Townsfolk and Outsiders are good, Minions and Demons are evil.
+
 enum Kind { TOWNSFOLK, OUTSIDER, MINION, DEMON }
 
 

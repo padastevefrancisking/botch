@@ -1,15 +1,22 @@
 # gdlint:disable=max-public-methods
 extends Node
 
+## The game's state and rules. Abilities call these functions instead of changing state themselves,
+## and everyone else hears about it through [EventBus].
+
+## Everyone in the game, in seat order. Dead and departed players stay in the list.
 var players: Array[PlayerState] = []
 var phase: StringName = Phases.SETUP
 var night_number := 0
 var day_number := 0
 var winner: StringName = Winners.NONE
 
+## Answers [method choose]. Called with the options and a [ChoiceReasons] id, returns one option.
 var storyteller: Callable
+## Answers [method tell_form]. Called with the [InfoForm] and changes its picks.
 var form_filler: Callable
 
+## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
 
 
@@ -17,9 +24,12 @@ func _init() -> void:
 	reset()
 
 
+## Clears the game. The Storyteller's answers go back to the defaults.
 func reset() -> void:
+	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
 		p.ability.stop_listening()
+
 	players.clear()
 	phase = Phases.SETUP
 	night_number = 0
@@ -30,6 +40,8 @@ func reset() -> void:
 	script_roles.clear()
 
 
+## Starts a new game with one player per entry of [param roles], in seat order.
+## Without [param p_script_roles], the script is every role in the game's data.
 func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 	reset()
 	script_roles = RoleDef.load_all() if p_script_roles.is_empty() else p_script_roles
@@ -38,9 +50,11 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 
 
 func add_player(player: PlayerState) -> void:
+	# Each player gets their own copy, so two players never share an ability's state
 	player.ability = player.role.ability.duplicate()
 	player.ability.me = player
 	player.ability.connect_signals()
+
 	players.append(player)
 
 
@@ -80,6 +94,8 @@ func script_role(role_id: StringName) -> RoleDef:
 	return null
 
 
+## Lets every working ability change the answer to [param query], then returns it.
+## For example, a Spy changes how they register, or a Soldier prevents an attack.
 func ask(query: Query) -> Query:
 	for p in players:
 		if is_working(p):
@@ -87,8 +103,10 @@ func ask(query: Query) -> Query:
 	return query
 
 
+## Kills [param target], unless something saves them from a Demon's attack.
+## [param cause] is a [DeathCauses] id.
 func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void:
-	# Fails the kill when target is not in play
+	# The kill fails if the target is already dead or has left
 	if not target.is_in_play():
 		return
 
@@ -96,12 +114,13 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	if cause == DeathCauses.DEMON:
 		if target.has_status(Statuses.PROTECTED):
 			return
+
 		var attack := ask(AttackQuery.new(target, attacker)) as AttackQuery
 		if attack.prevented:
 			return
 		# TODO: Include the test-case where the Demon kills themself
 
-	# Kill the target and emit the event in the event bus
+	# Kill the target, let everyone know, then see if the game is over
 	target.alive = false
 	EventBus.player_died.emit(target.id, cause)
 	check_win()
@@ -116,7 +135,9 @@ func add_status(player: PlayerState, status: StringName) -> void:
 
 
 ## Gives [param info] to its receiver. Pass the true info (from [code]measure()[/code]).
-## If the receiver is hexed, the Storyteller may swap it for one of its false versions.
+## If the receiver is hexed, the Storyteller picks from the truth (always first) and its false
+## versions. For info the game works out. If the Storyteller puts it together, use
+## [method tell_form].
 func tell(info: Info) -> void:
 	# If the receiver is poisoned, the Storyteller picks between the truth and false versions
 	if info.receiver.has_status(Statuses.POISONED):
@@ -127,12 +148,19 @@ func tell(info: Info) -> void:
 	_send(info)
 
 
+## Asks the Storyteller to fill in [param form] once, then tells its receiver the answer.
+## For info the Storyteller puts together, such as the Washerwoman's.
 func tell_form(form: InfoForm) -> void:
+	# The form starts on a true answer, so it's ready as is when there's nothing to choose
 	if form.needs_storyteller():
 		form_filler.call(form)
+
+	# Never tell an answer the rules don't allow
 	if not form.is_valid():
 		push_error("Invalid form answer, using the default")
 		form.pick_default()
+
+	# Not through tell(), which would ask about a hexed receiver a second time
 	_send(form.to_info())
 
 
@@ -140,7 +168,7 @@ func announce(kind: StringName) -> void:
 	EventBus.announced.emit(kind)
 
 
-## Asks the Storyteller to pick one of [param options].
+## Asks the Storyteller to pick one of [param options]. [param reason] is a [ChoiceReasons] id.
 func choose(options: Array, reason: StringName) -> Variant:
 	return storyteller.call(options, reason)
 

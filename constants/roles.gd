@@ -1,6 +1,9 @@
 class_name Roles
 extends RefCounted
 
+## Every role id. The script, night order and role data refer to roles by these.
+
+## Names without the ROLE_ prefix, used by [method RoleDef.load_all] to find the role files.
 const ALL: Array[StringName] = [
 	&"WASHERWOMAN",
 	&"LIBRARIAN",

@@ -31,6 +31,7 @@ func to_view() -> Dictionary:
 	}
 
 
+## The true info: what [param p_subject] looks like to the receiver, as a [param reveal_kind].
 static func measure(
 	p_receiver: PlayerState, reveal_kind: StringName, p_subject: PlayerState
 ) -> IdentityInfo:
