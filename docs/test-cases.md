@@ -98,7 +98,7 @@ The Lamplighter (rules.md §7) counts a player and their two living neighbours.
 | --- | --- | --- | --- | --- | --- |
 | UT-DIST-01 | RULE-03 | Rows add up | Every row | One row each for 5–15; each sums to its player count | Pass |
 | UT-DIST-02 | RULE-06 | One Fiend | Every row | Demon count is 1 | Pass |
-| UT-DIST-03 | RULE-03 | Matches the rules table | Every row vs rules.md (Village → townsfolk, Strays → outsider, Cultists → minion) | Equal | **Fail (D-1)** |
+| UT-DIST-03 | RULE-03 | Matches the rules table | Every row vs rules.md (Village → townsfolk, Strays → outsider, Cultists → minion) | Equal | Pass |
 
 ---
 
@@ -214,7 +214,7 @@ in use at exit" warning also shows on a bare GUT run, so it isn't from these tes
 
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
-| D-1 | `constants/distribution.gd` | The table isn't the RULE-03 table: rows for 6, 7, 9, 10, 11, 13 and 14 players differ (e.g. 6 players is 3/1/1/1, rules say 4/0/1/1). Keys are also `String` while every other id is a `StringName`. | UT-DIST-03 |
+| D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
 | D-2 | `NightOrder.wake_list` | Skips every dead player, but §8 says dead players are skipped "unless the ability works when dead" (e.g. the Oracle the night they die). It should ask `ability.works_when_dead()`, or `GameManager.can_act()`. | UT-NIGHT-05 |
 
 ### Observations

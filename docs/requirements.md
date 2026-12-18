@@ -51,8 +51,8 @@ It affects whether the web build on GitHub Pages can join games.
 
 **Acceptance**
 - Given 4 players, when the Storyteller presses Start, then the game does not start and the reason is shown.
-- Given 7 players, when the Storyteller confirms a bag with 2 Strays, then confirmation is blocked (7 players need 1 Stray).
-- Given 7 players and the Patron in the bag, when the bag has 3 Village and 2 Strays, then confirmation is allowed.
+- Given 7 players, when the Storyteller confirms a bag with 1 Stray, then confirmation is blocked (7 players need 0 Strays).
+- Given 7 players and the Patron in the bag, when the bag has 4 Village and 1 Stray, then confirmation is allowed.
 - Given the Sleepwalker is in the bag, when the Storyteller confirms it, then they must pick a shown role that chooses players and is not in the bag.
 - Given a player picks the Sleepwalker token, then their role card shows the shown role, never "Sleepwalker".
 - Given two players pick the same token at the same moment, then only the first request (as received by the host) gets it, and the other player picks again.

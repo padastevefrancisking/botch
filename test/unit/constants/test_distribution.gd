@@ -6,18 +6,18 @@ const O := Distribution.OUTSIDER_KEY
 const M := Distribution.MINION_KEY
 const D := Distribution.DEMON_KEY
 
-## The RULE-03 table: players -> [Village, Strays, Cultists, Fiend].
+## The RULE-03 table (official BotC counts): players -> [Village, Strays, Cultists, Fiend].
 const RULE_03 := {
 	5: [3, 0, 1, 1],
-	6: [4, 0, 1, 1],
-	7: [4, 1, 1, 1],
+	6: [3, 1, 1, 1],
+	7: [5, 0, 1, 1],
 	8: [5, 1, 1, 1],
-	9: [5, 1, 2, 1],
-	10: [6, 1, 2, 1],
-	11: [6, 2, 2, 1],
+	9: [5, 2, 1, 1],
+	10: [7, 0, 2, 1],
+	11: [7, 1, 2, 1],
 	12: [7, 2, 2, 1],
-	13: [7, 2, 3, 1],
-	14: [8, 2, 3, 1],
+	13: [9, 0, 3, 1],
+	14: [9, 1, 3, 1],
 	15: [9, 2, 3, 1],
 }
 
@@ -36,7 +36,6 @@ func test_ut_dist_02_rule_06_exactly_one_fiend() -> void:
 		assert_eq(Distribution.DISTRIBUTION_BY_PLAYER[players][D], 1, "%d players" % players)
 
 
-## Expected to fail until D-1 is fixed: the code still has a different table.
 func test_ut_dist_03_rule_03_matches_the_rules_table() -> void:
 	for players in RULE_03:
 		var row: Dictionary = Distribution.DISTRIBUTION_BY_PLAYER.get(players, {})

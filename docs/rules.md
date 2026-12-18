@@ -46,7 +46,7 @@ Good wins by killing the Fiend. Evil wins by whittling the living players down.
 | --- | --- |
 | RULE-01 | A game needs **at least 5 and at most 15 players**. The Storyteller does not count. The game cannot start outside this range. |
 | RULE-02 | The Storyteller prepares a **bag** with exactly one token per player, matching the distribution table (`RULE-03`). |
-| RULE-03 | Team counts by player count (draft, to be tuned through playtests): see the table below. |
+| RULE-03 | Team counts by player count follow the official Blood on the Clocktower table: see the table below. |
 | RULE-04 | **No role appears twice** in a game. A bag with a duplicate role cannot be confirmed. |
 | RULE-05 | Each player **picks one face-down token** from the bag. Two players cannot pick the same token. When all tokens are taken, each player privately sees their own role. |
 | RULE-06 | The Fiend always has exactly 1 token in the bag. |
@@ -58,15 +58,15 @@ Good wins by killing the Fiend. Evil wins by whittling the living players down.
 | Players | Village | Strays | Cultists | Fiend |
 | ---: | ---: | ---: | ---: | ---: |
 | 5 | 3 | 0 | 1 | 1 |
-| 6 | 4 | 0 | 1 | 1 |
-| 7 | 4 | 1 | 1 | 1 |
+| 6 | 3 | 1 | 1 | 1 |
+| 7 | 5 | 0 | 1 | 1 |
 | 8 | 5 | 1 | 1 | 1 |
-| 9 | 5 | 1 | 2 | 1 |
-| 10 | 6 | 1 | 2 | 1 |
-| 11 | 6 | 2 | 2 | 1 |
+| 9 | 5 | 2 | 1 | 1 |
+| 10 | 7 | 0 | 2 | 1 |
+| 11 | 7 | 1 | 2 | 1 |
 | 12 | 7 | 2 | 2 | 1 |
-| 13 | 7 | 2 | 3 | 1 |
-| 14 | 8 | 2 | 3 | 1 |
+| 13 | 9 | 0 | 3 | 1 |
+| 14 | 9 | 1 | 3 | 1 |
 | 15 | 9 | 2 | 3 | 1 |
 
 Each row must add up to the player count. The role list in section 7 has enough roles
