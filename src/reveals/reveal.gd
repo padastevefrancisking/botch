@@ -1,0 +1,31 @@
+@abstract class_name Reveal
+extends RefCounted
+
+@abstract func kind() -> StringName
+
+## Stable id of what is being revealed. It may be a role, team, or alignment.
+@abstract func id() -> StringName
+
+## Other reveals of the same kind. The Storyteller picks from these for false info.
+@abstract func alternatives() -> Array[Reveal]
+
+## Whether how a player looks ([param seen]) fits this reveal.
+@abstract func _fits(seen: ApparentRoleQuery) -> bool
+
+
+func matches(player: PlayerState, viewer: PlayerState) -> bool:
+	var query := ApparentRoleQuery.new(player, viewer) as ApparentRoleQuery
+	return _fits(GameManager.ask(query))
+
+
+## The reveal of [param p_kind] that [param player] shows to [param viewer].
+## Used to build "X is the ___" info.
+static func of(p_kind: StringName, player: PlayerState, viewer: PlayerState) -> Reveal:
+	var seen := GameManager.ask(ApparentRoleQuery.new(player, viewer)) as ApparentRoleQuery
+
+	match p_kind:
+		RevealKinds.ROLE:
+			return RoleReveal.new(seen.role_id)
+		RevealKinds.TEAM:
+			return TeamReveal.new(seen.team)
+	return AlignmentReveal.new(seen.is_evil)
