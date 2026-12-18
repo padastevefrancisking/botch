@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends Node
 
 var players: Array[PlayerState] = []
@@ -7,6 +8,7 @@ var day_number := 0
 var winner: StringName = Winners.NONE
 
 var storyteller: Callable
+var form_filler: Callable
 
 var script_roles: Array[RoleDef] = []
 
@@ -24,6 +26,7 @@ func reset() -> void:
 	day_number = 0
 	winner = Winners.NONE
 	storyteller = _first_option
+	form_filler = _keep_default
 	script_roles.clear()
 
 
@@ -85,14 +88,20 @@ func ask(query: Query) -> Query:
 
 
 func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void:
+	# Fails the kill when target is not in play
 	if not target.is_in_play():
 		return
+
+	# A Demon's kill fails if the target is protected or the attack is prevented
 	if cause == DeathCauses.DEMON:
 		if target.has_status(Statuses.PROTECTED):
 			return
 		var attack := ask(AttackQuery.new(target, attacker)) as AttackQuery
 		if attack.prevented:
 			return
+		# TODO: Include the test-case where the Demon kills themself
+
+	# Kill the target and emit the event in the event bus
 	target.alive = false
 	EventBus.player_died.emit(target.id, cause)
 	check_win()
@@ -109,11 +118,22 @@ func add_status(player: PlayerState, status: StringName) -> void:
 ## Gives [param info] to its receiver. Pass the true info (from [code]measure()[/code]).
 ## If the receiver is hexed, the Storyteller may swap it for one of its false versions.
 func tell(info: Info) -> void:
+	# If the receiver is poisoned, the Storyteller picks between the truth and false versions
 	if info.receiver.has_status(Statuses.POISONED):
 		var options: Array[Info] = [info]
 		options.append_array(info.false_versions())
 		info = choose(options, ChoiceReasons.IMPAIRED_INFO)
-	EventBus.info_told.emit(info)
+
+	_send(info)
+
+
+func tell_form(form: InfoForm) -> void:
+	if form.needs_storyteller():
+		form_filler.call(form)
+	if not form.is_valid():
+		push_error("Invalid form answer, using the default")
+		form.pick_default()
+	_send(form.to_info())
 
 
 func announce(kind: StringName) -> void:
@@ -153,3 +173,11 @@ func check_win() -> void:
 
 func _first_option(options: Array, _reason: StringName) -> Variant:
 	return options[0] if not options.is_empty() else null
+
+
+func _keep_default(_form: InfoForm) -> void:
+	pass
+
+
+func _send(info: Info) -> void:
+	EventBus.info_told.emit(info)

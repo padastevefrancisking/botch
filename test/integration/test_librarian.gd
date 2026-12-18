@@ -1,6 +1,6 @@
 extends GutTest
 ## IT-LIB: the Librarian (BotC): "one of these two players is a particular Outsider, or none
-## are in play". It's the "pinpoint info" kind of play (roster-draft §2), built with OneOfInfo.
+## are in play". It's the "pinpoint info" kind of play (roster-draft §2), built with OneOfForm.
 
 var _roles: Dictionary[StringName, RoleDef] = {}
 
@@ -60,7 +60,6 @@ func test_it_lib_01_shows_the_outsider_and_one_decoy() -> void:
 	_act(p[0])
 	var info := _told() as OneOfInfo
 	assert_not_null(info, "told a OneOfInfo")
-	assert_eq(info.subject, p[2])
 	assert_eq(info.reveal.id(), Roles.BUTLER)
 	assert_eq(info.among.size(), 2)
 	assert_has(info.among, p[2])
@@ -70,8 +69,10 @@ func test_it_lib_01_shows_the_outsider_and_one_decoy() -> void:
 func test_it_lib_02_net_07_view_does_not_say_which_one() -> void:
 	_act(_with_butler()[0])
 	var view := _told().to_view()
-	assert_false(view.has("subject"))
-	# The default Storyteller picks the first decoy option (p1); seat order hides the answer.
+	var keys := view.keys()
+	keys.sort()
+	assert_eq(keys, ["among", "kind", "receiver", "reveal_id", "reveal_kind", "team"])
+	# The match (p2) was picked first and the decoy (p1) second; seat order hides that.
 	assert_eq(view["among"], [&"p1", &"p2"])
 
 
@@ -89,7 +90,7 @@ func test_it_lib_04_rule_08_sees_the_real_role_not_the_shown_one() -> void:
 	p[2].shown_role = _roles[Roles.CHEF]
 	_act(p[0])
 	var info := _told() as OneOfInfo
-	assert_eq(info.subject, p[2])
+	assert_has(info.among, p[2])
 	assert_eq(info.reveal.id(), Roles.DRUNK)
 
 
@@ -99,36 +100,32 @@ func test_it_lib_05_player_registering_as_an_outsider_can_be_shown() -> void:
 	_act(p[0])
 	var info := _told() as OneOfInfo
 	assert_not_null(info, "the Spy counts as an Outsider, so it's not a zero count")
-	assert_eq(info.subject, p[2])
+	assert_has(info.among, p[2])
 	assert_eq(info.reveal.id(), Roles.BUTLER, "shown as the role they register as")
 
 
-func test_it_lib_06_rule_50_hexed_librarian_is_told_another_outsider() -> void:
+func test_it_lib_06_rule_50_hexed_librarian_can_be_told_any_outsider() -> void:
 	var p := _with_butler()
 	GameManager.add_status(p[0], Statuses.POISONED)
-	GameManager.storyteller = func(options: Array, _reason: StringName) -> Variant:
-		return options[-1]
+	var offered := []
+	GameManager.form_filler = func(form: OneOfForm) -> void:
+		offered.append_array(form.roles)
+		form.pick(Roles.SAINT, [p[1], p[3]] as Array[PlayerState])
 	_act(p[0])
-	var told := _told()
-	assert_ne(told.reveal.id(), Roles.BUTLER, "the false version was picked")
-	assert_true(
-		GameManager.script_role(told.reveal.id()).team == Teams.Kind.OUTSIDER,
-		"still an Outsider, so it doesn't give the hex away"
-	)
+	assert_eq(offered.size(), 3, "every Outsider on the script, and nothing else")
+	for id: StringName in [Roles.BUTLER, Roles.SAINT, Roles.DRUNK]:
+		assert_has(offered, id)
+	assert_eq(_told().reveal.id(), Roles.SAINT)
 
 
-func test_it_lib_07_one_of_false_versions_stay_on_team_and_scale() -> void:
+func test_it_lib_07_rule_50_hexed_librarian_can_be_told_zero() -> void:
 	var p := _with_butler()
-	var one: Array[PlayerState] = [p[1]]
-	var pair := OneOfInfo.measure(p[0], RevealKinds.ROLE, p[2], one, Teams.Kind.OUTSIDER)
-	var ids := _reveal_ids(pair.false_versions())
-	assert_eq(ids.size(), 2, "only the other Outsiders on the script")
-	assert_has(ids, Roles.SAINT)
-	assert_has(ids, Roles.DRUNK)
-
-	var three: Array[PlayerState] = [p[3], p[1], p[0]]
-	var four := OneOfInfo.measure(p[0], RevealKinds.ROLE, p[2], three, Teams.Kind.OUTSIDER)
-	assert_eq(four.to_view()["among"], [&"p0", &"p1", &"p2", &"p3"], "more decoys, same shape")
+	GameManager.add_status(p[0], Statuses.POISONED)
+	GameManager.form_filler = func(form: OneOfForm) -> void: form.pick_none()
+	_act(p[0])
+	var info := _told() as CountInfo
+	assert_not_null(info, "told a CountInfo, although the Butler is in play")
+	assert_eq(info.count, 0)
 
 
 func test_it_lib_08_identity_false_versions_can_be_any_other_role() -> void:
