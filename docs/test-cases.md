@@ -149,22 +149,46 @@ Seat 0 is the Fiend, seat 1 the target.
 | IT-ABIL-01 | | One copy per player | Two players share one RoleDef | Separate copies, not the RoleDef's; `me` is each owner | Pass |
 | IT-ABIL-02 | | No leaks between games | A listening ability hears a death; reset; new game, another death | The old copy hears nothing more | Pass |
 
-### 2.6 Librarian (`LibrarianAbility`, `OneOfInfo`): `test/integration/test_librarian.gd`
+### 2.6 Librarian (`LibrarianAbility`, `OneOfForm`): `test/integration/test_librarian.gd`
 
 BotC Librarian: "one of these two players is a particular Outsider, or none are in play". It
 fills the "pinpoint info" gap in roster-draft §2 (not in rules.md yet, see O-3).
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-LIB-01 | | Outsider plus a decoy | Librarian, Washerwoman, Butler, Imp | OneOfInfo: subject Butler, reveal Butler, 2 shown, Librarian not shown | Pass |
-| IT-LIB-02 | NET-07 | View hides the answer | View of that info | No `subject` key; `among` in seat order | Pass |
+| IT-LIB-01 | | Outsider plus a decoy | Librarian, Washerwoman, Butler, Imp | OneOfInfo: reveal Butler, 2 shown including the Butler, Librarian not shown | Pass |
+| IT-LIB-02 | NET-07 | View hides the answer | View of that info | No key says who the match is; `among` in seat order | Pass |
 | IT-LIB-03 | | No Outsiders | Librarian, Washerwoman, Imp | CountInfo of Outsiders, 0 | Pass |
-| IT-LIB-04 | RULE-08 | Real role | Drunk shown as Chef | Drunk is the subject; reveal is Drunk | Pass |
-| IT-LIB-05 | Glossary "Register as" | Registers as an Outsider | Spy registering as Butler; no real Outsiders | Spy is the subject; reveal is Butler | Pass |
-| IT-LIB-06 | RULE-50 | Hexed Librarian | Hexed; Storyteller picks the last option | Told a different **Outsider** role | Pass |
-| IT-LIB-07 | | Team-scoped, scales | False versions of a pair; then 3 decoys | Only Saint and Drunk; 4 players shown | Pass |
+| IT-LIB-04 | RULE-08 | Real role | Drunk shown as Chef | Drunk is shown; reveal is Drunk | Pass |
+| IT-LIB-05 | Glossary "Register as" | Registers as an Outsider | Spy registering as Butler; no real Outsiders | Spy is shown; reveal is Butler | Pass |
+| IT-LIB-06 | RULE-50 | Hexed Librarian | Hexed; Storyteller picks Saint | Offered every script **Outsider** and nothing else; told Saint | Pass |
+| IT-LIB-07 | RULE-50 | Hexed, told zero | Hexed; Butler in play; Storyteller picks "none" | CountInfo, 0 | Pass |
 | IT-LIB-08 | | Single-player info | IdentityInfo false versions (Ravenkeeper case) | Include Imp and Washerwoman, not Butler | Pass |
 | IT-LIB-09 | | No room for a decoy | Librarian and Butler only | Only the Butler shown | Pass |
+
+### 2.7 One Storyteller decision (`OneOfForm`, `GameManager.tell_form`): `test/integration/test_one_of_form.gd`
+
+Washerwoman (the receiver), Chef, Empath, Poisoner, Imp.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-FORM-01 | | Healthy: one decision | Storyteller picks Empath, seats 2 and 4 | Asked once; told exactly that | Pass |
+| IT-FORM-02 | RULE-50 | Hexed: one decision | Hexed; picks Chef, shows the Poisoner and Imp | Asked once, no second prompt; told exactly that | Pass |
+| IT-FORM-03 | | Nothing to choose | No Outsiders in play; one Minion with everyone shown | Not asked | Pass |
+| IT-FORM-04 | RULE-50 | No lies when healthy | Picks Chef without showing the Chef | Error logged; a true answer is told instead | Pass |
+| IT-FORM-05 | RULE-04 | Own role, hexed | Hexed Washerwoman | Washerwoman isn't offered and isn't valid | Pass |
+| IT-FORM-06 | RULE-04 | Own role, registered | Minion registers as Washerwoman | Not offered, not a match | Pass |
+| IT-FORM-07 | RULE-50 | Truth available when hexed | Read and change a hexed form | Starts true; `matches` shows the truth; `is_true` tells them apart | Pass |
+| IT-FORM-08 | | Wrong players | Too few, too many, a repeat, the receiver | Not valid | Pass |
+| IT-FORM-09 | | Scales | 3 players shown | Told 3 players, in seat order | Pass |
+
+### 2.8 Washerwoman and Investigator: `test/integration/test_one_of_roles.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-ROLE-01 | | Washerwoman | One other Townsfolk in play | Told that Townsfolk role, with them shown | Pass |
+| IT-ROLE-02 | | Investigator | One Minion in play | Told that Minion role, with them shown | Pass |
+| IT-ROLE-03 | Glossary "Register as" | No visible Minion | The only Minion is a Spy registering as Butler | CountInfo of Minions, 0 | Pass |
 
 ---
 
@@ -208,14 +232,24 @@ in use at exit" warning also shows on a bare GUT run, so it isn't from these tes
 | Integration | 6 | 25 | 25 | 0 | 72/72 |
 | **Total** | **12** | **53** | **53** | **0** | **138/138** |
 
+**Run 5: 2026-12-19**, branch `feat/info-form` (uncommitted), same setup, after `OneOfForm` and the
+Washerwoman and Investigator.
+
+| Layer | Scripts | Tests | Passing | Failing | Asserts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unit | 6 | 28 | 28 | 0 | 66/66 |
+| Integration | 8 | 37 | 37 | 0 | 106/106 |
+| **Total** | **14** | **65** | **65** | **0** | **172/172** |
+
 **Mutation checks** (each change made, suite run, change reverted):
 
 | Change | Caught by |
 | --- | --- |
-| `OneOfInfo.to_view` also sends `subject` | IT-LIB-02 |
-| `OneOfInfo` false versions skip the team filter | IT-LIB-06, IT-LIB-07 |
 | `is_working` ignores POISONED | IT-ACT-01, IT-KILL-05, IT-REVEAL-03 |
 | `GameManager.reset` doesn't stop listeners | IT-ABIL-02 |
+| `OneOfForm` offers the receiver's own role | IT-FORM-05 |
+| `OneOfForm` accepts false answers for a healthy player | IT-FORM-04 |
+| `tell_form` goes through `tell` | IT-FORM-02 |
 
 ## 5. Defects and observations
 
@@ -232,7 +266,7 @@ in use at exit" warning also shows on a bare GUT run, so it isn't from these tes
 | --- | --- | --- | --- |
 | O-1 | `Seating.living_neighbours` | Resolved: a player who isn't in the list now gets `[]`. | Covered by UT-SEAT-06. |
 | O-3 | Roles | The code uses BotC names (Librarian, Butler, Imp, Poisoner…); rules.md uses botch names (Village/Strays/Cultists/Fiend, Hexer, Archivist…). The Librarian and Ravenkeeper aren't in the docs at all. | Align the constants with rules.md, or add the roles to it. |
-| O-4 | Hexed info | A hexed Librarian can't be told the other shape of answer (a pair when there are no Outsiders, or "zero" when there are), and false roles only come from the script. | Decide whether the Storyteller needs those options. |
+| O-4 | Hexed info | Resolved: a hexed Librarian can be told a pair or "zero" either way. False roles still only come from the script. | Covered by IT-LIB-06 and IT-LIB-07. |
 | O-5 | `WinCheck` | Checks `role.team == DEMON` on the real role, so a future role change (roster-draft: Vessel, Possession) is picked up automatically, but registering as the Fiend isn't. That's correct for win checks. | None; noted for the Vessel work. |
 
 ### Not covered yet (stubs or not built)
