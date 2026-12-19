@@ -11,13 +11,14 @@ var night_number := 0
 var day_number := 0
 var winner: StringName = Winners.NONE
 
+## Every role that could be in this game, whether or not anyone has it.
+var script_roles: Array[RoleDef] = []
+
 ## Answers [method choose]. Called with the options and a [ChoiceReasons] id, returns one option.
 var storyteller: Callable
 ## Answers [method tell_form]. Called with the [InfoForm] and changes its picks.
 var form_filler: Callable
 
-## Every role that could be in this game, whether or not anyone has it.
-var script_roles: Array[RoleDef] = []
 
 
 func _init() -> void:
@@ -31,20 +32,21 @@ func reset() -> void:
 		p.ability.stop_listening()
 
 	players.clear()
+	script_roles.clear()
 	phase = Phases.SETUP
 	night_number = 0
 	day_number = 0
 	winner = Winners.NONE
 	storyteller = _first_option
 	form_filler = _keep_default
-	script_roles.clear()
 
 
 ## Starts a new game with one player per entry of [param roles], in seat order.
 ## Without [param p_script_roles], the script is every role in the game's data.
 func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 	reset()
-	script_roles = RoleDef.load_all() if p_script_roles.is_empty() else p_script_roles
+	script_roles = p_script_roles if not  p_script_roles.is_empty() else RoleDef.load_all()
+
 	for i in roles.size():
 		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
 

@@ -3,30 +3,30 @@ extends RefCounted
 
 ## Every role id. The script, night order and role data refer to roles by these.
 
-## Names without the ROLE_ prefix, used by [method RoleDef.load_all] to find the role files.
+## A list of all Role Ids, used by [method RoleDef.load_all] to find the role files.
 const ALL: Array[StringName] = [
-	&"WASHERWOMAN",
-	&"LIBRARIAN",
-	&"INVESTIGATOR",
-	&"CHEF",
-	&"EMPATH",
-	&"FORTUNE_TELLER",
-	&"UNDERTAKER",
-	&"MONK",
-	&"RAVENKEEPER",
-	&"VIRGIN",
-	&"SLAYER",
-	&"SOLDIER",
-	&"MAYOR",
-	&"BUTLER",
-	&"DRUNK",
-	&"RECLUSE",
-	&"SAINT",
-	&"POISONER",
-	&"SPY",
-	&"SCARLET_WOMAN",
-	&"BARON",
-	&"IMP"
+	WASHERWOMAN,
+	LIBRARIAN,
+	INVESTIGATOR,
+	CHEF,
+	EMPATH,
+	FORTUNE_TELLER,
+	UNDERTAKER,
+	MONK,
+	RAVENKEEPER,
+	VIRGIN,
+	SLAYER,
+	SOLDIER,
+	MAYOR,
+	BUTLER,
+	DRUNK,
+	RECLUSE,
+	SAINT,
+	POISONER,
+	SPY,
+	SCARLET_WOMAN,
+	BARON,
+	IMP
 ]
 
 const WASHERWOMAN: StringName = &"ROLE_WASHERWOMAN"
