@@ -25,5 +25,5 @@ func alternatives() -> Array[Reveal]:
 	return out
 
 
-func _fits(seen: ApparentRoleQuery) -> bool:
+func fits(seen: ApparentRoleQuery) -> bool:
 	return self.role_id == seen.role_id

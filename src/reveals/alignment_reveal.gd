@@ -20,5 +20,5 @@ func alternatives() -> Array[Reveal]:
 	return [AlignmentReveal.new(not self.is_evil)]
 
 
-func _fits(seen: ApparentRoleQuery) -> bool:
+func fits(seen: ApparentRoleQuery) -> bool:
 	return self.is_evil == seen.is_evil
