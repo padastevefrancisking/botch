@@ -45,7 +45,7 @@ func to_info() -> Info:
 	)
 
 func _is_on_offer() -> bool:
-	if self.picked == null or self.truths.has(self.picked_subject):
+	if self.picked == null or not self.truths.has(self.picked_subject):
 		return false
 
 	var reveals := reveals_for(self.picked_subject)

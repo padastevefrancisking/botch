@@ -31,7 +31,7 @@ func _init(
 	pick_default()
 
 func pick(p_count: int) -> void:
-	self.picked = self.p_count
+	self.picked = p_count
 
 func pick_default() -> void:
 	self.pick(self.truth)
