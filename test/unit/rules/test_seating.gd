@@ -45,3 +45,30 @@ func test_ut_seat_06_player_not_in_game_has_no_neighbours() -> void:
 	var players := TestFixtures.town(5)
 	var stranger := TestFixtures.player(9)
 	assert_eq(Seating.living_neighbours(players, stranger), [])
+
+
+## Seats in [param seats] are the ones that match, out of [param count] Townsfolk.
+func _pairs(count: int, seats: Array) -> int:
+	var players := TestFixtures.town(count)
+	var matching: Array[PlayerState] = []
+	for seat: int in seats:
+		matching.append(players[seat])
+	return Seating.count_pairs(players, matching)
+
+
+func test_ut_seat_07_pairs_wrap_around_and_overlap() -> void:
+	assert_eq(_pairs(5, [4, 0]), 1, "the last and first seats are a pair")
+	assert_eq(_pairs(5, [3, 4, 0]), 2, "three in a row are two pairs")
+
+
+func test_ut_seat_08_small_and_full_circles() -> void:
+	assert_eq(_pairs(5, [0, 1, 2, 3, 4]), 5, "everyone matches: one pair per seat")
+	assert_eq(_pairs(2, [0, 1]), 1, "two players are one pair, not two")
+	assert_eq(_pairs(1, [0]), 0)
+
+
+func test_ut_seat_09_players_out_of_play_are_skipped() -> void:
+	var players := TestFixtures.town(5)
+	players[1].alive = false
+	var matching: Array[PlayerState] = [players[0], players[1], players[2]]
+	assert_eq(Seating.count_pairs(players, matching), 1, "seats 0 and 2 become neighbours")

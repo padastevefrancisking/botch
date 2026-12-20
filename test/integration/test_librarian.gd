@@ -46,10 +46,6 @@ func _told() -> Info:
 	return get_signal_parameters(EventBus, "info_told")[0]
 
 
-func _reveal_ids(infos: Array[Info]) -> Array:
-	return infos.map(func(i: Info) -> StringName: return i.reveal.id())
-
-
 ## p0 Librarian, p1 Washerwoman, p2 Butler, p3 Imp.
 func _with_butler() -> Array[PlayerState]:
 	return _start([Roles.LIBRARIAN, Roles.WASHERWOMAN, Roles.BUTLER, Roles.IMP])
@@ -71,7 +67,7 @@ func test_it_lib_02_net_07_view_does_not_say_which_one() -> void:
 	var view := _told().to_view()
 	var keys := view.keys()
 	keys.sort()
-	assert_eq(keys, ["among", "kind", "receiver", "reveal_id", "reveal_kind", "team"])
+	assert_eq(keys, ["among", "kind", "receiver", "reveal_id", "reveal_kind"])
 	# The match (p2) was picked first and the decoy (p1) second; seat order hides that.
 	assert_eq(view["among"], [&"p1", &"p2"])
 
@@ -104,13 +100,13 @@ func test_it_lib_05_player_registering_as_an_outsider_can_be_shown() -> void:
 	assert_eq(info.reveal.id(), Roles.BUTLER, "shown as the role they register as")
 
 
-func test_it_lib_06_rule_50_hexed_librarian_can_be_told_any_outsider() -> void:
+func test_it_lib_06_poisoned_librarian_can_be_told_any_outsider() -> void:
 	var p := _with_butler()
 	GameManager.add_status(p[0], Statuses.POISONED)
 	var offered := []
 	GameManager.form_filler = func(form: OneOfForm) -> void:
-		offered.append_array(form.roles)
-		form.pick(Roles.SAINT, [p[1], p[3]] as Array[PlayerState])
+		offered.append_array(form.reveals.map(func(r: Reveal) -> StringName: return r.id()))
+		form.pick(RoleReveal.new(Roles.SAINT), [p[1], p[3]] as Array[PlayerState])
 	_act(p[0])
 	assert_eq(offered.size(), 3, "every Outsider on the script, and nothing else")
 	for id: StringName in [Roles.BUTLER, Roles.SAINT, Roles.DRUNK]:
@@ -118,7 +114,7 @@ func test_it_lib_06_rule_50_hexed_librarian_can_be_told_any_outsider() -> void:
 	assert_eq(_told().reveal.id(), Roles.SAINT)
 
 
-func test_it_lib_07_rule_50_hexed_librarian_can_be_told_zero() -> void:
+func test_it_lib_07_poisoned_librarian_can_be_told_zero() -> void:
 	var p := _with_butler()
 	GameManager.add_status(p[0], Statuses.POISONED)
 	GameManager.form_filler = func(form: OneOfForm) -> void: form.pick_none()
@@ -126,16 +122,6 @@ func test_it_lib_07_rule_50_hexed_librarian_can_be_told_zero() -> void:
 	var info := _told() as CountInfo
 	assert_not_null(info, "told a CountInfo, although the Butler is in play")
 	assert_eq(info.count, 0)
-
-
-func test_it_lib_08_identity_false_versions_can_be_any_other_role() -> void:
-	# Ravenkeeper-style "X is the ___": a hexed player may be told a role from any team.
-	var p := _with_butler()
-	var info := IdentityInfo.measure(p[0], RevealKinds.ROLE, p[2])
-	var ids := _reveal_ids(info.false_versions())
-	assert_has(ids, Roles.IMP)
-	assert_has(ids, Roles.WASHERWOMAN)
-	assert_does_not_have(ids, Roles.BUTLER)
 
 
 func test_it_lib_09_shows_fewer_players_when_there_is_no_decoy() -> void:

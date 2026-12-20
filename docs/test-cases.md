@@ -21,7 +21,8 @@ through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game
 
 Tests are role-agnostic where they can be: they build players from made-up fixture roles and
 fixture abilities that copy a documented role's pattern (`test/support/fixtures.gd`). Night order
-(UT-NIGHT) and the Librarian (IT-LIB) use real role ids, because the behaviour is defined per role.
+(UT-NIGHT) and the role tests (IT-LIB, IT-FORM, IT-ROLE, IT-EMP, IT-CHEF, IT-ID) use real BotC role
+ids, because the behaviour is defined per role.
 
 **Result legend:** Pass · Fail (reason) · Not run
 
@@ -69,9 +70,9 @@ Seat 0 is the Fiend (Demon) in every game.
 | UT-VQ-03 | RULE-23 | Dead, last vote spent | Dead, `has_ghost_vote = false` | Not allowed | Pass |
 | UT-VQ-04 | RULE-40 | Departed | Departed, last vote unused | Not allowed | Pass |
 
-### 1.4 Living neighbours (`src/rules/seating.gd`): `test/unit/rules/test_seating.gd`
+### 1.4 Neighbours and pairs (`src/rules/seating.gd`): `test/unit/rules/test_seating.gd`
 
-The Lamplighter (rules.md §7) counts a player and their two living neighbours.
+The Empath counts a player's two living neighbours; the Chef counts pairs of neighbours.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -81,6 +82,9 @@ The Lamplighter (rules.md §7) counts a player and their two living neighbours.
 | UT-SEAT-04 | | Nobody else | Only seat 0 in play | Empty | Pass |
 | UT-SEAT-05 | §7 | Dead player chosen | Seat 2 dead; its neighbours | {1, 3} | Pass |
 | UT-SEAT-06 | | Not in the game | A player who isn't in the list | Empty (was O-1) | Pass |
+| UT-SEAT-07 | Chef | Pairs wrap and overlap | 5 players; seats {4, 0}, then {3, 4, 0} match | 1, then 2 | Pass |
+| UT-SEAT-08 | Chef | Small and full circles | All 5 match; 2 players both match; 1 player | 5; 1 (not 2); 0 | Pass |
+| UT-SEAT-09 | Chef | Out of play is skipped | Seats 0–2 match, seat 1 dead | 1: seats 0 and 2 become neighbours | Pass |
 
 ### 1.5 Night order (`src/rules/night_order.gd`): `test/unit/rules/test_night_order.gd`
 
@@ -127,13 +131,17 @@ Seat 0 is the Fiend, seat 1 the target.
 | IT-REVEAL-02 | RULE-50 | Registers as another role | Minion with a register-as-Village ability (Mimic pattern) | Matches that role, Townsfolk and good; `Reveal.of` gives it | Pass |
 | IT-REVEAL-03 | Glossary "Hexed" | Hexed register-as fails | Same Minion, hexed | Registers as the real role and evil | Pass |
 
-### 2.3 Telling information (`GameManager.tell`, `CountInfo`): `test/integration/test_tell.gd`
+### 2.3 Telling information (`GameManager.tell`, `CountForm`): `test/integration/test_tell.gd`
+
+Evil count among seats 1–3 (true count 1).
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-TELL-01 | RULE-50 | Healthy gets the truth | Tell a healthy player a count | Storyteller not asked; that info is emitted | Pass |
-| IT-TELL-02 | RULE-50 | Hexed gets the Storyteller's pick | Tell a hexed player | Asked once (IMPAIRED_INFO); options start with the truth; the pick is emitted | Pass |
-| IT-TELL-03 | §7 Lamplighter | False counts in range | Evil count among 3 players, true count 1 | False counts are exactly 0, 2, 3 | Pass |
+| IT-TELL-01 | Poisoned | Healthy gets the truth | Tell a healthy player; the Storyteller would answer 3 | Storyteller not asked; count 1 emitted once | Pass |
+| IT-TELL-02 | Poisoned | Poisoned gets the Storyteller's pick | Poisoned; the Storyteller answers 3 | Form starts true; filled once, `choose()` never called; told 3 | Pass |
+| IT-TELL-03 | Poisoned | False counts in range | Poisoned; try −1 to 4 | Only 0–3 are valid | Pass |
+| IT-TELL-04 | | Invalid pick | Poisoned; the Storyteller answers 7 | Error logged; told the true 1 | Pass |
+| IT-TELL-05 | | No possible answer | Healthy, nothing on offer | Not asked; nothing emitted | Pass |
 
 ### 2.4 Who wakes (`GameManager.can_act`): `test/integration/test_can_act.gd`
 
@@ -157,30 +165,32 @@ fills the "pinpoint info" gap in roster-draft §2 (not in rules.md yet, see O-3)
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-LIB-01 | | Outsider plus a decoy | Librarian, Washerwoman, Butler, Imp | OneOfInfo: reveal Butler, 2 shown including the Butler, Librarian not shown | Pass |
-| IT-LIB-02 | NET-07 | View hides the answer | View of that info | No key says who the match is; `among` in seat order | Pass |
+| IT-LIB-02 | NET-07 | View hides the answer | View of that info | Keys are only kind, receiver, reveal kind and id, and `among` (seat order) | Pass |
 | IT-LIB-03 | | No Outsiders | Librarian, Washerwoman, Imp | CountInfo of Outsiders, 0 | Pass |
 | IT-LIB-04 | RULE-08 | Real role | Drunk shown as Chef | Drunk is shown; reveal is Drunk | Pass |
 | IT-LIB-05 | Glossary "Register as" | Registers as an Outsider | Spy registering as Butler; no real Outsiders | Spy is shown; reveal is Butler | Pass |
-| IT-LIB-06 | RULE-50 | Hexed Librarian | Hexed; Storyteller picks Saint | Offered every script **Outsider** and nothing else; told Saint | Pass |
-| IT-LIB-07 | RULE-50 | Hexed, told zero | Hexed; Butler in play; Storyteller picks "none" | CountInfo, 0 | Pass |
-| IT-LIB-08 | | Single-player info | IdentityInfo false versions (Ravenkeeper case) | Include Imp and Washerwoman, not Butler | Pass |
+| IT-LIB-06 | Poisoned | Poisoned Librarian | Poisoned; Storyteller picks Saint | Offered every script **Outsider** and nothing else; told Saint | Pass |
+| IT-LIB-07 | Poisoned | Poisoned, told zero | Poisoned; Butler in play; Storyteller picks "none" | CountInfo, 0 | Pass |
 | IT-LIB-09 | | No room for a decoy | Librarian and Butler only | Only the Butler shown | Pass |
 
-### 2.7 One Storyteller decision (`OneOfForm`, `GameManager.tell_form`): `test/integration/test_one_of_form.gd`
+### 2.7 One Storyteller decision (`OneOfForm`): `test/integration/test_one_of_form.gd`
 
-Washerwoman (the receiver), Chef, Empath, Poisoner, Imp.
+Washerwoman (the receiver), Chef, Empath, Poisoner, Imp. The Butler is on the script, not in play.
+The roles offered come from the Washerwoman's ability.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-FORM-01 | | Healthy: one decision | Storyteller picks Empath, seats 2 and 4 | Asked once; told exactly that | Pass |
-| IT-FORM-02 | RULE-50 | Hexed: one decision | Hexed; picks Chef, shows the Poisoner and Imp | Asked once, no second prompt; told exactly that | Pass |
-| IT-FORM-03 | | Nothing to choose | No Outsiders in play; one Minion with everyone shown | Not asked | Pass |
-| IT-FORM-04 | RULE-50 | No lies when healthy | Picks Chef without showing the Chef | Error logged; a true answer is told instead | Pass |
-| IT-FORM-05 | RULE-04 | Own role, hexed | Hexed Washerwoman | Washerwoman isn't offered and isn't valid | Pass |
-| IT-FORM-06 | RULE-04 | Own role, registered | Minion registers as Washerwoman | Not offered, not a match | Pass |
-| IT-FORM-07 | RULE-50 | Truth available when hexed | Read and change a hexed form | Starts true; `matches` shows the truth; `is_true` tells them apart | Pass |
+| IT-FORM-02 | Poisoned | Poisoned: one decision | Poisoned; picks Chef, shows the Poisoner and Imp | Filled once, `choose()` never called; told exactly that | Pass |
+| IT-FORM-03 | | Nothing to choose | No Outsiders in play (with "none"); one Minion with everyone shown | Not asked; the first is told as a count of 0 | Pass |
+| IT-FORM-04 | | No lies when healthy | Picks Chef without showing the Chef | Error logged; a true answer is told instead | Pass |
+| IT-FORM-05 | | Own role, poisoned | Poisoned Washerwoman | Washerwoman isn't offered and isn't valid | Pass |
+| IT-FORM-06 | Spy, Recluse | Exactly one match | Poisoner registers as the Chef | Showing the Chef and Poisoner is invalid; the Poisoner and Empath is valid | Pass |
+| IT-FORM-07 | Poisoned | Truth available when poisoned | Read and change a poisoned form | Starts true; `matches` shows the truth; `is_true` tells them apart | Pass |
 | IT-FORM-08 | | Wrong players | Too few, too many, a repeat, the receiver | Not valid | Pass |
 | IT-FORM-09 | | Scales | 3 players shown | Told 3 players, in seat order | Pass |
+| IT-FORM-10 | Librarian, Investigator | When "none" is allowed | Minion form: healthy; without `none_of`; poisoned | Invalid; invalid; valid | Pass |
+| IT-FORM-11 | Poisoned | False role when none are in play | Poisoned, no Outsiders; pick Butler | Valid; told as a OneOfInfo | Pass |
 
 ### 2.8 Washerwoman and Investigator: `test/integration/test_one_of_roles.gd`
 
@@ -189,6 +199,39 @@ Washerwoman (the receiver), Chef, Empath, Poisoner, Imp.
 | IT-ROLE-01 | | Washerwoman | One other Townsfolk in play | Told that Townsfolk role, with them shown | Pass |
 | IT-ROLE-02 | | Investigator | One Minion in play | Told that Minion role, with them shown | Pass |
 | IT-ROLE-03 | Glossary "Register as" | No visible Minion | The only Minion is a Spy registering as Butler | CountInfo of Minions, 0 | Pass |
+
+### 2.9 Empath (`EmpathAbility`, `CountForm`): `test/integration/test_empath.gd`
+
+BotC Empath: how many of their two living neighbours are evil. The Empath is seat 0.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-EMP-01 | | Wraps around | Imp in seat 1, Poisoner in the last seat | Counts seats 1 and 4: 2 | Pass |
+| IT-EMP-02 | | Skips dead and departed | Dead Poisoner on one side, departed Butler then Imp on the other | Counts the Chef and Imp: 1 | Pass |
+| IT-EMP-03 | Spy, Recluse | Registers as | Spy (as Butler) and Recluse (as Imp) as neighbours | 1 | Pass |
+| IT-EMP-04 | Poisoned | Poisoned range | Poisoned; try −1 to 5; Storyteller picks 0 | Only 0–2 valid; told 0 | Pass |
+
+### 2.10 Chef (`ChefAbility`, `PairForm`): `test/integration/test_chef.gd`
+
+BotC Chef: how many pairs of evil players sit next to each other. The Chef is seat 0. Counting
+pairs is covered by UT-SEAT-07 to UT-SEAT-09.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-CHEF-01 | Spy, Recluse | Registers as | Spy (as Butler) next to the Imp; Recluse (as Imp) next to the Imp | 0; 1 | Pass |
+| IT-CHEF-02 | NET-07 | Healthy | One real pair | Not asked; told 1; the view names no players | Pass |
+| IT-CHEF-03 | Poisoned | Poisoned range | Poisoned, true count 1; try −1 to 6; Storyteller picks 3 | Only 0–5 valid (players in play); told 3 | Pass |
+
+### 2.11 Single-player info (`IdentityForm`): `test/integration/test_identity_form.gd`
+
+How the BotC Undertaker and Ravenkeeper learn a role. Ravenkeeper (the receiver), Washerwoman,
+Butler, Recluse (registers as the Imp), Imp. No ability uses it yet.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-ID-01 | Poisoned | Any team (was IT-LIB-08) | Poisoned; options for the Butler | Butler first and once; Imp and Washerwoman offered | Pass |
+| IT-ID-02 | Recluse | Registered role is true | Healthy; ask about the Recluse | Starts on Imp; not asked; "Recluse" is invalid | Pass |
+| IT-ID-03 | | Only the subject | Ask about the Butler; pick the Washerwoman as the Washerwoman | Invalid | Pass |
 
 ---
 
@@ -241,6 +284,16 @@ Washerwoman and Investigator.
 | Integration | 8 | 37 | 37 | 0 | 106/106 |
 | **Total** | **14** | **65** | **65** | **0** | **172/172** |
 
+**Run 6: 2026-12-21**, branch `feat/info-form` @ `b7adff1` + these tests, same setup, after
+`tell(form)` replaced `tell` and `tell_form`, and the Empath and Chef were added. Unit and
+integration were run on their own.
+
+| Layer | Scripts | Tests | Passing | Failing | Asserts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unit | 6 | 31 | 31 | 0 | 72/72 |
+| Integration | 11 | 50 | 50 | 0 | 136/136 |
+| **Total** | **17** | **81** | **81** | **0** | **208/208** |
+
 **Mutation checks** (each change made, suite run, change reverted):
 
 | Change | Caught by |
@@ -250,6 +303,9 @@ Washerwoman and Investigator.
 | `OneOfForm` offers the receiver's own role | IT-FORM-05 |
 | `OneOfForm` accepts false answers for a healthy player | IT-FORM-04 |
 | `tell_form` goes through `tell` | IT-FORM-02 |
+| `OneOfForm.is_true` accepts two matches (Run 6) | IT-FORM-06 |
+| `Seating.count_pairs` wraps with two players (Run 6) | UT-SEAT-08 |
+| `OneOfForm.can_say_none` ignores the truth (Run 6) | Nothing, and nothing breaks: `is_valid` still checks the truth |
 
 ## 5. Defects and observations
 
