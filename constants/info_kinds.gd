@@ -9,3 +9,7 @@ const COUNT := &"INFO_COUNT"
 const IDENTITY := &"INFO_IDENTITY"
 ## "One of these players is the ___." See [OneOfInfo].
 const ONE_OF := &"INFO_ONE_OF"
+
+const PAIR := &"INFO_PAIR"
+
+const YES_NO := &"INFO_YES_NO"

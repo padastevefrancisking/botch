@@ -16,9 +16,8 @@ var script_roles: Array[RoleDef] = []
 
 ## Answers [method choose]. Called with the options and a [ChoiceReasons] id, returns one option.
 var storyteller: Callable
-## Answers [method tell_form]. Called with the [InfoForm] and changes its picks.
+## Answers [method tell]. Called with the [InfoForm] and changes its picks.
 var form_filler: Callable
-
 
 
 func _init() -> void:
@@ -45,7 +44,7 @@ func reset() -> void:
 ## Without [param p_script_roles], the script is every role in the game's data.
 func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 	reset()
-	script_roles = p_script_roles if not  p_script_roles.is_empty() else RoleDef.load_all()
+	script_roles = p_script_roles if not p_script_roles.is_empty() else RoleDef.load_all()
 
 	for i in roles.size():
 		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
@@ -136,33 +135,17 @@ func add_status(player: PlayerState, status: StringName) -> void:
 	player.statuses[status] = true
 
 
-## Gives [param info] to its receiver. Pass the true info (from [code]measure()[/code]).
-## If the receiver is hexed, the Storyteller picks from the truth (always first) and its false
-## versions. For info the game works out. If the Storyteller puts it together, use
-## [method tell_form].
-func tell(info: Info) -> void:
-	# If the receiver is poisoned, the Storyteller picks between the truth and false versions
-	if info.receiver.has_status(Statuses.POISONED):
-		var options: Array[Info] = [info]
-		options.append_array(info.false_versions())
-		info = choose(options, ChoiceReasons.IMPAIRED_INFO)
+func tell(form: InfoForm) -> void:
+	if not form.is_valid():
+		return
 
-	_send(info)
-
-
-## Asks the Storyteller to fill in [param form] once, then tells its receiver the answer.
-## For info the Storyteller puts together, such as the Washerwoman's.
-func tell_form(form: InfoForm) -> void:
-	# The form starts on a true answer, so it's ready as is when there's nothing to choose
 	if form.needs_storyteller():
 		form_filler.call(form)
 
-	# Never tell an answer the rules don't allow
 	if not form.is_valid():
 		push_error("Invalid form answer, using the default")
 		form.pick_default()
 
-	# Not through tell(), which would ask about a hexed receiver a second time
 	_send(form.to_info())
 
 

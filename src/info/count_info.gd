@@ -18,7 +18,6 @@ func kind() -> StringName:
 	return InfoKinds.COUNT
 
 
-
 func to_view() -> Dictionary:
 	var view := super()
 	view["count"] = count

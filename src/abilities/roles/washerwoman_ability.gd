@@ -10,5 +10,14 @@ func gives_info() -> bool:
 
 
 func act(_targets: Array[PlayerState]) -> void:
-	# Ask once which Townsfolk role and which players to show, then tell the Washerwoman
-	GameManager.tell_form(OneOfForm.new(me, Teams.Kind.TOWNSFOLK, SHOWN))
+	var form := OneOfForm.new(self.me, self.role_reveals(Teams.Kind.TOWNSFOLK), self.SHOWN)
+
+	GameManager.tell(form)
+
+
+func role_reveals(team: Teams.Kind) -> Array[Reveal]:
+	var out: Array[Reveal] = []
+	for role in GameManager.script_roles:
+		if role.team == team and role.id != self.me.shown_role.id:
+			out.append(RoleReveal.new(role.id))
+	return out

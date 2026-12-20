@@ -30,10 +30,10 @@ static func of(p_kind: StringName, player: PlayerState, viewer: PlayerState) -> 
 			return TeamReveal.new(seen.team)
 	return AlignmentReveal.new(seen.is_evil)
 
+
 func equals(other: Reveal) -> bool:
 	return other != null and kind() == other.kind() and id() == other.id()
 
+
 func is_in(reveals: Array[Reveal]) -> bool:
-	return reveals.any(
-		func(r: Reveal) -> bool: return equals(r)
-	)
+	return reveals.any(func(r: Reveal) -> bool: return equals(r))

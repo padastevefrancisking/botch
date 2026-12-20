@@ -10,6 +10,17 @@ func gives_info() -> bool:
 
 
 func act(_targets: Array[PlayerState]) -> void:
-	# Ask once which Outsider role and which players to show, then tell the Librarian
-	# "No Outsiders" is always on offer to a hexed Librarian
-	GameManager.tell_form(OneOfForm.new(me, Teams.Kind.OUTSIDER, SHOWN, true))
+	var outsiders := TeamReveal.new(Teams.Kind.OUTSIDER)
+	var form := OneOfForm.new(
+		self.me, self.role_reveals(Teams.Kind.OUTSIDER), self.SHOWN, outsiders
+	)
+
+	GameManager.tell(form)
+
+
+func role_reveals(team: Teams.Kind) -> Array[Reveal]:
+	var out: Array[Reveal] = []
+	for role in GameManager.script_roles:
+		if role.team == team and role.id != self.me.shown_role.id:
+			out.append(RoleReveal.new(role.id))
+	return out

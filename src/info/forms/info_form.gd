@@ -2,16 +2,18 @@
 extends RefCounted
 ## Decides the answer for one Info: what is true, what may be picked, and what was picked.
 
-
 var receiver: PlayerState
-var _hexed: bool
+var _poisoned: bool
+
 
 func _init(p_receiver: PlayerState) -> void:
 	self.receiver = p_receiver
-	_hexed = p_receiver.has_status(Statuses.POISONED)
+	_poisoned = p_receiver.has_status(Statuses.POISONED)
+
 
 func is_valid() -> bool:
-	return _is_on_offer() and (_hexed or is_true())
+	return _is_on_offer() and (_poisoned or is_true())
+
 
 ## Whether there is anything for the Storyteller to choose.
 @abstract func needs_storyteller() -> bool

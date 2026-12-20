@@ -22,10 +22,7 @@ var _seen: Dictionary[PlayerState, ApparentRoleQuery] = {}
 
 ## [param candidates] is everything the ability could say, true or not.
 func _init(
-	p_receiver: PlayerState,
-	candidates: Array[Reveal],
-	p_shown: int,
-	p_none_of: Reveal = null
+	p_receiver: PlayerState, candidates: Array[Reveal], p_shown: int, p_none_of: Reveal = null
 ) -> void:
 	super(p_receiver)
 	none_of = p_none_of
@@ -43,7 +40,7 @@ func _init(
 
 	# A hexed receiver may be told any candidate, a healthy one only those that can be true
 	reveals = candidates.filter(
-		func(r: Reveal) -> bool: return _hexed or not _true_group(r).is_empty()
+		func(r: Reveal) -> bool: return _poisoned or not _true_group(r).is_empty()
 	)
 
 	# Start on a ready answer, in case the Storyteller changes nothing
@@ -52,13 +49,11 @@ func _init(
 
 ## Who in [param among] looks like [param reveal]. Shows the Storyteller what's true.
 func matches(reveal: Reveal, among: Array[PlayerState] = players) -> Array[PlayerState]:
-	return among.filter(
-		func(p: PlayerState) -> bool: return reveal.fits(_seen[p])
-	)
+	return among.filter(func(p: PlayerState) -> bool: return reveal.fits(_seen[p]))
 
 
 ## Sets the Storyteller's answer. Doesn't check it: [method is_valid] does.
-func pick(p_reveal: Reveal, p_players: Array[PlayerState]) ->void:
+func pick(p_reveal: Reveal, p_players: Array[PlayerState]) -> void:
 	self.picked = p_reveal
 	self.picked_players = p_players.duplicate()
 	self.picked_none = false
@@ -73,7 +68,7 @@ func pick_none() -> void:
 
 ## Whether "none in play" may be picked: when it's true, or as a lie to a hexed receiver.
 func can_say_none() -> bool:
-	return none_of != null and (_hexed or matches(none_of).is_empty())
+	return none_of != null and (_poisoned or matches(none_of).is_empty())
 
 
 func pick_default() -> void:
@@ -115,9 +110,7 @@ func to_info() -> Info:
 
 	# Seat order, so the order doesn't give away who the match is
 	var among := picked_players.duplicate()
-	among.sort_custom(
-		func(a: PlayerState, b: PlayerState) -> bool: return a.seat_no < b.seat_no
-	)
+	among.sort_custom(func(a: PlayerState, b: PlayerState) -> bool: return a.seat_no < b.seat_no)
 	return OneOfInfo.new(receiver, picked, among)
 
 
@@ -138,13 +131,11 @@ func _is_on_offer() -> bool:
 ## Only a starting point: the Storyteller may show any other players instead.
 func _true_group(reveal: Reveal) -> Array[PlayerState]:
 	var real := matches(reveal)
-	var decoys := self.players.filter(
-		func(p: PlayerState) -> bool: return not real.has(p)
-	)
+	var decoys := self.players.filter(func(p: PlayerState) -> bool: return not real.has(p))
 
 	# One place goes to the match, so take only as many decoys as are left
 	var out: Array[PlayerState] = []
-	if not real.is_empty() and decoys.size() >= self.shown-1:
+	if not real.is_empty() and decoys.size() >= self.shown - 1:
 		out.append(real[0])
-		out.append_array(decoys.slice(0, self.shown-1))
+		out.append_array(decoys.slice(0, self.shown - 1))
 	return out

@@ -25,3 +25,17 @@ static func living_neighbours(
 				break
 
 	return out
+
+
+static func count_pairs(players: Array[PlayerState], matching: Array[PlayerState]) -> int:
+	var ring := players.filter(func(p: PlayerState) -> bool: return p.is_in_play())
+	var size := ring.size()
+
+	var last := size if size > 2 else size - 1
+
+	var pairs := 0
+	for i in last:
+		if matching.has(ring[i]) and matching.has(ring[posmod(i + 1, size)]):
+			pairs += 1
+
+	return pairs

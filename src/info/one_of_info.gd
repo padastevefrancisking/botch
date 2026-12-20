@@ -7,9 +7,7 @@ extends Info
 var among: Array[PlayerState]
 
 
-func _init(
-	p_receiver: PlayerState, p_reveal: Reveal, p_among: Array[PlayerState]
-) -> void:
+func _init(p_receiver: PlayerState, p_reveal: Reveal, p_among: Array[PlayerState]) -> void:
 	super(p_receiver, p_reveal)
 	self.among = p_among
 

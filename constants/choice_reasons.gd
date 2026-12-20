@@ -6,9 +6,6 @@ extends RefCounted
 
 const DRUNK_FAKE_ROLE := &"CHOICE_DRUNK_FAKE_ROLE"
 
-## Which version of some info a hexed player is told, the truth included.
-const IMPAIRED_INFO := &"CHOICE_IMPAIRED_INFO"
-
 const MAYOR_REDIRECT := &"CHOICE_MAYOR_REDIRECT"
 const IMP_STARPASS := &"CHOICE_IMP_STARPASS"
 
