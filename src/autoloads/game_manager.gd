@@ -127,8 +127,12 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	check_win()
 
 
-func execute(_player: PlayerState) -> void:
-	pass
+func execute(player: PlayerState) -> void:
+	if player.departed:
+		return
+
+	EventBus.player_executed.emit(player.id)
+	self.kill(player, null, DeathCauses.EXECUTION)
 
 
 func add_status(player: PlayerState, status: StringName) -> void:
