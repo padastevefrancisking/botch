@@ -22,7 +22,7 @@ through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game
 Tests are role-agnostic where they can be: they build players from made-up fixture roles and
 fixture abilities that copy a documented role's pattern (`test/support/fixtures.gd`). Night order
 (UT-NIGHT) and the role tests (IT-LIB, IT-FORM, IT-ROLE, IT-EMP, IT-CHEF, IT-ID, IT-FT, IT-UND,
-IT-MONK, IT-RAVEN, IT-VIRGIN, IT-SLAYER, IT-SOLDIER) use real BotC role ids, because the
+IT-MONK, IT-RAVEN, IT-VIRGIN, IT-SLAYER, IT-SOLDIER, IT-MAYOR) use real BotC role ids, because the
 behaviour is defined per role.
 
 **Result legend:** Pass · Fail (reason) · Not run
@@ -351,12 +351,13 @@ BotC Soldier: safe from the Demon. Seats: 0 Soldier, 1 Imp, 2 Chef.
 | IT-SOLDIER-04 | | Execution | Execute the Soldier | Dead | Pass |
 | IT-SOLDIER-05 | | Other queries | Ask if the Chef and the Imp look like the Demon to the Soldier | No error; no, yes | Pass |
 
-### 2.20 Mayor (planned, `MayorAbility`)
+### 2.20 Mayor (`MayorAbility`): `test/integration/test_mayor.gd`
 
 BotC Mayor: if only 3 players live and no execution occurs, good wins; if the Mayor would die at
-night, the Storyteller may kill another player instead. **Not written**: the win needs
-`end_game` and a day-end signal, and the design isn't settled (direct `end_game` calls for now, a
-query once a role must stop a win). The redirect goes through `AttackQuery.redirected_to`.
+night, the Storyteller may kill another player instead. Only the redirect is written. The win
+(IT-MAYOR-01 to 05) needs an end-of-day function that asks `DayEndQuery`, an `executed_today`
+flag and `end_game`, none of which exist yet. Seats: 0 Mayor, 1 Imp, 2 Chef, 3 Soldier,
+4 Washerwoman, 5 a test ability that can stop attacks on one seat (like a Tea Lady).
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -365,10 +366,11 @@ query once a role must stop a win). The redirect goes through `AttackQuery.redir
 | IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Not written |
 | IT-MAYOR-04 | | Four alive | 4 alive; day ends with no execution | No winner | Not written |
 | IT-MAYOR-05 | Poisoned | No win | Poisoned Mayor; 3 alive; no execution | No winner | Not written |
-| IT-MAYOR-06 | | Redirect | Imp attacks the Mayor; Storyteller picks the Chef | Chef dies; Mayor alive | Not written |
-| IT-MAYOR-07 | Soldier, Monk | Redirect onto the safe | Redirect to the Soldier; then to a PROTECTED player | Nobody dies | Not written |
-| IT-MAYOR-08 | | Default Storyteller | Imp attacks the Mayor; first option | Mayor dies | Not written |
-| IT-MAYOR-09 | Poisoned | No redirect | Poisoned Mayor attacked; Storyteller would pick the Chef | Mayor dies; not asked | Not written |
+| IT-MAYOR-06 | | Redirect | Washerwoman dead; Imp attacks the Mayor; Storyteller picks the Chef | Asked once; Mayor first, Washerwoman not offered; Chef dies (`DEMON`); Mayor alive | Pass |
+| IT-MAYOR-07 | Soldier, Monk | Redirect onto the safe | Redirect to the Soldier; then to a PROTECTED Chef | Nobody dies | Pass |
+| IT-MAYOR-08 | | Default Storyteller | Imp attacks the Mayor; first option | Mayor dies | Pass |
+| IT-MAYOR-09 | Poisoned | No redirect | Poisoned Mayor attacked; Storyteller would pick the Chef | Mayor dies; not asked | Pass |
+| IT-MAYOR-10 | | Prevented first | Another ability stops attacks on the Mayor; Storyteller would pick the Chef | Both alive | Pass |
 
 ---
 
@@ -441,6 +443,13 @@ suite in one run.
 
 The first run failed 11 tests (D-5, D-6, D-7); all three are fixed.
 
+**Run 8: 2026-12-22**, branch `feat/info-form` @ `46e6cb8` + uncommitted Mayor redirect, same
+setup. Full suite in one run.
+
+| Layer | Scripts | Tests | Passing | Failing | Asserts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Total** | **26** | **137** | **137** | **0** | **317/317** |
+
 The first run failed IT-FT-02, IT-FT-03 and IT-FT-07 (D-3, D-4); both are fixed. The fixture
 `RegisterAs` now works when dead, as the BotC Recluse and Spy do (see O-6).
 
@@ -473,6 +482,9 @@ The first run failed IT-FT-02, IT-FT-03 and IT-FT-07 (D-3, D-4); both are fixed.
 | Slayer can shoot at night (Run 7) | IT-SLAYER-04 |
 | A poisoned Slayer keeps the shot (Run 7) | IT-SLAYER-03 |
 | Slayer checks the real team (Run 7) | IT-SLAYER-05 |
+| `kill` checks the redirect before `prevented` (Run 8) | IT-MAYOR-10 |
+| Mayor offers dead players for the redirect (Run 8) | IT-MAYOR-06 |
+| The redirect sets `alive` instead of calling `kill` (Run 8) | IT-MAYOR-06, IT-MAYOR-07 |
 
 ## 5. Defects and observations
 

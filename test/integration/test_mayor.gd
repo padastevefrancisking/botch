@@ -1,0 +1,112 @@
+extends GutTest
+## IT-MAYOR: if the Mayor (BotC) would die at night, the Storyteller may kill another player
+## instead. Only the redirect is tested; the win needs the end-of-day flow (§2.20).
+## Seats: 0 Mayor, 1 Imp, 2 Chef, 3 Soldier, 4 Washerwoman, 5 Guardian (see below).
+
+const TEAMS := {
+	Roles.MAYOR: Teams.Kind.TOWNSFOLK,
+	Roles.IMP: Teams.Kind.DEMON,
+	Roles.CHEF: Teams.Kind.TOWNSFOLK,
+	Roles.SOLDIER: Teams.Kind.TOWNSFOLK,
+	Roles.WASHERWOMAN: Teams.Kind.TOWNSFOLK,
+}
+
+var _players: Array[PlayerState]
+## Every MAYOR_REDIRECT question the Storyteller was asked, as its options.
+var _asked: Array = []
+
+
+## Stops Demon attacks on seat [member seat] while switched on, like a Tea Lady would.
+class Guardian:
+	extends Ability
+
+	@export var seat := -1
+
+	func modify(query: Query) -> void:
+		var attack := query as AttackQuery
+		if attack != null and attack.target.seat_no == seat:
+			attack.prevented = true
+
+
+func before_each() -> void:
+	watch_signals(EventBus)
+	var roles: Array[RoleDef] = [
+		_role(Roles.MAYOR, MayorAbility.new()),
+		_role(Roles.IMP),
+		_role(Roles.CHEF),
+		_role(Roles.SOLDIER, SoldierAbility.new()),
+		_role(Roles.WASHERWOMAN),
+		TestFixtures.role(Teams.Kind.TOWNSFOLK, &"ROLE_TEST_GUARDIAN", Guardian.new()),
+	]
+	_players = TestFixtures.start(roles)
+	_asked = []
+	GameManager.set_phase(Phases.NIGHT)
+
+
+func after_each() -> void:
+	GameManager.reset()
+
+
+func _role(id: StringName, ability: Ability = null) -> RoleDef:
+	return TestFixtures.role(TEAMS[id], id, ability)
+
+
+## The Storyteller redirects to [param seat] (the Mayor's own seat means no redirect).
+func _storyteller_picks(seat: int) -> void:
+	GameManager.storyteller = func(options: Array, reason: StringName) -> Variant:
+		if reason != ChoiceReasons.MAYOR_REDIRECT:
+			return options[0]
+		_asked.append(options)
+		return _players[seat]
+
+
+func _imp_attacks_the_mayor() -> void:
+	GameManager.kill(_players[0], _players[1], DeathCauses.DEMON)
+
+
+func test_it_mayor_06_storyteller_kills_another_player_instead() -> void:
+	_players[4].alive = false
+	_storyteller_picks(2)
+	_imp_attacks_the_mayor()
+	assert_true(_players[0].alive, "the Mayor survives")
+	assert_false(_players[2].alive, "the Chef dies instead")
+	assert_signal_emitted_with_parameters(EventBus, "player_died", [&"p2", DeathCauses.DEMON])
+	assert_eq(_asked.size(), 1)
+	assert_eq(_asked[0][0], _players[0], "the Mayor is first: letting them die is an option")
+	assert_false(_asked[0].has(_players[4]), "the dead Washerwoman isn't offered")
+
+
+func test_it_mayor_07_redirect_onto_a_safe_player_kills_nobody() -> void:
+	_storyteller_picks(3)
+	_imp_attacks_the_mayor()
+	assert_true(_players[0].alive)
+	assert_true(_players[3].alive, "the Soldier is safe from the Demon")
+
+	GameManager.add_status(_players[2], Statuses.PROTECTED)
+	_storyteller_picks(2)
+	_imp_attacks_the_mayor()
+	assert_true(_players[0].alive)
+	assert_true(_players[2].alive, "the Monk's protection still counts")
+	assert_signal_not_emitted(EventBus, "player_died")
+
+
+func test_it_mayor_08_default_storyteller_lets_the_mayor_die() -> void:
+	_imp_attacks_the_mayor()
+	assert_false(_players[0].alive)
+
+
+func test_it_mayor_09_poisoned_mayor_is_not_redirected() -> void:
+	GameManager.add_status(_players[0], Statuses.POISONED)
+	_storyteller_picks(2)
+	_imp_attacks_the_mayor()
+	assert_false(_players[0].alive, "the poisoned Mayor dies")
+	assert_true(_players[2].alive)
+	assert_eq(_asked.size(), 0, "the Storyteller isn't asked")
+
+
+func test_it_mayor_10_a_prevented_attack_is_not_redirected() -> void:
+	(_players[5].ability as Guardian).seat = 0
+	_storyteller_picks(2)
+	_imp_attacks_the_mayor()
+	assert_true(_players[0].alive)
+	assert_true(_players[2].alive, "the Mayor wasn't going to die, so nobody dies instead")

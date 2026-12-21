@@ -124,6 +124,9 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 		var attack := ask(AttackQuery.new(target, attacker)) as AttackQuery
 		if attack.prevented:
 			return
+		if attack.redirected_to != null:
+			self.kill(attack.redirected_to, attacker, cause)
+			return
 		# TODO: Include the test-case where the Demon kills themself
 
 	# Kill the target, let everyone know, then see if the game is over
