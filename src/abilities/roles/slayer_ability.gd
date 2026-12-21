@@ -4,11 +4,14 @@ extends Ability
 const TARGET := 1
 var _used := false
 
+
 func target_count() -> int:
 	return self.TARGET
 
+
 func can_target(_target: PlayerState) -> bool:
 	return _target.is_in_play()
+
 
 func act(_target: Array[PlayerState]) -> void:
 	if not Phases.is_day(GameManager.phase) or _used:

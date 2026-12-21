@@ -3,11 +3,14 @@ extends Ability
 
 const TARGET := 1
 
+
 func target_count() -> int:
 	return self.TARGET
 
+
 func can_target(_target: PlayerState) -> bool:
 	return _target.is_in_play() and _target != self.me
+
 
 func act(_target: Array[PlayerState]) -> void:
 	var subject := _target[0]

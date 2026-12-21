@@ -7,6 +7,7 @@ var _used := false
 func connect_signals() -> void:
 	self.listen(EventBus.player_nominated, _on_player_nominated)
 
+
 func _on_player_nominated(p_id: StringName, n_id: StringName) -> void:
 	if p_id != self.me.id or self._used:
 		return

@@ -58,11 +58,13 @@ func add_player(player: PlayerState) -> void:
 
 	players.append(player)
 
+
 func player_by_id(p_id: StringName) -> PlayerState:
 	for p in players:
 		if p.id == p_id:
 			return p
 	return null
+
 
 func player_by_peer(peer_id: int) -> PlayerState:
 	for p in players:
@@ -146,9 +148,11 @@ func execute(player: PlayerState) -> void:
 func add_status(player: PlayerState, status: StringName) -> void:
 	player.statuses[status] = true
 
+
 func remove_status(player: PlayerState, status: StringName) -> void:
 	if player.has_status(status):
 		player.statuses[status] = false
+
 
 func tell(form: InfoForm) -> void:
 	if not form.is_valid():

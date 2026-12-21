@@ -3,8 +3,10 @@ extends Ability
 
 var executed: PlayerState
 
+
 func gives_info() -> bool:
 	return true
+
 
 func act(_target: Array[PlayerState]) -> void:
 	if executed == null:
@@ -16,8 +18,10 @@ func act(_target: Array[PlayerState]) -> void:
 
 	self.executed = null
 
+
 func connect_signals() -> void:
 	self.listen(EventBus.player_died, _on_player_died)
+
 
 func _on_player_died(p_id: StringName, cause: StringName) -> void:
 	if cause != DeathCauses.EXECUTION:
