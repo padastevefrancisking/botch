@@ -58,6 +58,11 @@ func add_player(player: PlayerState) -> void:
 
 	players.append(player)
 
+func player_by_id(p_id: StringName) -> PlayerState:
+	for p in players:
+		if p.id == p_id:
+			return p
+	return null
 
 func player_by_peer(peer_id: int) -> PlayerState:
 	for p in players:

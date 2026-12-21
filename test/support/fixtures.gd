@@ -18,10 +18,14 @@ class PreventAttack:
 
 ## Mimic / Lookalike pattern (rules.md §7): the owner registers as [member as_role].
 ## Exported so [method Resource.duplicate] copies it to each player's ability.
+## Keeps working after death, like the BotC Recluse and Spy ("even if dead").
 class RegisterAs:
 	extends Ability
 
 	@export var as_role: RoleDef
+
+	func works_when_dead() -> bool:
+		return true
 
 	func modify(query: Query) -> void:
 		var seen := query as ApparentRoleQuery
