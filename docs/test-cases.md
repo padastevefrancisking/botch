@@ -232,6 +232,7 @@ Butler, Recluse (registers as the Imp), Imp. No ability uses it yet.
 | IT-ID-01 | Poisoned | Any team (was IT-LIB-08) | Poisoned; options for the Butler | Butler first and once; Imp and Washerwoman offered | Pass |
 | IT-ID-02 | Recluse | Registered role is true | Healthy; ask about the Recluse | Starts on Imp; not asked; "Recluse" is invalid | Pass |
 | IT-ID-03 | | Only the subject | Ask about the Butler; pick the Washerwoman as the Washerwoman | Invalid | Pass |
+| IT-ID-04 | Poisoned | Own role is never a lie | Poisoned Ravenkeeper; then shown as the Washerwoman (as a Drunk would be) | "Ravenkeeper" invalid; then Washerwoman not offered, Ravenkeeper is | Pass |
 
 ---
 
@@ -291,8 +292,8 @@ integration were run on their own.
 | Layer | Scripts | Tests | Passing | Failing | Asserts |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Unit | 6 | 31 | 31 | 0 | 72/72 |
-| Integration | 11 | 50 | 50 | 0 | 136/136 |
-| **Total** | **17** | **81** | **81** | **0** | **208/208** |
+| Integration | 11 | 51 | 51 | 0 | 139/139 |
+| **Total** | **17** | **82** | **82** | **0** | **211/211** |
 
 **Mutation checks** (each change made, suite run, change reverted):
 
@@ -305,6 +306,7 @@ integration were run on their own.
 | `tell_form` goes through `tell` | IT-FORM-02 |
 | `OneOfForm.is_true` accepts two matches (Run 6) | IT-FORM-06 |
 | `Seating.count_pairs` wraps with two players (Run 6) | UT-SEAT-08 |
+| `IdentityForm` offers the receiver's own role (Run 6) | IT-ID-04 |
 | `OneOfForm.can_say_none` ignores the truth (Run 6) | Nothing, and nothing breaks: `is_valid` still checks the truth |
 
 ## 5. Defects and observations

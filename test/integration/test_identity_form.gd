@@ -55,3 +55,19 @@ func test_it_id_03_only_a_subject_can_be_named() -> void:
 	var form := _form(BUTLER)
 	form.pick(_players[WASHERWOMAN], RoleReveal.new(Roles.WASHERWOMAN))
 	assert_false(form.is_valid(), "true, but not about the player asked about")
+
+
+func test_it_id_04_poisoned_player_is_never_told_their_own_role() -> void:
+	# Only one player has each role, so being told their own would give the poison away.
+	GameManager.add_status(_players[ME], Statuses.POISONED)
+	var form := _form(BUTLER)
+	form.pick(_players[BUTLER], RoleReveal.new(Roles.RAVENKEEPER))
+	assert_false(form.is_valid())
+
+	# The role they believe they have counts, as for a Drunk
+	_players[ME].shown_role = _players[WASHERWOMAN].role
+	var ids := _form(BUTLER).reveals_for(_players[BUTLER]).map(
+		func(r: Reveal) -> StringName: return r.id()
+	)
+	assert_does_not_have(ids, Roles.WASHERWOMAN)
+	assert_has(ids, Roles.RAVENKEEPER)

@@ -16,10 +16,18 @@ func _init(
 	pick_default()
 
 
+## What may be said about [param p_subject]: the truth first, then any false reveal if poisoned.
 func reveals_for(p_subject: PlayerState) -> Array[Reveal]:
 	var out: Array[Reveal] = [self.truths[p_subject]]
-	if self._poisoned:
-		out.append_array(self.truths[p_subject].alternatives())
+	if not self._poisoned:
+		return out
+
+	# Never the receiver's own role as a lie: only one player has each role, so it would give the
+	# poison away. Their shown role, since that's the one they believe they have
+	var own := RoleReveal.new(self.receiver.shown_role.id)
+	for reveal in self.truths[p_subject].alternatives():
+		if not reveal.equals(own):
+			out.append(reveal)
 	return out
 
 
