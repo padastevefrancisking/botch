@@ -8,6 +8,7 @@ signal phase_changed(phase: StringName)
 ## [param cause] is a [DeathCauses] id.
 signal player_died(player_id: StringName, cause: StringName)
 signal player_executed(player_id: StringName)
+signal player_nominated(player_id: StringName, nominator_id: StringName)
 signal announced(kind: StringName)
 ## [param winner] is a [Winners] id.
 signal game_over(winner: StringName)

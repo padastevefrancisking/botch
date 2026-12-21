@@ -1,0 +1,21 @@
+class_name VirginAbility
+extends Ability
+
+var _used := false
+
+
+func connect_signals() -> void:
+	self.listen(EventBus.player_nominated, _on_player_nominated)
+
+func _on_player_nominated(p_id: StringName, n_id: StringName) -> void:
+	if p_id != self.me.id or self._used:
+		return
+
+	self._used = true
+	if GameManager.is_working(self.me):
+		return
+
+	var nominator := GameManager.player_by_id(n_id)
+	var townsfolk := TeamReveal.new(Teams.Kind.TOWNSFOLK)
+	if townsfolk.matches(nominator, self.me):
+		GameManager.execute(nominator)
