@@ -14,8 +14,13 @@ func works_when_dead() -> bool:
 	return self._died_tonight
 
 func act(_target: Array[PlayerState]) -> void:
+	# Only on the night they die, and only once
+	if not self._died_tonight:
+		return
+
 	var form := IdentityForm.new(self.me, _target, RevealKinds.ROLE)
 	GameManager.tell(form)
+	self._died_tonight = false
 
 func connect_signals() -> void:
 	self.listen(EventBus.player_died, _on_player_died)

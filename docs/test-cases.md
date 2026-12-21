@@ -300,8 +300,8 @@ Seats: 0 Ravenkeeper, 1 Chef, 2 Poisoner, 3 Imp.
 | --- | --- | --- | --- | --- | --- |
 | IT-RAVEN-01 | | Night death | Imp kills them at night; pick the Imp | `can_act` true while dead; learns Imp | Pass |
 | IT-RAVEN-02 | | Day death | Executed by day | `can_act` false | Pass |
-| IT-RAVEN-03 | | Alive | Pick the Imp while alive | Nothing told | Fail (D-5) |
-| IT-RAVEN-04 | | Once | Killed at night; pick; then pick again | `can_act` false after; nothing told the second time | Fail (D-5) |
+| IT-RAVEN-03 | | Alive | Pick the Imp while alive | Nothing told | Pass |
+| IT-RAVEN-04 | | Once | Killed at night; pick; then pick again | `can_act` false after; nothing told the second time | Pass |
 | IT-RAVEN-05 | | Any pick | Chef dead; killed at night; pick themselves | Themselves and the dead Chef pickable; learns Ravenkeeper | Pass |
 | IT-RAVEN-06 | Poisoned | Still wakes | Poisoned, killed at night; Storyteller says the Imp is the Chef | `can_act` true; told Chef | Pass |
 
@@ -314,15 +314,15 @@ the Chef), 7 Spy (registers as the Chef), 8 Undertaker. Nominations are sent as
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-VIRGIN-01 | | Townsfolk nominator | Chef nominates | Chef dead; `player_executed` and `player_died(EXECUTION)` | Fail (D-6) |
+| IT-VIRGIN-01 | | Townsfolk nominator | Chef nominates | Chef dead; `player_executed` and `player_died(EXECUTION)` | Pass |
 | IT-VIRGIN-02 | | First nomination only | Poisoner nominates; then Chef | Nobody executed | Pass |
-| IT-VIRGIN-03 | Poisoned | Wasted | Poisoned; Chef nominates; cured; Washerwoman nominates | Nobody executed | Fail (D-6) |
-| IT-VIRGIN-04 | | Dead Virgin | Dead; Chef nominates | Chef alive | Fail (D-6) |
+| IT-VIRGIN-03 | Poisoned | Wasted | Poisoned; Chef nominates; cured; Washerwoman nominates | Nobody executed | Pass |
+| IT-VIRGIN-04 | | Dead Virgin | Dead; Chef nominates | Chef alive | Pass |
 | IT-VIRGIN-05 | Drunk | Real Outsider | Drunk nominates | Drunk alive | Pass |
-| IT-VIRGIN-06 | Spy | Registers as Townsfolk | Spy nominates | Spy executed | Fail (D-6) |
-| IT-VIRGIN-07 | | Self-nomination | Virgin nominates themselves | Virgin executed | Fail (D-6) |
-| IT-VIRGIN-08 | | Other nominations | Chef nominates the Butler; Washerwoman nominates the Virgin | Washerwoman executed | Fail (D-6) |
-| IT-VIRGIN-09 | Undertaker | Counts as the execution | Chef nominates; Undertaker acts | Undertaker learns Chef | Fail (D-6) |
+| IT-VIRGIN-06 | Spy | Registers as Townsfolk | Spy nominates | Spy executed | Pass |
+| IT-VIRGIN-07 | | Self-nomination | Virgin nominates themselves | Virgin executed | Pass |
+| IT-VIRGIN-08 | | Other nominations | Chef nominates the Butler; Washerwoman nominates the Virgin | Washerwoman executed | Pass |
+| IT-VIRGIN-09 | Undertaker | Counts as the execution | Chef nominates; Undertaker acts | Undertaker learns Chef | Pass |
 
 ### 2.18 Slayer (`SlayerAbility`): `test/integration/test_slayer.gd`
 
@@ -346,10 +346,10 @@ BotC Soldier: safe from the Demon. Seats: 0 Soldier, 1 Imp, 2 Chef.
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-SOLDIER-01 | | Safe | Imp attacks the Soldier | Alive | Pass |
-| IT-SOLDIER-02 | | Only the Soldier | Imp attacks the Chef | Dead | Fail (D-7) |
+| IT-SOLDIER-02 | | Only the Soldier | Imp attacks the Chef | Dead | Pass |
 | IT-SOLDIER-03 | Poisoned | Not safe | Poisoned; Imp attacks | Dead | Pass |
 | IT-SOLDIER-04 | | Execution | Execute the Soldier | Dead | Pass |
-| IT-SOLDIER-05 | | Other queries | Ask if the Chef and the Imp look like the Demon to the Soldier | No error; no, yes | Fail (D-7) |
+| IT-SOLDIER-05 | | Other queries | Ask if the Chef and the Imp look like the Demon to the Soldier | No error; no, yes | Pass |
 
 ### 2.20 Mayor (planned, `MayorAbility`)
 
@@ -437,10 +437,9 @@ suite in one run.
 
 | Layer | Scripts | Tests | Passing | Failing | Asserts |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Total** | **25** | **132** | **121** | **11** | **287/301** |
+| **Total** | **25** | **132** | **132** | **0** | **300/300** |
 
-The 11 failures are D-5, D-6 and D-7. Against a reference build with those fixed, all 132 pass
-(300 asserts; the count differs because a crash in IT-SOLDIER-05 stops its asserts early).
+The first run failed 11 tests (D-5, D-6, D-7); all three are fixed.
 
 The first run failed IT-FT-02, IT-FT-03 and IT-FT-07 (D-3, D-4); both are fixed. The fixture
 `RegisterAs` now works when dead, as the BotC Recluse and Spy do (see O-6).
@@ -485,9 +484,9 @@ The first run failed IT-FT-02, IT-FT-03 and IT-FT-07 (D-3, D-4); both are fixed.
 | D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Hexed gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
 | D-3 | `FortuneTellerAbility.modify` | Resolved: the guard is `seen != null or ...`, so every `ApparentRoleQuery` returns before the red herring is applied. Any other query (an `AttackQuery`) is null there, so `seen.viewer` is read on null: a Demon kill with a Fortune Teller in play errors. Should be `seen == null or ...`. | IT-FT-02, IT-FT-03 |
 | D-4 | `YesNoInfo` | Resolved: didn't keep the picked players, so the message can't say who "yes" is about. Add `among`, like `CountInfo`, and pass it from `YesNoForm.to_info`. | IT-FT-07 |
-| D-5 | `RavenkeeperAbility.act` | Open: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
-| D-6 | `VirginAbility` | Open: `if GameManager.is_working(self.me): return` is inverted, so a healthy Virgin never executes and a poisoned or dead one does. Should be `if not ...`. | IT-VIRGIN-01, 03, 04, 06 to 09 |
-| D-7 | `SoldierAbility.modify` | Open: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
+| D-5 | `RavenkeeperAbility.act` | Resolved: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
+| D-6 | `VirginAbility` | Resolved: `if GameManager.is_working(self.me): return` is inverted, so a healthy Virgin never executes and a poisoned or dead one does. Should be `if not ...`. | IT-VIRGIN-01, 03, 04, 06 to 09 |
+| D-7 | `SoldierAbility.modify` | Resolved: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
 
 ### Observations
 

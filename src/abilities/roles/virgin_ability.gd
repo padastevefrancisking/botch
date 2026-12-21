@@ -12,7 +12,7 @@ func _on_player_nominated(p_id: StringName, n_id: StringName) -> void:
 		return
 
 	self._used = true
-	if GameManager.is_working(self.me):
+	if not GameManager.is_working(self.me):
 		return
 
 	var nominator := GameManager.player_by_id(n_id)
