@@ -143,6 +143,9 @@ func execute(player: PlayerState) -> void:
 func add_status(player: PlayerState, status: StringName) -> void:
 	player.statuses[status] = true
 
+func remove_status(player: PlayerState, status: StringName) -> void:
+	if player.has_status(status):
+		player.statuses[status] = false
 
 func tell(form: InfoForm) -> void:
 	if not form.is_valid():
@@ -177,10 +180,14 @@ func set_phase(p_phase: StringName) -> void:
 
 
 func start_night() -> void:
+	for p in players:
+		remove_status(p, Statuses.POISONED)
 	night_number += 1
 
 
 func end_night() -> void:
+	for p in players:
+		remove_status(p, Statuses.PROTECTED)
 	day_number += 1
 
 
