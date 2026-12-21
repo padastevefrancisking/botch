@@ -1,0 +1,25 @@
+class_name RavenkeeperAbility
+extends Ability
+
+const TARGET := 1
+var _died_tonight := false
+
+func target_count() -> int:
+	return self.TARGET
+
+func gives_info() -> bool:
+	return true
+
+func works_when_dead() -> bool:
+	return self._died_tonight
+
+func act(_target: Array[PlayerState]) -> void:
+	var form := IdentityForm.new(self.me, _target, RevealKinds.ROLE)
+	GameManager.tell(form)
+
+func connect_signals() -> void:
+	self.listen(EventBus.player_died, _on_player_died)
+
+func _on_player_died(p_id: StringName, _cause: StringName) -> void:
+	if p_id == self.me.id and Phases.is_night(GameManager.phase):
+		self._died_tonight = true

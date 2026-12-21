@@ -13,3 +13,11 @@ const NOMINATIONS := &"PHASE_NOMINATIONS"
 const VOTING := &"PHASE_VOTING"
 const EXECUTION := &"PHASE_EXECUTION"
 const GAME_OVER := &"PHASE_GAMEOVER"
+
+static func is_day(phase_id: StringName) -> bool:
+	var morning: Array[StringName] = [DAWN, TALKS, DISCUSSION, NOMINATIONS, VOTING, EXECUTION]
+	return phase_id in morning
+
+static func is_night(phase_id: StringName) -> bool:
+	var night: Array[StringName] = [FIRST_NIGHT, NIGHT]
+	return phase_id in night
