@@ -21,8 +21,9 @@ through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game
 
 Tests are role-agnostic where they can be: they build players from made-up fixture roles and
 fixture abilities that copy a documented role's pattern (`test/support/fixtures.gd`). Night order
-(UT-NIGHT) and the role tests (IT-LIB, IT-FORM, IT-ROLE, IT-EMP, IT-CHEF, IT-ID) use real BotC role
-ids, because the behaviour is defined per role.
+(UT-NIGHT) and the role tests (IT-LIB, IT-FORM, IT-ROLE, IT-EMP, IT-CHEF, IT-ID, IT-FT, IT-UND,
+IT-MONK, IT-RAVEN, IT-VIRGIN, IT-SLAYER, IT-SOLDIER) use real BotC role ids, because the
+behaviour is defined per role.
 
 **Result legend:** Pass · Fail (reason) · Not run
 
@@ -225,7 +226,7 @@ pairs is covered by UT-SEAT-07 to UT-SEAT-09.
 ### 2.11 Single-player info (`IdentityForm`): `test/integration/test_identity_form.gd`
 
 How the BotC Undertaker and Ravenkeeper learn a role. Ravenkeeper (the receiver), Washerwoman,
-Butler, Recluse (registers as the Imp), Imp. No ability uses it yet.
+Butler, Recluse (registers as the Imp), Imp. The Undertaker uses it (§2.14).
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -234,11 +235,146 @@ Butler, Recluse (registers as the Imp), Imp. No ability uses it yet.
 | IT-ID-03 | | Only the subject | Ask about the Butler; pick the Washerwoman as the Washerwoman | Invalid | Pass |
 | IT-ID-04 | Poisoned | Own role is never a lie | Poisoned Ravenkeeper; then shown as the Washerwoman (as a Drunk would be) | "Ravenkeeper" invalid; then Washerwoman not offered, Ravenkeeper is | Pass |
 
+### 2.12 Fortune Teller (`FortuneTellerAbility`, `YesNoForm`): `test/integration/test_fortune_teller.gd`
+
+BotC Fortune Teller: picks 2 players and learns if either is a Demon. One good player, the red
+herring, registers as a Demon to the Fortune Teller only. The Fortune Teller is seat 0; then
+Chef, Washerwoman, Poisoner, Imp unless the case says otherwise.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-FT-01 | | A Minion isn't a Demon | Pick Chef + Poisoner; then Chef + Imp | No; yes | Pass |
+| IT-FT-02 | Red herring | Only to the Fortune Teller | Chef is the red herring; pick Chef + Washerwoman; the Washerwoman looks at the Chef | Yes; the Washerwoman sees a good Townsfolk | Pass |
+| IT-FT-03 | Red herring | Own red herring | The Fortune Teller is the red herring; picks themselves + Chef | Yes; nobody else sees them as a Demon | Pass |
+| IT-FT-04 | Recluse | Registers as | Chef + Recluse (registers as the Imp) | Yes | Pass |
+| IT-FT-05 | | Dead and repeated picks | Dead Imp picked twice; Chef picked twice | Yes; no | Pass |
+| IT-FT-06 | Poisoned | Either answer | Healthy, then poisoned; Storyteller picks yes for Chef + Washerwoman | Healthy not asked; poisoned asked once, yes and no both valid, told yes | Pass |
+| IT-FT-07 | Journal | Names the picks | Pick Washerwoman + Imp | `among` is seats 2 and 4; the view has "yes" | Pass |
+
+### 2.13 Executions (`GameManager.execute`): `test/integration/test_execute.gd`
+
+An execution is the day's execution even if nobody dies; the death itself goes through `kill`.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-EXEC-01 | RULE-26 | Living player | Execute seat 1 | Dead; `player_executed(p1)` and `player_died(p1, EXECUTION)` | Pass |
+| IT-EXEC-02 | Undertaker | Dead player | Seat 1 already dead; execute | `player_executed(p1)`; no `player_died` (so the Undertaker learns nothing) | Pass |
+| IT-EXEC-03 | RULE-40 | Departed player | Seat 1 departed; execute | Nothing emitted; still alive | Pass |
+| IT-EXEC-04 | | Announced first | Record signal order | `executed` before `died` (the death can end the game) | Pass |
+
+### 2.14 Undertaker (`UndertakerAbility`, `IdentityForm`): `test/integration/test_undertaker.gd`
+
+BotC Undertaker: each night, learns which character died by execution today. An execution that
+kills nobody teaches nothing. Seats: 0 Undertaker, 1 Chef, 2 Drunk (believes they're the
+Washerwoman), 3 Recluse (registers as the Imp), 4 Poisoner, 5 Imp.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-UND-01 | Drunk | Real role | Execute the Drunk; night | Learns Drunk (not Washerwoman); subject is seat 2 | Pass |
+| IT-UND-02 | | No death, no info | Seat 1 already dead; execute; night | Nothing told | Pass |
+| IT-UND-03 | | Only executions | Demon kills the Chef; night. Then execute the Poisoner, Demon kills the Chef; night | Nothing; then Poisoner | Pass |
+| IT-UND-04 | Recluse | Registers even if dead | Execute the Recluse; night | Learns Imp | Pass |
+| IT-UND-05 | | Today only | Execute the Chef; night; night again | Chef; then nothing | Pass |
+| IT-UND-06 | Poisoned | Only the executed | Poisoned; execute the Chef; Storyteller picks the Imp | Asked once, about the Chef only; told Imp | Pass |
+
+### 2.15 Monk (`MonkAbility`, night statuses): `test/integration/test_monk.gd`
+
+BotC Monk: each night except the first, picks a player other than themselves, who is safe from
+the Demon tonight. Also covers when night statuses end. Seats: 0 Monk, 1 Imp, 2 Chef, 3 Poisoner.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-MONK-01 | Poisoned | Doesn't wake | Monk poisoned | `can_act` is false (protecting isn't information) | Pass |
+| IT-MONK-02 | RULE-26 | Demon only | Protect the Chef; Imp attacks; dawn; execute the Chef | Survives the Imp; dies to the execution | Pass |
+| IT-MONK-03 | | Until dawn | Protect the Chef; dawn; next night the Imp attacks | Dies | Pass |
+| IT-MONK-04 | | Who can be picked | Pick themselves, a departed player, a dead player, the Imp | Only the Imp | Pass |
+| IT-MONK-05 | | Imp attacks themselves | Protect the Imp; the Imp attacks themselves | Survives | Pass |
+| IT-MONK-06 | Poisoner | Poison lasts the day | Poison the Chef; dawn; next night starts | Poisoned during the day; cured when the night starts | Pass |
+
+### 2.16 Ravenkeeper (`RavenkeeperAbility`, `IdentityForm`): `test/integration/test_ravenkeeper.gd`
+
+BotC Ravenkeeper: if they die at night, they wake to choose a player and learn their character.
+Seats: 0 Ravenkeeper, 1 Chef, 2 Poisoner, 3 Imp.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-RAVEN-01 | | Night death | Imp kills them at night; pick the Imp | `can_act` true while dead; learns Imp | Pass |
+| IT-RAVEN-02 | | Day death | Executed by day | `can_act` false | Pass |
+| IT-RAVEN-03 | | Alive | Pick the Imp while alive | Nothing told | Fail (D-5) |
+| IT-RAVEN-04 | | Once | Killed at night; pick; then pick again | `can_act` false after; nothing told the second time | Fail (D-5) |
+| IT-RAVEN-05 | | Any pick | Chef dead; killed at night; pick themselves | Themselves and the dead Chef pickable; learns Ravenkeeper | Pass |
+| IT-RAVEN-06 | Poisoned | Still wakes | Poisoned, killed at night; Storyteller says the Imp is the Chef | `can_act` true; told Chef | Pass |
+
+### 2.17 Virgin (`VirginAbility`): `test/integration/test_virgin.gd`
+
+BotC Virgin: the first time they're nominated, a Townsfolk nominator is executed immediately.
+Seats: 0 Virgin, 1 Chef, 2 Washerwoman, 3 Butler, 4 Poisoner, 5 Imp, 6 Drunk (believes they're
+the Chef), 7 Spy (registers as the Chef), 8 Undertaker. Nominations are sent as
+`EventBus.player_nominated`.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-VIRGIN-01 | | Townsfolk nominator | Chef nominates | Chef dead; `player_executed` and `player_died(EXECUTION)` | Fail (D-6) |
+| IT-VIRGIN-02 | | First nomination only | Poisoner nominates; then Chef | Nobody executed | Pass |
+| IT-VIRGIN-03 | Poisoned | Wasted | Poisoned; Chef nominates; cured; Washerwoman nominates | Nobody executed | Fail (D-6) |
+| IT-VIRGIN-04 | | Dead Virgin | Dead; Chef nominates | Chef alive | Fail (D-6) |
+| IT-VIRGIN-05 | Drunk | Real Outsider | Drunk nominates | Drunk alive | Pass |
+| IT-VIRGIN-06 | Spy | Registers as Townsfolk | Spy nominates | Spy executed | Fail (D-6) |
+| IT-VIRGIN-07 | | Self-nomination | Virgin nominates themselves | Virgin executed | Fail (D-6) |
+| IT-VIRGIN-08 | | Other nominations | Chef nominates the Butler; Washerwoman nominates the Virgin | Washerwoman executed | Fail (D-6) |
+| IT-VIRGIN-09 | Undertaker | Counts as the execution | Chef nominates; Undertaker acts | Undertaker learns Chef | Fail (D-6) |
+
+### 2.18 Slayer (`SlayerAbility`): `test/integration/test_slayer.gd`
+
+BotC Slayer: once per game, by day, choose a player; if they're the Demon, they die. Seats:
+0 Slayer, 1 Chef, 2 Poisoner, 3 Imp, 4 Recluse (registers as the Imp).
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-SLAYER-01 | | Hits the Demon | Shoot the Imp | Dead; `player_died(p3, SLAYER)` | Pass |
+| IT-SLAYER-02 | | Once per game | Shoot the Chef; then the Imp | Imp alive | Pass |
+| IT-SLAYER-03 | Poisoned | Wasted | Poisoned; shoot the Imp; cured; shoot again | Imp alive both times | Pass |
+| IT-SLAYER-04 | | Day only | Shoot at night; then by day | Alive; then dead | Pass |
+| IT-SLAYER-05 | Recluse | Registers as | Shoot the Recluse | Dead | Pass |
+| IT-SLAYER-06 | | Minion | Shoot the Poisoner | Alive; no `player_died` | Pass |
+| IT-SLAYER-07 | Monk | Not stopped | Imp PROTECTED; shoot | Dead | Pass |
+
+### 2.19 Soldier (`SoldierAbility`): `test/integration/test_soldier.gd`
+
+BotC Soldier: safe from the Demon. Seats: 0 Soldier, 1 Imp, 2 Chef.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-SOLDIER-01 | | Safe | Imp attacks the Soldier | Alive | Pass |
+| IT-SOLDIER-02 | | Only the Soldier | Imp attacks the Chef | Dead | Fail (D-7) |
+| IT-SOLDIER-03 | Poisoned | Not safe | Poisoned; Imp attacks | Dead | Pass |
+| IT-SOLDIER-04 | | Execution | Execute the Soldier | Dead | Pass |
+| IT-SOLDIER-05 | | Other queries | Ask if the Chef and the Imp look like the Demon to the Soldier | No error; no, yes | Fail (D-7) |
+
+### 2.20 Mayor (planned, `MayorAbility`)
+
+BotC Mayor: if only 3 players live and no execution occurs, good wins; if the Mayor would die at
+night, the Storyteller may kill another player instead. **Not written**: the win needs
+`end_game` and a day-end signal, and the design isn't settled (direct `end_game` calls for now, a
+query once a role must stop a win). The redirect goes through `AttackQuery.redirected_to`.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-MAYOR-01 | | Wins | 3 alive (Mayor among them); day ends with no execution | `game_over(GOOD)` | Not written |
+| IT-MAYOR-02 | | Execution stops it | 3 alive; a player is executed, then the day ends | No winner | Not written |
+| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Not written |
+| IT-MAYOR-04 | | Four alive | 4 alive; day ends with no execution | No winner | Not written |
+| IT-MAYOR-05 | Poisoned | No win | Poisoned Mayor; 3 alive; no execution | No winner | Not written |
+| IT-MAYOR-06 | | Redirect | Imp attacks the Mayor; Storyteller picks the Chef | Chef dies; Mayor alive | Not written |
+| IT-MAYOR-07 | Soldier, Monk | Redirect onto the safe | Redirect to the Soldier; then to a PROTECTED player | Nobody dies | Not written |
+| IT-MAYOR-08 | | Default Storyteller | Imp attacks the Mayor; first option | Mayor dies | Not written |
+| IT-MAYOR-09 | Poisoned | No redirect | Poisoned Mayor attacked; Storyteller would pick the Chef | Mayor dies; not asked | Not written |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
 
-**None yet.** No game runs end to end: `run_night`, `execute`, `count_votes` and `check_win` are
+**None yet.** No game runs end to end: `run_night`, `count_votes` and `check_win` are
 stubs and there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were
 dropped. First case to write once the flow exists:
 
@@ -295,6 +431,20 @@ integration were run on their own.
 | Integration | 11 | 51 | 51 | 0 | 139/139 |
 | **Total** | **17** | **82** | **82** | **0** | **211/211** |
 
+**Run 7: 2026-12-22**, branch `feat/info-form` @ `a3e568c` + uncommitted Fortune Teller,
+`execute`, Undertaker, Monk, Ravenkeeper, Virgin, Slayer and Soldier work, same setup. Full
+suite in one run.
+
+| Layer | Scripts | Tests | Passing | Failing | Asserts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Total** | **25** | **132** | **121** | **11** | **287/301** |
+
+The 11 failures are D-5, D-6 and D-7. Against a reference build with those fixed, all 132 pass
+(300 asserts; the count differs because a crash in IT-SOLDIER-05 stops its asserts early).
+
+The first run failed IT-FT-02, IT-FT-03 and IT-FT-07 (D-3, D-4); both are fixed. The fixture
+`RegisterAs` now works when dead, as the BotC Recluse and Spy do (see O-6).
+
 **Mutation checks** (each change made, suite run, change reverted):
 
 | Change | Caught by |
@@ -308,6 +458,22 @@ integration were run on their own.
 | `Seating.count_pairs` wraps with two players (Run 6) | UT-SEAT-08 |
 | `IdentityForm` offers the receiver's own role (Run 6) | IT-ID-04 |
 | `OneOfForm.can_say_none` ignores the truth (Run 6) | Nothing, and nothing breaks: `is_valid` still checks the truth |
+| Fortune Teller asks with `AlignmentReveal(true)` (Run 7) | IT-FT-01 |
+| `execute` returns early for dead players and skips `kill` (Run 7) | IT-EXEC-01, IT-EXEC-02, IT-EXEC-04 |
+| Undertaker listens to `player_executed` instead of deaths (Run 7) | IT-UND-02 |
+| Undertaker counts any death, not just executions (Run 7) | IT-UND-03 |
+| Undertaker never forgets the execution (Run 7) | IT-UND-05 |
+| `RegisterAs` stops working when dead (Run 7) | IT-UND-04 |
+| Monk `gives_info` returns true (Run 7) | IT-MONK-01 |
+| `end_night` doesn't clear PROTECTED (Run 7) | IT-MONK-03 |
+| Monk can pick themselves (Run 7) | IT-MONK-04 |
+| POISONED cleared at dawn instead of when the night starts (Run 7) | IT-MONK-06 |
+| Ravenkeeper wakes after any death, not only at night (Run 7) | IT-RAVEN-02 |
+| Virgin checks the real team instead of what the nominator registers as (Run 7) | IT-VIRGIN-06 |
+| Slayer's shot is never spent (Run 7) | IT-SLAYER-02, IT-SLAYER-03 |
+| Slayer can shoot at night (Run 7) | IT-SLAYER-04 |
+| A poisoned Slayer keeps the shot (Run 7) | IT-SLAYER-03 |
+| Slayer checks the real team (Run 7) | IT-SLAYER-05 |
 
 ## 5. Defects and observations
 
@@ -317,6 +483,11 @@ integration were run on their own.
 | --- | --- | --- | --- |
 | D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
 | D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Hexed gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
+| D-3 | `FortuneTellerAbility.modify` | Resolved: the guard is `seen != null or ...`, so every `ApparentRoleQuery` returns before the red herring is applied. Any other query (an `AttackQuery`) is null there, so `seen.viewer` is read on null: a Demon kill with a Fortune Teller in play errors. Should be `seen == null or ...`. | IT-FT-02, IT-FT-03 |
+| D-4 | `YesNoInfo` | Resolved: didn't keep the picked players, so the message can't say who "yes" is about. Add `among`, like `CountInfo`, and pass it from `YesNoForm.to_info`. | IT-FT-07 |
+| D-5 | `RavenkeeperAbility.act` | Open: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
+| D-6 | `VirginAbility` | Open: `if GameManager.is_working(self.me): return` is inverted, so a healthy Virgin never executes and a poisoned or dead one does. Should be `if not ...`. | IT-VIRGIN-01, 03, 04, 06 to 09 |
+| D-7 | `SoldierAbility.modify` | Open: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
 
 ### Observations
 
@@ -326,9 +497,10 @@ integration were run on their own.
 | O-3 | Roles | The code uses BotC names (Librarian, Butler, Imp, Poisoner…); rules.md uses botch names (Village/Strays/Cultists/Fiend, Hexer, Archivist…). The Librarian and Ravenkeeper aren't in the docs at all. | Align the constants with rules.md, or add the roles to it. |
 | O-4 | Hexed info | Resolved: a hexed Librarian can be told a pair or "zero" either way. False roles still only come from the script. | Covered by IT-LIB-06 and IT-LIB-07. |
 | O-5 | `WinCheck` | Checks `role.team == DEMON` on the real role, so a future role change (roster-draft: Vessel, Possession) is picked up automatically, but registering as the Fiend isn't. That's correct for win checks. | None; noted for the Vessel work. |
+| O-6 | Registering when dead | `GameManager.ask` skips dead players unless `works_when_dead()`. The BotC Recluse and Spy register "even if dead", so their abilities must return true there, or the Undertaker never sees a dead Recluse as the Imp. | Do it when the Recluse and Spy abilities are built; IT-UND-04 covers it through the fixture. |
 
 ### Not covered yet (stubs or not built)
 
-`GameManager.run_night`, `execute`, `count_votes`, `check_win`, phase changes, `VoteRound` usage,
+`GameManager.run_night`, `count_votes`, `check_win`, phase changes, `VoteRound` usage,
 RULE-21 (one nomination each), RULE-23 spending the last vote, and everything in requirements.md
 (lobby, networking, movement, voice). They get cases when they're built.
