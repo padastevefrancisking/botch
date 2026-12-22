@@ -203,8 +203,18 @@ func run_night(_choices: Dictionary) -> void:
 	pass
 
 
+## Ends the game with [param p_winner]. Only the first call counts.
+func end_game(p_winner: StringName) -> void:
+	if p_winner == Winners.NONE or self.winner != Winners.NONE:
+		return
+
+	self.winner = p_winner
+	set_phase(Phases.GAME_OVER)
+	EventBus.game_over.emit(p_winner)
+
+
 func check_win() -> void:
-	pass
+	end_game(WinCheck.check(players))
 
 
 func _first_option(options: Array, _reason: StringName) -> Variant:
