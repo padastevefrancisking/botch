@@ -31,6 +31,10 @@ func gives_info() -> bool:
 	return false
 
 
+func may_learn_false() -> bool:
+	return false
+
+
 ## True if the ability keeps working after death.
 func works_when_dead() -> bool:
 	return false

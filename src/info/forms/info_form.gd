@@ -8,7 +8,7 @@ var _poisoned: bool
 
 func _init(p_receiver: PlayerState) -> void:
 	self.receiver = p_receiver
-	_poisoned = p_receiver.has_status(Statuses.POISONED)
+	_poisoned = (p_receiver.has_status(Statuses.POISONED) or p_receiver.ability.may_learn_false())
 
 
 func is_valid() -> bool:
