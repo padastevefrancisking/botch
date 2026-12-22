@@ -177,8 +177,32 @@ func choose(options: Array, reason: StringName) -> Variant:
 	return storyteller.call(options, reason)
 
 
-func count_votes(_voters: Array[PlayerState]) -> int:
-	return 0
+## Whether [param voter] may have their hand up in [param vote_round] right now.
+func can_vote(voter: PlayerState, vote_round: VoteRound) -> bool:
+	return (ask(VoteQuery.new(voter, vote_round)) as VoteQuery).allowed
+
+
+func raise_hand(voter: PlayerState, vote_round: VoteRound) -> void:
+	if not vote_round.hands.has(voter) and can_vote(voter, vote_round):
+		vote_round.hands.append(voter)
+
+
+func lower_hand(voter: PlayerState, vote_round: VoteRound) -> void:
+	vote_round.hands.erase(voter)
+
+
+## Counts the hands that are up and spends the last vote of each dead voter.
+func count_votes(vote_round: VoteRound) -> int:
+	var total := 0
+	for voter in vote_round.hands:
+		var vote := ask(VoteQuery.new(voter, vote_round)) as VoteQuery
+		if not vote.allowed:
+			continue
+
+		total += vote.weight
+		if not voter.alive:
+			voter.has_ghost_vote = false
+	return total
 
 
 func set_phase(p_phase: StringName) -> void:
