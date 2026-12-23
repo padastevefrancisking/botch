@@ -140,11 +140,6 @@ func test_it_reg_10_recluse_can_be_the_red_herring_in_any_seat() -> void:
 
 
 func test_it_reg_11_chef_counts_the_recluse_in_one_pair_but_not_the_other() -> void:
-	# D-9: the Recluse is asked once for all pairs, so between two evil players it's 0 or 2
 	TroubleBrewing.start([Roles.CHEF, Roles.IMP, Roles.RECLUSE, Roles.POISONER, Roles.MONK])
 	TroubleBrewing.answer({ChoiceReasons.RECLUSE_MISREGISTER: [Roles.IMP, Roles.RECLUSE]})
-	var count := (_act(0) as PairInfo).count
-	if count == 2:
-		pending("D-9: a healthy Chef can't be told 1")
-		return
-	assert_eq(count, 1)
+	assert_eq((_act(0) as PairInfo).count, 1, "evil next to the Imp, good next to the Poisoner")

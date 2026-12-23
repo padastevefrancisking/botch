@@ -32,17 +32,15 @@ static func living_neighbours(
 	return out
 
 
-## How many neighbouring pairs are both in [param matching]. One player can be in two pairs.
-static func count_pairs(players: Array[PlayerState], matching: Array[PlayerState]) -> int:
+## Every two players in play who sit next to each other. One player can be in two pairs.
+static func neighbour_pairs(players: Array[PlayerState]) -> Array[Array]:
 	var ring := players.filter(func(p: PlayerState) -> bool: return p.is_in_play())
 	var size := ring.size()
 
 	# With 3 or more, the last player also sits next to the first. Two players are one pair, not two
 	var last := size if size > 2 else size - 1
 
-	var pairs := 0
+	var out: Array[Array] = []
 	for i in last:
-		if matching.has(ring[i]) and matching.has(ring[posmod(i + 1, size)]):
-			pairs += 1
-
-	return pairs
+		out.append([ring[i], ring[posmod(i + 1, size)]])
+	return out

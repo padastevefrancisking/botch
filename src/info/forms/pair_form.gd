@@ -4,26 +4,24 @@ extends InfoForm
 ## Form for "there are N pairs of <reveal> neighbours", used by the Chef.
 
 var reveal: Reveal
-## The most pairs that can be said: everyone in play matching.
+## The most that can be said: every pair of neighbours matching.
 var highest: int
 
 var picked: int
-var truth: int
+var truth := 0
 
 
 func _init(p_receiver: PlayerState, p_reveal: Reveal) -> void:
 	super(p_receiver)
 	self.reveal = p_reveal
 
-	var ring := GameManager.players.filter(func(p: PlayerState) -> bool: return p.is_in_play())
-	var size := ring.size()
-	# Two players make one pair, not two
-	self.highest = size if size > 2 else size - 1
+	var pairs := Seating.neighbour_pairs(GameManager.players)
+	self.highest = pairs.size()
 
-	var matching := ring.filter(
-		func(p: PlayerState) -> bool: return self.reveal.matches(p, self.receiver)
-	)
-	self.truth = Seating.count_pairs(ring, matching)
+	# Ask again for each pair: a Recluse between two evil players may look evil in only one
+	for pair in pairs:
+		if pair.all(func(p: PlayerState) -> bool: return self.reveal.matches(p, self.receiver)):
+			self.truth += 1
 
 	self.pick_default()
 
