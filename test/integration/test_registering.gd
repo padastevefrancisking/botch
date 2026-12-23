@@ -125,7 +125,7 @@ func test_it_reg_09_ravenkeeper_learns_a_dead_recluse_as_the_scarlet_woman() -> 
 
 
 func test_it_reg_10_recluse_can_be_the_red_herring_in_any_seat() -> void:
-	# D-8: the Recluse's own answer replaces the red herring's if they sit after the Fortune Teller
+	# Abilities answer in seat order, so the Recluse is tried before and after the Fortune Teller
 	var wrong_seats := []
 	for seat: int in [0, 1]:
 		var ids: Array[StringName] = [Roles.IMP, Roles.POISONER, Roles.CHEF]
@@ -136,9 +136,6 @@ func test_it_reg_10_recluse_can_be_the_red_herring_in_any_seat() -> void:
 		if not (_act(1 - seat, [players[seat], players[4]]) as YesNoInfo).yes:
 			wrong_seats.append(seat)
 
-	if wrong_seats == [1]:
-		pending("D-8: the red herring fails when the Recluse sits after the Fortune Teller")
-		return
 	assert_eq(wrong_seats, [])
 
 

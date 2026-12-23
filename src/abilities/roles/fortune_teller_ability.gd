@@ -33,4 +33,4 @@ func modify(_query: Query) -> void:
 		return
 
 	if seen.subject.has_status(Statuses.RED_HERRING):
-		seen.team = Teams.Kind.DEMON
+		seen.lock_team(Teams.Kind.DEMON)
