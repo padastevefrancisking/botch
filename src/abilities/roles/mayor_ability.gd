@@ -25,11 +25,12 @@ func _redirect(attack: AttackQuery) -> void:
 	if attack == null or attack.target != self.me:
 		return
 
-	# The Mayor comes first, so letting them die is an option and the default
+	# The Mayor comes first, so letting them die is an option and the default. A dead player is an
+	# option too: then nobody dies
 	var options: Array[PlayerState] = [self.me]
 	options.append_array(
 		GameManager.players.filter(
-			func(p: PlayerState) -> bool: return p != self.me and p.is_in_play()
+			func(p: PlayerState) -> bool: return p != self.me and not p.departed
 		)
 	)
 

@@ -104,7 +104,7 @@ func test_it_mayor_05_poisoned_mayor_does_not_win() -> void:
 
 
 func test_it_mayor_06_storyteller_kills_another_player_instead() -> void:
-	_players[4].alive = false
+	_players[5].departed = true
 	_storyteller_picks(2)
 	_imp_attacks_the_mayor()
 	assert_true(_players[0].alive, "the Mayor survives")
@@ -112,7 +112,7 @@ func test_it_mayor_06_storyteller_kills_another_player_instead() -> void:
 	assert_signal_emitted_with_parameters(EventBus, "player_died", [&"p2", DeathCauses.DEMON])
 	assert_eq(_asked.size(), 1)
 	assert_eq(_asked[0][0], _players[0], "the Mayor is first: letting them die is an option")
-	assert_false(_asked[0].has(_players[4]), "the dead Washerwoman isn't offered")
+	assert_false(_asked[0].has(_players[5]), "someone who left isn't offered")
 
 
 func test_it_mayor_07_redirect_onto_a_safe_player_kills_nobody() -> void:
@@ -169,3 +169,12 @@ func test_it_mayor_12_drunk_who_believes_they_are_the_mayor_does_not_win() -> vo
 	(_players[0].ability as DrunkAbility).believe(_role(Roles.MAYOR, MayorAbility.new()))
 	_end_day(false)
 	assert_eq(GameManager.winner, Winners.NONE)
+
+
+func test_it_mayor_13_redirect_onto_a_dead_player_kills_nobody() -> void:
+	_players[4].alive = false
+	_storyteller_picks(4)
+	_imp_attacks_the_mayor()
+	assert_true(_asked[0].has(_players[4]), "a way to let nobody die")
+	assert_true(_players[0].alive)
+	assert_signal_not_emitted(EventBus, "player_died")
