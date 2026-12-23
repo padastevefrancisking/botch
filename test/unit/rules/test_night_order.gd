@@ -65,10 +65,31 @@ func test_ut_night_04_s8_first_night_and_other_nights_differ() -> void:
 	assert_eq(_woken_roles(players, false), [Roles.MONK], "other nights")
 
 
-## Expected to fail until D-2 is fixed: wake_list skips every dead player.
-func test_ut_night_05_s8_dead_player_wakes_if_ability_works_when_dead() -> void:
-	var raven := _role(Roles.RAVENKEEPER, Teams.Kind.TOWNSFOLK, TestFixtures.WorksWhenDead.new())
+func test_ut_night_05_s8_dead_player_wakes_if_their_ability_says_so() -> void:
+	var raven := _role(Roles.RAVENKEEPER, Teams.Kind.TOWNSFOLK, TestFixtures.WakesWhenDead.new())
 	var roles: Array[RoleDef] = [raven]
 	var players := _seat_all(roles)
 	players[0].alive = false
 	assert_eq(_woken_roles(players, false), [Roles.RAVENKEEPER])
+
+
+func test_ut_night_06_s8_order_between_roles_that_affect_each_other() -> void:
+	# Poison and protection come before the attack, and the Empath reads who is left after it
+	var roles: Array[RoleDef] = [
+		_role(Roles.EMPATH, Teams.Kind.TOWNSFOLK),
+		_role(Roles.IMP, Teams.Kind.DEMON),
+		_role(Roles.MONK, Teams.Kind.TOWNSFOLK),
+		_role(Roles.POISONER, Teams.Kind.MINION),
+	]
+	assert_eq(
+		_woken_roles(_seat_all(roles), false), [Roles.POISONER, Roles.MONK, Roles.IMP, Roles.EMPATH]
+	)
+
+
+func test_ut_night_07_new_imp_wakes_instead_of_the_dead_one() -> void:
+	var imp := _role(Roles.IMP, Teams.Kind.DEMON)
+	var players: Array[PlayerState] = [
+		TestFixtures.player_with(0, imp), TestFixtures.player_with(1, imp)
+	]
+	players[0].alive = false
+	assert_eq(NightOrder.wake_list(players, false), [players[1]])

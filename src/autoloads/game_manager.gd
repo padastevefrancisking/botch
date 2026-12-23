@@ -1,44 +1,82 @@
+# gdlint:disable=max-public-methods
 extends Node
 
+## The game's state and rules. Abilities call these functions instead of changing state themselves,
+## and everyone else hears about it through [EventBus].
+
+## Everyone in the game, in seat order. Dead and departed players stay in the list.
 var players: Array[PlayerState] = []
 var phase: StringName = Phases.SETUP
 var night_number := 0
 var day_number := 0
 var winner: StringName = Winners.NONE
 
-var storyteller: Callable
-
+## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
+
+## Answers [method choose]. Called with the options and a [ChoiceReasons] id, returns one option.
+var storyteller: Callable
+## Answers [method tell]. Called with the [InfoForm] and changes its picks.
+var form_filler: Callable
 
 
 func _init() -> void:
 	reset()
 
 
+## Clears the game. The Storyteller's answers go back to the defaults.
 func reset() -> void:
+	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
 		p.ability.stop_listening()
+
 	players.clear()
+	script_roles.clear()
 	phase = Phases.SETUP
 	night_number = 0
 	day_number = 0
 	winner = Winners.NONE
 	storyteller = _first_option
-	script_roles.clear()
+	form_filler = _keep_default
 
 
+## Starts a new game with one player per entry of [param roles], in seat order.
+## Without [param p_script_roles], the script is every role in the game's data.
 func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 	reset()
-	script_roles = RoleDef.load_all() if p_script_roles.is_empty() else p_script_roles
+	script_roles = p_script_roles if not p_script_roles.is_empty() else RoleDef.load_all()
+
 	for i in roles.size():
 		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
 
 
 func add_player(player: PlayerState) -> void:
+	_give_ability(player)
+	players.append(player)
+
+
+## Makes [param player] become [param role] during the game, with a fresh ability.
+func change_role(player: PlayerState, role: RoleDef) -> void:
+	# The old ability must stop reacting before it's replaced
+	player.ability.stop_listening()
+
+	player.role = role
+	player.shown_role = role
+	_give_ability(player)
+
+
+## Each player gets their own copy, so two players never share an ability's state.
+func _give_ability(player: PlayerState) -> void:
 	player.ability = player.role.ability.duplicate()
 	player.ability.me = player
 	player.ability.connect_signals()
-	players.append(player)
+
+
+func player_by_id(p_id: StringName) -> PlayerState:
+	for p in players:
+		if p.id == p_id:
+			return p
+	return null
 
 
 func player_by_peer(peer_id: int) -> PlayerState:
@@ -62,7 +100,7 @@ func is_working(player: PlayerState) -> bool:
 func can_act(player: PlayerState) -> bool:
 	if player.departed:
 		return false
-	if not (player.alive or player.ability.works_when_dead()):
+	if not (player.alive or player.ability.wakes_when_dead()):
 		return false
 	if player.has_status(Statuses.POISONED):
 		return player.ability.gives_info()
@@ -77,6 +115,8 @@ func script_role(role_id: StringName) -> RoleDef:
 	return null
 
 
+## Lets every working ability change the answer to [param query], then returns it.
+## For example, a Spy changes how they register, or a Soldier prevents an attack.
 func ask(query: Query) -> Query:
 	for p in players:
 		if is_working(p):
@@ -84,49 +124,105 @@ func ask(query: Query) -> Query:
 	return query
 
 
+## Kills [param target], unless something saves them from a Demon's attack.
+## [param cause] is a [DeathCauses] id.
 func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void:
+	# The kill fails if the target is already dead or has left
 	if not target.is_in_play():
 		return
+
+	# A Demon's kill fails if the target is protected or the attack is prevented
 	if cause == DeathCauses.DEMON:
 		if target.has_status(Statuses.PROTECTED):
 			return
+
 		var attack := ask(AttackQuery.new(target, attacker)) as AttackQuery
 		if attack.prevented:
 			return
+		if attack.redirected_to != null:
+			self.kill(attack.redirected_to, attacker, cause)
+			return
+		# TODO: Include the test-case where the Demon kills themself
+
+	# Kill the target, let everyone know, then see if the game is over
 	target.alive = false
 	EventBus.player_died.emit(target.id, cause)
-	check_win()
+	check_win(DeathContext.new(target, cause))
 
 
-func execute(_player: PlayerState) -> void:
-	pass
+## Executes [param player]. It's announced even if they were already dead, since it still counts as
+## the day's execution.
+func execute(player: PlayerState) -> void:
+	if player.departed:
+		return
+
+	EventBus.player_executed.emit(player.id)
+	self.kill(player, null, DeathCauses.EXECUTION)
 
 
+## Puts a [Statuses] id on [param player].
 func add_status(player: PlayerState, status: StringName) -> void:
 	player.statuses[status] = true
 
 
-## Gives [param info] to its receiver. Pass the true info (from [code]measure()[/code]).
-## If the receiver is hexed, the Storyteller may swap it for one of its false versions.
-func tell(info: Info) -> void:
-	if info.receiver.has_status(Statuses.POISONED):
-		var options: Array[Info] = [info]
-		options.append_array(info.false_versions())
-		info = choose(options, ChoiceReasons.IMPAIRED_INFO)
-	EventBus.info_told.emit(info)
+func remove_status(player: PlayerState, status: StringName) -> void:
+	if player.has_status(status):
+		player.statuses[status] = false
+
+
+## Tells a player what [param form] says. The Storyteller fills it in first if there is a choice.
+func tell(form: InfoForm) -> void:
+	# A new form starts on a valid answer, so if it has none there is nothing to tell
+	if not form.is_valid():
+		return
+
+	if form.needs_storyteller():
+		form_filler.call(form)
+
+	# The Storyteller may have picked something that isn't allowed
+	if not form.is_valid():
+		push_error("Invalid form answer, using the default")
+		form.pick_default()
+
+	_send(form.to_info())
 
 
 func announce(kind: StringName) -> void:
 	EventBus.announced.emit(kind)
 
 
-## Asks the Storyteller to pick one of [param options].
+## Asks the Storyteller to pick one of [param options]. [param reason] is a [ChoiceReasons] id.
 func choose(options: Array, reason: StringName) -> Variant:
 	return storyteller.call(options, reason)
 
 
-func count_votes(_voters: Array[PlayerState]) -> int:
-	return 0
+## Whether [param voter] may have their hand up in [param vote_round] right now.
+func can_vote(voter: PlayerState, vote_round: VoteRound) -> bool:
+	return (ask(VoteQuery.new(voter, vote_round)) as VoteQuery).allowed
+
+
+func raise_hand(voter: PlayerState, vote_round: VoteRound) -> void:
+	if not vote_round.hands.has(voter) and can_vote(voter, vote_round):
+		vote_round.hands.append(voter)
+
+
+func lower_hand(voter: PlayerState, vote_round: VoteRound) -> void:
+	vote_round.hands.erase(voter)
+
+
+## Counts the hands that are up and spends the last vote of each dead voter.
+func count_votes(vote_round: VoteRound) -> int:
+	var total := 0
+	for voter in vote_round.hands:
+		# Ask again: they may have left since raising their hand
+		var vote := ask(VoteQuery.new(voter, vote_round)) as VoteQuery
+		if not vote.allowed:
+			continue
+
+		total += vote.weight
+		if not voter.alive:
+			voter.has_ghost_vote = false
+	return total
 
 
 func set_phase(p_phase: StringName) -> void:
@@ -134,11 +230,18 @@ func set_phase(p_phase: StringName) -> void:
 	EventBus.phase_changed.emit(p_phase)
 
 
+## Clears what lasts until nightfall, such as poison. Doesn't change the phase.
 func start_night() -> void:
+	for p in players:
+		for status in Statuses.UNTIL_NIGHT:
+			remove_status(p, status)
 	night_number += 1
 
 
+## Clears what lasts until dawn: the Monk's protection. Doesn't change the phase.
 func end_night() -> void:
+	for p in players:
+		remove_status(p, Statuses.PROTECTED)
 	day_number += 1
 
 
@@ -147,9 +250,29 @@ func run_night(_choices: Dictionary) -> void:
 	pass
 
 
-func check_win() -> void:
-	pass
+## Ends the game with [param p_winner]. Only the first call counts.
+func end_game(p_winner: StringName) -> void:
+	if p_winner == Winners.NONE or self.winner != Winners.NONE:
+		return
+
+	self.winner = p_winner
+	set_phase(Phases.GAME_OVER)
+	EventBus.game_over.emit(p_winner)
+
+
+## Ends the game if a side has won. [param context] says what just happened, such as a
+## [DeathContext]. Leave it out when only the general rules apply.
+func check_win(context: WinContext = WinContext.new()) -> void:
+	end_game(WinCheck.check(players, context))
 
 
 func _first_option(options: Array, _reason: StringName) -> Variant:
 	return options[0] if not options.is_empty() else null
+
+
+func _keep_default(_form: InfoForm) -> void:
+	pass
+
+
+func _send(info: Info) -> void:
+	EventBus.info_told.emit(info)

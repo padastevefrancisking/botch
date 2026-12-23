@@ -1,6 +1,8 @@
 class_name TeamReveal
 extends Reveal
 
+## A team, such as Minion.
+
 var team: Teams.Kind
 
 
@@ -25,5 +27,5 @@ func alternatives() -> Array[Reveal]:
 	return out
 
 
-func _fits(seen: ApparentRoleQuery) -> bool:
+func fits(seen: ApparentRoleQuery) -> bool:
 	return self.team == seen.team

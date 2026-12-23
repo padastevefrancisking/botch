@@ -1,6 +1,8 @@
 class_name NightOrder
 extends RefCounted
 
+## Who wakes each night, and in what order (rules.md §8).
+
 const FIRST_NIGHT: Array[StringName] = [
 	Roles.POISONER,
 	Roles.SPY,
@@ -27,6 +29,7 @@ const OTHER_NIGHTS: Array[StringName] = [
 ]
 
 
+## The players who wake, in order. Uses the role they think they have, so a Drunk wakes too.
 static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[PlayerState]:
 	var order := FIRST_NIGHT if first_night else OTHER_NIGHTS
 
@@ -41,9 +44,10 @@ static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[P
 	return out
 
 
-## Dead players stay asleep unless their real ability works when dead (rules.md §8).
+## Dead players stay asleep unless their ability wakes them (rules.md §8), as for a
+## Ravenkeeper who died tonight.
 ## Departed players never wake.
 static func _wakes(p: PlayerState) -> bool:
 	if p.departed:
 		return false
-	return p.alive or (p.ability != null and p.ability.works_when_dead())
+	return p.alive or (p.ability != null and p.ability.wakes_when_dead())

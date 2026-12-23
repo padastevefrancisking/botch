@@ -18,15 +18,27 @@ class PreventAttack:
 
 ## Mimic / Lookalike pattern (rules.md §7): the owner registers as [member as_role].
 ## Exported so [method Resource.duplicate] copies it to each player's ability.
+## Keeps working after death, like the BotC Recluse and Spy ("even if dead").
 class RegisterAs:
 	extends Ability
 
 	@export var as_role: RoleDef
 
+	func works_when_dead() -> bool:
+		return true
+
 	func modify(query: Query) -> void:
 		var seen := query as ApparentRoleQuery
 		if seen != null and seen.subject == me:
 			seen.appear_as(as_role)
+
+
+## An ability that wakes its owner after death, like a Ravenkeeper who died tonight.
+class WakesWhenDead:
+	extends Ability
+
+	func wakes_when_dead() -> bool:
+		return true
 
 
 ## Any information ability (hexed means it still acts, but may learn false info).
@@ -37,7 +49,8 @@ class GivesInfo:
 		return true
 
 
-## An ability that keeps working after death (rules.md §7, "unless the ability says otherwise").
+## An ability that keeps working after death (rules.md §7, "unless the ability says otherwise"),
+## but doesn't wake its owner.
 class WorksWhenDead:
 	extends Ability
 

@@ -1,6 +1,9 @@
 class_name Distribution
 extends RefCounted
 
+## How many players of each team a game has (RULE-03), by player count. Setup modifiers such as the
+## Patron (RULE-07) are not included.
+
 const TOWNSFOLK_KEY: String = "townsfolk"
 const OUTSIDER_KEY: String = "outsider"
 const MINION_KEY: String = "minion"

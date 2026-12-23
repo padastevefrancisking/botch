@@ -45,3 +45,27 @@ func test_ut_seat_06_player_not_in_game_has_no_neighbours() -> void:
 	var players := TestFixtures.town(5)
 	var stranger := TestFixtures.player(9)
 	assert_eq(Seating.living_neighbours(players, stranger), [])
+
+
+## Every pair of neighbours in [param players], by seat.
+func _pairs(players: Array[PlayerState]) -> Array:
+	return Seating.neighbour_pairs(players).map(
+		func(pair: Array) -> Array: return pair.map(func(p: PlayerState) -> int: return p.seat_no)
+	)
+
+
+func test_ut_seat_07_pairs_wrap_around_and_overlap() -> void:
+	assert_eq(_pairs(TestFixtures.town(4)), [[0, 1], [1, 2], [2, 3], [3, 0]])
+
+
+func test_ut_seat_08_small_circles() -> void:
+	assert_eq(_pairs(TestFixtures.town(2)), [[0, 1]], "two players are one pair, not two")
+	assert_eq(_pairs(TestFixtures.town(1)), [])
+	assert_eq(_pairs(TestFixtures.town(0)), [])
+
+
+func test_ut_seat_09_players_out_of_play_are_skipped() -> void:
+	var players := TestFixtures.town(5)
+	players[1].alive = false
+	players[3].departed = true
+	assert_eq(_pairs(players), [[0, 2], [2, 4], [4, 0]], "seats 0 and 2 become neighbours")

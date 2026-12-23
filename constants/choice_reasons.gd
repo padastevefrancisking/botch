@@ -1,15 +1,13 @@
 class_name ChoiceReasons
 extends RefCounted
 
-const DRUNK_FAKE_ROLE := &"CHOICE_DRUNK_FAKE_ROLE"
+## Why the Storyteller is asked to choose. Passed to [method GameManager.choose], so whoever answers
+## knows what the options are for.
 
-const IMPAIRED_INFO := &"CHOICE_IMPAIRED_INFO"
+const DRUNK_FAKE_ROLE := &"CHOICE_DRUNK_FAKE_ROLE"
 
 const MAYOR_REDIRECT := &"CHOICE_MAYOR_REDIRECT"
 const IMP_STARPASS := &"CHOICE_IMP_STARPASS"
 
 const RECLUSE_MISREGISTER := &"CHOICE_RECLUSE_MISREGISTER"
 const SPY_MISREGISTER := &"CHOICE_SPY_MISREGISTER"
-
-const INFO_SUBJECT := &"CHOICE_INFO_SUBJECT"
-const INFO_DECOY := &"CHOICE_INFO_DECOY"
