@@ -606,9 +606,12 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves | Good wins at once | Pending |
+| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves; no Scarlet Woman | Good wins at once | Pending |
 | IT-DEPART-02 | Poisoner | Poison ends | The Poisoner leaves | Their target is healthy | Pending |
 | IT-DEPART-03 | RULE-40 | Not a death | A player leaves | Undertaker, Ravenkeeper and Saint don't react | Pending |
+| IT-DEPART-04 | RULE-40, Scarlet Woman | Takes over | 5 alive with the Scarlet Woman and another Minion; the Imp leaves | Scarlet Woman is the Imp; the game goes on | Pending |
+| IT-DEPART-05 | RULE-40, Scarlet Woman | Too few alive | 4 alive; the Imp leaves | Good wins | Pending |
+| IT-DEPART-06 | RULE-30, RULE-40 | Other Minions don't | 5 alive with a Poisoner, no Scarlet Woman; the Imp leaves | Good wins; the Poisoner stays | Pending |
 
 ---
 

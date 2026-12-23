@@ -122,11 +122,11 @@ Lobby → Setup → First Night → Day → Night → Day → … → Game Over
 
 | ID | Rule |
 | --- | --- |
-| RULE-30 | **Good wins** when the Demon is dead (or departed, see `RULE-40`) and nobody has taken over as the Demon. The Scarlet Woman and the Imp's own ability can pass the role on, and that happens before the win check. |
+| RULE-30 | **Good wins** when the Demon is dead (or departed, see `RULE-40`) and nobody has taken over as the Demon. The Scarlet Woman and the Imp's own ability can pass the role on, and that happens before the win check. If the Demon departs, only the Scarlet Woman can take over. |
 | RULE-31 | **Evil wins** when only **2 living players** remain and one of them is the Demon. |
 | RULE-32 | If both a good and an evil win condition are met by the same event, **good wins**. |
 | RULE-33 | **Win conditions on roles.** The Saint and the Mayor have their own (section 7). They are checked before `RULE-30` and `RULE-31`, and don't apply while that player is poisoned. |
-| RULE-40 | **Disconnects.** A player who disconnects mid-game becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it. Win conditions are re-checked immediately. If they reconnect, they join as a spectator and do not take their seat back. |
+| RULE-40 | **Disconnects.** A player who disconnects mid-game becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. Win conditions are re-checked immediately. If they reconnect, they join as a spectator and do not take their seat back. |
 | RULE-41 | The Storyteller may also **end the game manually** and declare a winner (e.g. too many players left). |
 
 ---
@@ -179,7 +179,7 @@ Lobby → Setup → First Night → Day → Night → Day → … → Game Over
 | --- | --- |
 | **Poisoner** | Each night, choose a player. They are poisoned tonight and tomorrow. It ends early if you die or stop being the Poisoner. |
 | **Spy** | Each night, you see the Grimoire. You might register as good, and as a Townsfolk or an Outsider, even when dead (`RULE-63`). |
-| **Scarlet Woman** | If the Demon dies while 5 or more players are alive (counting the Demon), you become the Demon. |
+| **Scarlet Woman** | If the Demon dies or departs while 5 or more players are alive (counting the Demon), you become the Demon. |
 | **Baron** | *Setup:* 2 more Outsiders are in play, each replacing a Townsfolk (`RULE-07`). |
 
 ### Demon (evil)
@@ -216,7 +216,8 @@ role. The order in code is `src/rules/night_order.gd`.
 
 BotC is played around a table, so it has no rule for these:
 
-- **Departed players** (`RULE-40`). They are skipped when finding neighbours, and can't be chosen.
+- **Departed players** (`RULE-40`). They are skipped when finding neighbours, and can't be chosen. If the Demon departs, the
+  Scarlet Woman takes over, so a lost connection doesn't have to end the game.
 - **Timers** (`RULE-13`).
 - **Movement and voice** ([requirements.md](requirements.md) §4–5), including being silent and still
   at night (`RULE-12`).
@@ -224,8 +225,3 @@ BotC is played around a table, so it has no rule for these:
   over. The wiki doesn't settle this.
 
 Travellers and Fabled are not part of botch.
-
-## 11. Open questions
-
-- **Demon departs with a Scarlet Woman in play:** `RULE-40` says good wins at once. Should the
-  Scarlet Woman take over instead, so a lost connection doesn't decide the game?

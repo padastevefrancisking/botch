@@ -28,6 +28,7 @@ given/when/then so they can become tests directly.
 - Given an invalid or closed code, when a player enters it, then they see "Room not found" and stay on the join screen.
 - Given a game in progress, when a new player joins, then they are a spectator and are not seated.
 - Given a game in progress, when a seated player disconnects, then they are marked Departed and win conditions are checked.
+- Given the Demon disconnects while the Scarlet Woman can take over, then they become the Demon and the game goes on (`RULE-40`).
 - Given any client, when it receives game state, then it contains no role of any other living player (except evil players learning each other, `RULE-10`, and what an ability shows, such as the Spy's).
 
 **Constraint to plan for:** across the internet, direct peer-to-peer usually needs help getting
