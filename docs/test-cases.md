@@ -4,16 +4,15 @@ Status: **v0.2**. Rewritten for the autoload + EventBus layout (`src/autoloads`,
 `src/info`, …). The v0.1 cases covered the old DDD layer, which was removed. Their history is
 kept in the run log (§4).
 
-**What gets a test.** A case must back a rule or requirement in [rules.md](rules.md),
-[requirements.md](requirements.md) or [roster-draft.md](roster-draft.md), or guard an edge case
-where a bug would go unnoticed. Constructors that store fields, defaults, id formats, engine
-behaviour (signals emit, scripts parse, scenes load) and stubs don't get tests. Tests are written
-against the **docs**: when the code disagrees, the test fails and the mismatch is listed under
-Defects (§5) until it's fixed. Behaviour that isn't built yet gets a pending test, so it isn't
-forgotten.
+**What gets a test.** A case must back a rule or requirement in [rules.md](rules.md)
+or [requirements.md](requirements.md), or guard an edge case where a bug would go
+unnoticed. Constructors that store fields, defaults, id formats, engine behaviour (signals emit,
+scripts parse, scenes load) and stubs don't get tests. Tests are written against the **docs**: when the
+code disagrees, the test fails and the mismatch is listed under Defects (§5) until it's fixed.
+Behaviour that isn't built yet gets a pending test, so it isn't forgotten.
 
 **Naming:** `test_<case id>_<req id>_<description>`. The requirement part is only there when the
-case checks a rule (see requirements.md §7). For example, `test_ut_win_02_rule_40_good_wins_when_fiend_departs`
+case checks a rule (see requirements.md §7). For example, `test_ut_win_02_rule_40_good_wins_when_demon_departs`
 is case UT-WIN-02 and backs RULE-40. Searching for either ID finds the case here and the code in
 `test/`. The **Req** column lists the requirement, or a section (§) for context only.
 
@@ -46,16 +45,16 @@ a new `class_name`, run the same exe with `--headless --import` once so Godot re
 
 ### 1.1 Win check (`src/rules/win_check.gd`): `test/unit/rules/test_win_check.gd`
 
-Seat 0 is the Fiend (Demon) in every game.
+Seat 0 is the Demon in every game.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| UT-WIN-01 | RULE-30 | Fiend dies | 5 players; Fiend dead | GOOD | Pass |
-| UT-WIN-02 | RULE-40 | Fiend departs | Fiend departed (still `alive`) | GOOD | Pass |
-| UT-WIN-03 | RULE-31 | Two living with the Fiend | Seats 1–3 dead | EVIL | Pass |
+| UT-WIN-01 | RULE-30 | Demon dies | 5 players; Demon dead | GOOD | Pass |
+| UT-WIN-02 | RULE-40 | Demon departs | Demon departed (still `alive`) | GOOD | Pass |
+| UT-WIN-03 | RULE-31 | Two living with the Demon | Seats 1–3 dead | EVIL | Pass |
 | UT-WIN-04 | RULE-31 | Three living isn't the end | Seats 1–2 dead | NONE | Pass |
-| UT-WIN-05 | RULE-32 | Both conditions at once | Fiend dies, leaving 2 living | GOOD | Pass |
-| UT-WIN-06 | RULE-40 | Departed aren't living | 2 departed, 1 dead; Fiend + 1 in play | EVIL | Pass |
+| UT-WIN-05 | RULE-32 | Both conditions at once | Demon dies, leaving 2 living | GOOD | Pass |
+| UT-WIN-06 | RULE-40 | Departed aren't living | 2 departed, 1 dead; Demon + 1 in play | EVIL | Pass |
 
 ### 1.2 Voting (`src/rules/voting.gd`): `test/unit/rules/test_voting.gd`
 
@@ -108,8 +107,8 @@ The Empath counts a player's two living neighbours; the Chef counts pairs of nei
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | UT-DIST-01 | RULE-03 | Rows add up | Every row | One row each for 5–15; each sums to its player count | Pass |
-| UT-DIST-02 | RULE-06 | One Fiend | Every row | Demon count is 1 | Pass |
-| UT-DIST-03 | RULE-03 | Matches the rules table | Every row vs rules.md (Village → townsfolk, Strays → outsider, Cultists → minion) | Equal | Pass |
+| UT-DIST-02 | RULE-06 | One Demon | Every row | Demon count is 1 | Pass |
+| UT-DIST-03 | RULE-03 | Matches the rules table | Every row vs rules.md | Equal | Pass |
 
 ### 1.7 Baron (`BaronAbility`): `test/unit/abilities/test_baron.gd`
 
@@ -128,15 +127,15 @@ Each test starts a game with `GameManager.setup` and calls `GameManager.reset()`
 
 ### 2.1 Kills (`GameManager.kill`): `test/integration/test_kill.gd`
 
-Seat 0 is the Fiend, seat 1 the target.
+Seat 0 is the Demon, seat 1 the target.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-KILL-01 | §7 Fiend | Fiend attack | Demon kill on seat 1 | Dead; `player_died(p1, DEMON)` once | Pass |
-| IT-KILL-02 | §7 Warden | Protected | Seat 1 PROTECTED; Demon kill | Alive; no `player_died` | Pass |
+| IT-KILL-01 | §7 Imp | Demon attack | Demon kill on seat 1 | Dead; `player_died(p1, DEMON)` once | Pass |
+| IT-KILL-02 | §7 Monk | Protected | Seat 1 PROTECTED; Demon kill | Alive; no `player_died` | Pass |
 | IT-KILL-03 | RULE-26 | Protection vs execution | Seat 1 PROTECTED; execution | Dead | Pass |
-| IT-KILL-04 | §7 Sentinel | Attack prevented | Seat 1 has a preventing ability; Demon kill | Alive; no `player_died` | Pass |
-| IT-KILL-05 | Glossary "Hexed" | Hexed prevention fails | Same, seat 1 hexed | Dead | Pass |
+| IT-KILL-04 | §7 Soldier | Attack prevented | Seat 1 has a preventing ability; Demon kill | Alive; no `player_died` | Pass |
+| IT-KILL-05 | RULE-61 | Poisoned prevention fails | Same, seat 1 poisoned | Dead | Pass |
 | IT-KILL-06 | | Not in play | Kill seat 1 twice; kill departed seat 2 | One `player_died`; seat 2 untouched | Pass |
 
 ### 2.2 What information sees (`Reveal`, `ApparentRoleQuery`): `test/integration/test_reveals.gd`
@@ -144,8 +143,8 @@ Seat 0 is the Fiend, seat 1 the target.
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-REVEAL-01 | RULE-08 | Real role, not shown role | Outsider shown as a Townsfolk role | Role/Team reveals and `Reveal.of` use the real role | Pass |
-| IT-REVEAL-02 | RULE-50 | Registers as another role | Minion with a register-as-Village ability (Mimic pattern) | Matches that role, Townsfolk and good; `Reveal.of` gives it | Pass |
-| IT-REVEAL-03 | Glossary "Hexed" | Hexed register-as fails | Same Minion, hexed | Registers as the real role and evil | Pass |
+| IT-REVEAL-02 | RULE-50 | Registers as another role | Minion with a register-as-Townsfolk ability (as the Spy) | Matches that role, Townsfolk and good; `Reveal.of` gives it | Pass |
+| IT-REVEAL-03 | RULE-61 | Poisoned register-as fails | Same Minion, poisoned | Registers as the real role and evil | Pass |
 
 ### 2.3 Telling information (`GameManager.tell`, `CountForm`): `test/integration/test_tell.gd`
 
@@ -163,7 +162,7 @@ Evil count among seats 1–3 (true count 1).
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-ACT-01 | Glossary "Hexed" | Hexed info still acts | Hex an info ability and a plain one | `can_act` true / false; `is_working` false for both | Pass |
+| IT-ACT-01 | RULE-61 | Poisoned info still acts | Poison an info ability and a plain one | `can_act` true / false; `is_working` false for both | Pass |
 | IT-ACT-02 | §8 | Dead players | Dead plain; dead wakes-when-dead; departed wakes-when-dead; dead works-when-dead | false / true / false / false | Pass |
 
 ### 2.5 Ability copies (`GameManager.add_player`, `Ability.listen`): `test/integration/test_ability_lifecycle.gd`
@@ -175,8 +174,8 @@ Evil count among seats 1–3 (true count 1).
 
 ### 2.6 Librarian (`LibrarianAbility`, `OneOfForm`): `test/integration/test_librarian.gd`
 
-BotC Librarian: "one of these two players is a particular Outsider, or none are in play". It
-fills the "pinpoint info" gap in roster-draft §2 (not in rules.md yet, see O-3).
+BotC Librarian: "one of these two players is a particular Outsider, or none are in play"
+(rules.md §7).
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -620,7 +619,7 @@ there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so t
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Fiend | `game_over(GOOD)` emitted, phase is GAME_OVER | Pending |
+| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Demon | `game_over(GOOD)` emitted, phase is GAME_OVER | Pending |
 
 ---
 
@@ -766,7 +765,7 @@ what isn't built, same setup.
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
 | D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
-| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Hexed gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
+| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Poison gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
 | D-3 | `FortuneTellerAbility.modify` | Resolved: the guard is `seen != null or ...`, so every `ApparentRoleQuery` returns before the red herring is applied. Any other query (an `AttackQuery`) is null there, so `seen.viewer` is read on null: a Demon kill with a Fortune Teller in play errors. Should be `seen == null or ...`. | IT-FT-02, IT-FT-03 |
 | D-4 | `YesNoInfo` | Resolved: didn't keep the picked players, so the message can't say who "yes" is about. Add `among`, like `CountInfo`, and pass it from `YesNoForm.to_info`. | IT-FT-07 |
 | D-5 | `RavenkeeperAbility.act` | Resolved: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
@@ -781,9 +780,9 @@ what isn't built, same setup.
 | # | Area | Observation | Suggested action |
 | --- | --- | --- | --- |
 | O-1 | `Seating.living_neighbours` | Resolved: a player who isn't in the list now gets `[]`. | Covered by UT-SEAT-06. |
-| O-3 | Roles | The code uses BotC names (Librarian, Butler, Imp, Poisoner…); rules.md uses botch names (Village/Strays/Cultists/Fiend, Hexer, Archivist…). The Librarian and Ravenkeeper aren't in the docs at all. | Align the constants with rules.md, or add the roles to it. |
-| O-4 | Hexed info | Resolved: a hexed Librarian can be told a pair or "zero" either way. False roles still only come from the script. | Covered by IT-LIB-06 and IT-LIB-07. |
-| O-5 | `WinCheck` | Checks `role.team == DEMON` on the real role, so a future role change (roster-draft: Vessel, Possession) is picked up automatically, but registering as the Fiend isn't. That's correct for win checks. | None; noted for the Vessel work. |
+| O-3 | Roles | Resolved: rules.md now uses the BotC names and rules, like the code. The roster draft was dropped. | None. |
+| O-4 | Poisoned info | Resolved: a poisoned Librarian can be told a pair or "zero" either way. False roles still only come from the script. | Covered by IT-LIB-06 and IT-LIB-07. |
+| O-5 | `WinCheck` | Checks `role.team == DEMON` on the real role, so a new Imp (Scarlet Woman, or a Minion after the Imp kills themselves) is picked up automatically, but registering as the Demon isn't. That's correct for win checks. | None. |
 | O-6 | Registering when dead | Resolved: the Recluse and Spy return true from `works_when_dead()`. | Covered by IT-RECLUSE-02 and IT-SPY-08. |
 | O-7 | Picking dead players | Resolved: the Monk and Slayer may pick a dead player, as on the wiki. Nothing happens. | Covered by IT-MONK-04 and IT-COMBO-17. |
 | O-8 | `MayorAbility` | Resolved: the Storyteller may redirect the death to a dead player, as on the wiki, so nobody dies. | Covered by IT-MAYOR-13. |
