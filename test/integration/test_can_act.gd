@@ -1,5 +1,5 @@
 extends GutTest
-## IT-ACT: who wakes to use their ability (rules.md glossary "Hexed", §7, §8).
+## IT-ACT: who wakes to use their ability (rules.md RULE-61, §7, §8).
 
 
 func after_each() -> void:
@@ -15,7 +15,7 @@ func _start(abilities: Array[Ability]) -> Array[PlayerState]:
 	return TestFixtures.start(roles)
 
 
-func test_it_act_01_hexed_info_role_still_acts_other_hexed_roles_do_not() -> void:
+func test_it_act_01_poisoned_info_role_still_acts_other_poisoned_roles_do_not() -> void:
 	var abilities: Array[Ability] = [TestFixtures.GivesInfo.new(), Ability.new()]
 	var players := _start(abilities)
 	for p in players:
@@ -24,7 +24,7 @@ func test_it_act_01_hexed_info_role_still_acts_other_hexed_roles_do_not() -> voi
 	assert_true(GameManager.can_act(players[0]), "info may be false, but they still wake")
 	assert_false(GameManager.can_act(players[1]), "their ability fails")
 	for p in players:
-		assert_false(GameManager.is_working(p), "neither affects queries while hexed")
+		assert_false(GameManager.is_working(p), "neither affects queries while poisoned")
 
 
 func test_it_act_02_s8_dead_players_act_only_if_their_ability_wakes_them() -> void:

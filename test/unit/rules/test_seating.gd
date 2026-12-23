@@ -1,5 +1,5 @@
 extends GutTest
-## UT-SEAT: a player's two living neighbours (Lamplighter, rules.md §7).
+## UT-SEAT: a player's two living neighbours (Empath, rules.md §7).
 
 
 func _neighbour_seats(players: Array[PlayerState], seat: int) -> Array:
@@ -35,7 +35,7 @@ func test_ut_seat_04_nobody_else_in_play() -> void:
 
 
 func test_ut_seat_05_dead_player_still_has_living_neighbours() -> void:
-	# The Lamplighter may choose a dead player; their living neighbours still count.
+	# The player may be dead; their living neighbours still count.
 	var players := TestFixtures.town(5)
 	players[2].alive = false
 	assert_eq(_neighbour_seats(players, 2), [1, 3])

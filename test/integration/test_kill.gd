@@ -1,6 +1,6 @@
 extends GutTest
-## IT-KILL: GameManager.kill with protection, preventing abilities and hexes (rules.md §7).
-## Seat 0 is the Fiend, seat 1 the target.
+## IT-KILL: GameManager.kill with protection, preventing abilities and poison (rules.md §7).
+## Seat 0 is the Demon, seat 1 the target.
 
 var _players: Array[PlayerState]
 
@@ -24,7 +24,7 @@ func _attack() -> void:
 	GameManager.kill(_players[1], _players[0], DeathCauses.DEMON)
 
 
-func test_it_kill_01_fiend_attack_kills_and_tells_everyone() -> void:
+func test_it_kill_01_demon_attack_kills_and_tells_everyone() -> void:
 	_start()
 	_attack()
 	assert_false(_players[1].alive)
@@ -32,7 +32,7 @@ func test_it_kill_01_fiend_attack_kills_and_tells_everyone() -> void:
 	assert_signal_emitted_with_parameters(EventBus, "player_died", [&"p1", DeathCauses.DEMON])
 
 
-func test_it_kill_02_protected_player_survives_the_fiend() -> void:
+func test_it_kill_02_protected_player_survives_the_demon() -> void:
 	_start()
 	GameManager.add_status(_players[1], Statuses.PROTECTED)
 	_attack()
@@ -47,18 +47,18 @@ func test_it_kill_03_rule_26_protection_does_not_stop_an_execution() -> void:
 	assert_false(_players[1].alive)
 
 
-func test_it_kill_04_preventing_ability_survives_the_fiend() -> void:
+func test_it_kill_04_preventing_ability_survives_the_demon() -> void:
 	_start(TestFixtures.PreventAttack.new())
 	_attack()
 	assert_true(_players[1].alive)
 	assert_signal_not_emitted(EventBus, "player_died")
 
 
-func test_it_kill_05_hexed_preventing_ability_fails() -> void:
+func test_it_kill_05_poisoned_preventing_ability_fails() -> void:
 	_start(TestFixtures.PreventAttack.new())
 	GameManager.add_status(_players[1], Statuses.POISONED)
 	_attack()
-	assert_false(_players[1].alive, "a hexed player's ability fails")
+	assert_false(_players[1].alive, "a poisoned player's ability fails")
 
 
 func test_it_kill_06_killing_someone_not_in_play_does_nothing() -> void:

@@ -1,6 +1,6 @@
 extends GutTest
 ## IT-LIB: the Librarian (BotC): "one of these two players is a particular Outsider, or none
-## are in play". It's the "pinpoint info" kind of play (roster-draft §2), built with OneOfForm.
+## are in play" (rules.md §7). Built with OneOfForm.
 
 var _roles: Dictionary[StringName, RoleDef] = {}
 

@@ -86,7 +86,7 @@ func player_by_peer(peer_id: int) -> PlayerState:
 	return null
 
 
-## Whether [param player]'s ability works right now: not departed, not hexed,
+## Whether [param player]'s ability works right now: not departed, not poisoned,
 ## and alive (unless the ability works when dead).
 func is_working(player: PlayerState) -> bool:
 	if player.departed or player.has_status(Statuses.POISONED):
@@ -94,8 +94,8 @@ func is_working(player: PlayerState) -> bool:
 	return player.alive or player.ability.works_when_dead()
 
 
-## Whether [param player] wakes and uses their ability tonight. A hexed info ability
-## still acts ([method tell] may make what it learns false); any other hexed ability doesn't.
+## Whether [param player] wakes and uses their ability tonight. A poisoned info ability
+## still acts ([method tell] may make what it learns false); any other poisoned ability doesn't.
 ## Not the same as [method is_working], which says whether an ability affects queries.
 func can_act(player: PlayerState) -> bool:
 	if player.departed:
