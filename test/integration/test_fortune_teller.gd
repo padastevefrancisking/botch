@@ -40,7 +40,7 @@ func _town() -> Array[PlayerState]:
 
 
 func _set_red_herring(players: Array[PlayerState], seat: int) -> void:
-	(players[0].ability as FortuneTellerAbility).red_herring = players[seat]
+	GameManager.add_status(players[seat], Statuses.RED_HERRING)
 
 
 ## The Fortune Teller picks the players in [param seats] and returns what they were told.

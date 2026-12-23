@@ -212,7 +212,8 @@ func set_phase(p_phase: StringName) -> void:
 
 func start_night() -> void:
 	for p in players:
-		remove_status(p, Statuses.POISONED)
+		for status in Statuses.UNTIL_NIGHT:
+			remove_status(p, status)
 	night_number += 1
 
 

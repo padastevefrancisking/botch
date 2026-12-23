@@ -2,11 +2,14 @@ class_name FortuneTellerAbility
 extends Ability
 
 const TARGET := 2
-var red_herring: PlayerState
 
 
 func target_count() -> int:
 	return self.TARGET
+
+
+func can_target(_target: PlayerState) -> bool:
+	return not _target.departed
 
 
 func gives_info() -> bool:
@@ -22,7 +25,8 @@ func act(_target: Array[PlayerState]) -> void:
 
 func modify(_query: Query) -> void:
 	var seen := _query as ApparentRoleQuery
-	if seen == null or seen.viewer != self.me or seen.subject != self.red_herring:
+	if seen == null or seen.viewer != self.me:
 		return
 
-	seen.team = Teams.Kind.DEMON
+	if seen.subject.has_status(Statuses.RED_HERRING):
+		seen.team = Teams.Kind.DEMON

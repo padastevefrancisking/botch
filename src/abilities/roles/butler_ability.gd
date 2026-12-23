@@ -2,7 +2,6 @@ class_name ButlerAbility
 extends Ability
 
 const TARGET := 1
-var master: PlayerState
 
 
 func target_count() -> int:
@@ -15,4 +14,4 @@ func can_target(_target: PlayerState) -> bool:
 
 func act(_target: Array[PlayerState]) -> void:
 	var subject: PlayerState = _target[0]
-	self.master = subject
+	GameManager.add_status(subject, Statuses.MASTER)
