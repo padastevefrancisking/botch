@@ -9,7 +9,8 @@ kept in the run log (§4).
 where a bug would go unnoticed. Constructors that store fields, defaults, id formats, engine
 behaviour (signals emit, scripts parse, scenes load) and stubs don't get tests. Tests are written
 against the **docs**: when the code disagrees, the test fails and the mismatch is listed under
-Defects (§5) until it's fixed.
+Defects (§5) until it's fixed. Behaviour that isn't built yet gets a pending test, so it isn't
+forgotten.
 
 **Naming:** `test_<case id>_<req id>_<description>`. The requirement part is only there when the
 case checks a rule (see requirements.md §7). For example, `test_ut_win_02_rule_40_good_wins_when_fiend_departs`
@@ -27,8 +28,8 @@ ids, because the behaviour is defined per role. Tests across several roles start
 abilities (`test/support/trouble_brewing.gd`) and follow the examples on the
 [BotC wiki](https://wiki.bloodontheclocktower.com).
 
-**Result legend:** Pass · Fail (reason) · Pending (known defect: the test reports it without failing,
-and starts checking once it's fixed) · Not run
+**Result legend:** Pass · Fail (reason) · Pending (a known defect, or not built yet: the test
+reports it without failing) · Not run
 
 How to run (from the project folder):
 
@@ -98,7 +99,7 @@ The Empath counts a player's two living neighbours; the Chef counts pairs of nei
 | UT-NIGHT-02 | ST-06 | Skips who can't wake | Poisoner dead, Librarian departed, Soldier (never wakes), Empath | Only Empath | Pass |
 | UT-NIGHT-03 | RULE-08 | Wakes as the shown role | Drunk shown as Librarian, with Chef and Washerwoman | Washerwoman, Drunk, Chef | Pass |
 | UT-NIGHT-04 | §8 | First vs other nights | Monk and Librarian | First night: Librarian. Other nights: Monk | Pass |
-| UT-NIGHT-05 | §8 | Works when dead | Dead Ravenkeeper whose ability works when dead; other night | Wakes | Pass |
+| UT-NIGHT-05 | §8 | Wakes when dead | Dead Ravenkeeper whose ability wakes them; other night | Wakes | Pass |
 | UT-NIGHT-06 | §8 | Roles that affect each other | Empath, Imp, Monk, Poisoner; other night | Poisoner, Monk, Imp, Empath | Pass |
 | UT-NIGHT-07 | Imp | New Imp | Two Imps, the first dead | Only the living one | Pass |
 
@@ -163,7 +164,7 @@ Evil count among seats 1–3 (true count 1).
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-ACT-01 | Glossary "Hexed" | Hexed info still acts | Hex an info ability and a plain one | `can_act` true / false; `is_working` false for both | Pass |
-| IT-ACT-02 | §8 | Dead players | Dead plain; dead works-when-dead; departed works-when-dead | false / true / false | Pass |
+| IT-ACT-02 | §8 | Dead players | Dead plain; dead wakes-when-dead; departed wakes-when-dead; dead works-when-dead | false / true / false / false | Pass |
 
 ### 2.5 Ability copies (`GameManager.add_player`, `Ability.listen`): `test/integration/test_ability_lifecycle.gd`
 
@@ -377,7 +378,7 @@ one seat (like a Tea Lady).
 | --- | --- | --- | --- | --- | --- |
 | IT-MAYOR-01 | | Wins | 3 alive (Mayor among them); check before the day ends; day ends with no execution | No winner; `game_over(GOOD)` | Pass |
 | IT-MAYOR-02 | | Execution stops it | 3 alive; the day ends after an execution | No winner | Pass |
-| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Not written |
+| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Pending |
 | IT-MAYOR-04 | | Four alive | 4 alive; day ends with no execution | No winner | Pass |
 | IT-MAYOR-05 | Poisoned | No win | Poisoned Mayor; 3 alive; no execution | No winner | Pass |
 | IT-MAYOR-06 | | Redirect | One player left; Imp attacks the Mayor; Storyteller picks the Chef | Asked once; Mayor first, the one who left not offered; Chef dies (`DEMON`); Mayor alive | Pass |
@@ -460,7 +461,7 @@ BotC Spy: sees the Grimoire each night, and might register as good, even if dead
 | IT-SPY-05 | Poisoned | Lied to | Same, poisoned | Told the lie; their own page hides the poison | Pass |
 | IT-SPY-06 | Poisoned | Believable lies | Change their own role; use a role not on the script | Both invalid | Pass |
 | IT-SPY-07 |  | Options | Look at the Spy | Offered themselves first, then only good roles | Pass |
-| IT-SPY-08 | Undertaker | Dead Spy | Execute the Spy; both act | Spy sees nothing; Undertaker learns Chef | Pass |
+| IT-SPY-08 | Undertaker | Dead Spy | Execute the Spy; the Undertaker acts | Spy can't act; Undertaker learns Chef | Pass |
 | IT-SPY-09 | Poisoned | No ability | Poisoned | Looks like the Spy | Pass |
 | IT-SPY-10 | NET-07 | View | Read the view | Only ids and values | Pass |
 
@@ -565,16 +566,61 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 | IT-VOTES-04 | RULE-40 | Leaves before the count | Empath raises, then leaves | 0 | Pass |
 | IT-VOTES-05 | Butler, RULE-23 | Dead Butler | Votes without their Master; then again | 1; then can't | Pass |
 
+### 2.32 Running a night: `test/integration/test_night.gd`
+
+`GameManager.run_night` is a stub. Only IT-NIGHT-01 has something to check today.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-NIGHT-01 | Spy | Dead Spy | Spy dead; other night | Doesn't wake | Pass |
+| IT-NIGHT-02 | Poisoned | Wakes without effect | Poisoned Monk picks; Imp attacks | Picks; the player dies | Pending |
+| IT-NIGHT-03 | Poisoned | Poisoned Imp | Imp picks a player | Nobody dies | Pending |
+| IT-NIGHT-04 |  | First night | Imp and Monk in play | Neither wakes | Pending |
+| IT-NIGHT-05 | Empath | Killed tonight | Imp kills the Empath | Empath learns nothing | Pending |
+| IT-NIGHT-06 | Imp | New Imp | Imp kills themselves | The new Imp doesn't attack tonight | Pending |
+| IT-NIGHT-07 | Fortune Teller, Monk | Illegal picks | Too few, a repeat, themselves | Refused | Pending |
+| IT-NIGHT-08 |  | Evil info | First night | Imp learns the Minions and 3 good roles not in play | Pending |
+
+### 2.33 Nominations and executions: `test/integration/test_nominations.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-DAY-01 | RULE-20, Virgin | Dead nominator | Dead Townsfolk nominates the Virgin | Doesn't count; ability kept | Pending |
+| IT-DAY-02 | RULE-20 | Dead nominee | Nominate and execute a dead player | It's today's execution; nobody dies | Pending |
+| IT-DAY-03 | RULE-21 | Once a day | Nominate twice; be nominated twice; next day | Refused; allowed the next day | Pending |
+| IT-DAY-04 | RULE-25 | Tie | 3 votes, then 3 votes | Nobody on the block | Pending |
+| IT-DAY-05 | RULE-24 | Beat the tie | Then 3 votes; or 4 | Still nobody; on the block | Pending |
+| IT-DAY-06 | Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Nominations end; the block isn't executed | Pending |
+| IT-DAY-07 | RULE-23 | Last vote | A dead player votes; the next day | Can't vote | Pending |
+| IT-DAY-08 | Mayor | Tied vote | 3 alive; the vote ties; the day ends | Good wins | Pending |
+
+### 2.34 Setup: `test/integration/test_setup.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-SETUP-01 | RULE-07, Baron | Counts | 7 players with the Baron | 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon | Pending |
+| IT-SETUP-02 | RULE-08, Drunk | Shown role | Deal the Drunk | Shown a Townsfolk not in play | Pending |
+| IT-SETUP-03 | Fortune Teller | Red herring | Prepare the first night | A good player, only if there's a Fortune Teller | Pending |
+| IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pending |
+
+### 2.35 Leaving mid-game: `test/integration/test_depart.gd`
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves | Good wins at once | Pending |
+| IT-DEPART-02 | Poisoner | Poison ends | The Poisoner leaves | Their target is healthy | Pending |
+| IT-DEPART-03 | RULE-40 | Not a death | A player leaves | Undertaker, Ravenkeeper and Saint don't react | Pending |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
 
-**None yet.** No game runs end to end: `run_night` is a stub and there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were
-dropped. First case to write once the flow exists:
+**One, pending** (`test_full_game.gd`). No game runs end to end: `run_night` is a stub and
+there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were dropped. The first case to finish once the flow exists:
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Fiend | `game_over(GOOD)` emitted, phase is GAME_OVER | Not written |
+| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Fiend | `game_over(GOOD)` emitted, phase is GAME_OVER | Pending |
 
 ---
 
@@ -663,6 +709,16 @@ setup.
 | Integration | 31 | 207 | 207 | 0 | 0 |
 | **Total** | **38** | **242** | **242** | **0** | **0** |
 
+**Run 11: 2026-12-24**, branch `feat/info-form` @ `f927a61` + the fix for D-10 and pending tests for
+what isn't built, same setup.
+
+| Layer | Scripts | Tests | Passing | Pending | Failing |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unit | 7 | 35 | 35 | 0 | 0 |
+| Integration | 35 | 231 | 208 | 23 | 0 |
+| E2E | 1 | 1 | 0 | 1 | 0 |
+| **Total** | **43** | **267** | **243** | **24** | **0** |
+
 **Mutation checks** (each change made, suite run, change reverted):
 
 | Change | Caught by |
@@ -718,6 +774,7 @@ setup.
 | D-7 | `SoldierAbility.modify` | Resolved: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
 | D-8 | `FortuneTellerAbility.modify`, `RecluseAbility.modify` | Resolved: abilities answer in seat order, so a Recluse sitting after the Fortune Teller replaced the red herring's "Demon" with their own answer. The red herring now uses `ApparentRoleQuery.lock_team`. | IT-REG-10 |
 | D-9 | `PairForm` | Resolved: each player was asked once how they register, so a Recluse between two evil players counted for both pairs or neither. `PairForm` now asks for each pair. | IT-REG-11 |
+| D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own `wakes_when_dead()`, true for a Ravenkeeper who died tonight. | IT-NIGHT-01, IT-ACT-02 |
 
 ### Observations
 
@@ -732,8 +789,7 @@ setup.
 | O-8 | `MayorAbility` | Resolved: the Storyteller may redirect the death to a dead player, as on the wiki, so nobody dies. | Covered by IT-MAYOR-13. |
 | O-9 | `ImpAbility` | Resolved: a Mayor redirect onto the Imp counts as their own attack, so a Minion takes over. The wiki pages checked don't cover this; otherwise the Storyteller's choice could win the game for good. | Covered by IT-IMP-10. |
 
-### Not covered yet (stubs or not built)
+### Not covered yet
 
-`GameManager.run_night`, phase changes, RULE-21 (one nomination each), and everything in
-requirements.md (lobby, networking, movement, voice). A dead player nominating the Virgin must not
-count or use up the ability; nothing checks who may nominate yet. They get cases when they're built.
+Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
+built yet in the rules has pending tests: §2.32 to §2.35, IT-MAYOR-03 and E2E-GAME-01.
