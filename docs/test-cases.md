@@ -86,9 +86,9 @@ The Empath counts a player's two living neighbours; the Chef counts pairs of nei
 | UT-SEAT-04 | | Nobody else | Only seat 0 in play | Empty | Pass |
 | UT-SEAT-05 | §7 | Dead player chosen | Seat 2 dead; its neighbours | {1, 3} | Pass |
 | UT-SEAT-06 | | Not in the game | A player who isn't in the list | Empty (was O-1) | Pass |
-| UT-SEAT-07 | Chef | Pairs wrap and overlap | 5 players; seats {4, 0}, then {3, 4, 0} match | 1, then 2 | Pass |
-| UT-SEAT-08 | Chef | Small and full circles | All 5 match; 2 players both match; 1 player | 5; 1 (not 2); 0 | Pass |
-| UT-SEAT-09 | Chef | Out of play is skipped | Seats 0–2 match, seat 1 dead | 1: seats 0 and 2 become neighbours | Pass |
+| UT-SEAT-07 | Chef | Pairs wrap and overlap | 4 players | 0–1, 1–2, 2–3, 3–0 | Pass |
+| UT-SEAT-08 | Chef | Small circles | 2 players; 1; none | 1 pair (not 2); 0; 0 | Pass |
+| UT-SEAT-09 | Chef | Out of play is skipped | 5 players; seat 1 dead, seat 3 left | 0–2, 2–4, 4–0 | Pass |
 
 ### 1.5 Night order (`src/rules/night_order.gd`): `test/unit/rules/test_night_order.gd`
 
@@ -301,7 +301,7 @@ the Demon tonight. Also covers when night statuses end. Seats: 0 Monk, 1 Imp, 2 
 | IT-MONK-01 | Poisoned | Doesn't wake | Monk poisoned | `can_act` is false (protecting isn't information) | Pass |
 | IT-MONK-02 | RULE-26 | Demon only | Protect the Chef; Imp attacks; dawn; execute the Chef | Survives the Imp; dies to the execution | Pass |
 | IT-MONK-03 | | Until dawn | Protect the Chef; dawn; next night the Imp attacks | Dies | Pass |
-| IT-MONK-04 | | Who can be picked | Pick themselves, a departed player, a dead player, the Imp | Only the Imp | Pass |
+| IT-MONK-04 | | Who can be picked | Pick themselves, a departed player, a dead player, the Imp | The dead player and the Imp | Pass |
 | IT-MONK-05 | | Imp attacks themselves | Protect the Imp; the Imp attacks themselves | Survives | Pass |
 | IT-MONK-06 | Poisoner | Poison lasts the day | Poison the Chef; dawn; next night starts | Poisoned during the day; cured when the night starts | Pass |
 
@@ -380,13 +380,14 @@ one seat (like a Tea Lady).
 | IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Not written |
 | IT-MAYOR-04 | | Four alive | 4 alive; day ends with no execution | No winner | Pass |
 | IT-MAYOR-05 | Poisoned | No win | Poisoned Mayor; 3 alive; no execution | No winner | Pass |
-| IT-MAYOR-06 | | Redirect | Washerwoman dead; Imp attacks the Mayor; Storyteller picks the Chef | Asked once; Mayor first, Washerwoman not offered; Chef dies (`DEMON`); Mayor alive | Pass |
+| IT-MAYOR-06 | | Redirect | One player left; Imp attacks the Mayor; Storyteller picks the Chef | Asked once; Mayor first, the one who left not offered; Chef dies (`DEMON`); Mayor alive | Pass |
 | IT-MAYOR-07 | Soldier, Monk | Redirect onto the safe | Redirect to the Soldier; then to a PROTECTED Chef | Nobody dies | Pass |
 | IT-MAYOR-08 | | Default Storyteller | Imp attacks the Mayor; first option | Mayor dies | Pass |
 | IT-MAYOR-09 | Poisoned | No redirect | Poisoned Mayor attacked; Storyteller would pick the Chef | Mayor dies; not asked | Pass |
 | IT-MAYOR-10 | | Prevented first | Another ability stops attacks on the Mayor; Storyteller would pick the Chef | Both alive | Pass |
 | IT-MAYOR-11 | | Dead Mayor | 3 alive, but not the Mayor; day ends with no execution | No winner | Pass |
 | IT-MAYOR-12 | Drunk | Believes they're the Mayor | Drunk, Imp and Chef alive; day ends with no execution | No winner | Pass |
+| IT-MAYOR-13 | | Redirect onto a dead player | Washerwoman dead; Imp attacks the Mayor; Storyteller picks the Washerwoman | Offered; nobody dies | Pass |
 
 ### 2.21 Saint (`SaintAbility`, `WinCheck`): `test/integration/test_saint.gd`
 
@@ -479,6 +480,7 @@ BotC Imp: kills each night; if they kill themselves, a Minion becomes the Imp. S
 | IT-IMP-07 |  | Executed | Execute the Imp | Good wins | Pass |
 | IT-IMP-08 | Monk | Protected | Protected; kill themselves | Alive; no new Imp | Pass |
 | IT-IMP-09 | Spy | Old ability ends | Spy becomes the Imp | Looks like the Imp | Pass |
+| IT-IMP-10 | Mayor | Redirect onto the Imp | Attack the Mayor; Storyteller picks the Imp, then the Poisoner | Poisoner becomes the Imp; no winner | Pass |
 
 ### 2.27 Scarlet Woman (`ScarletWomanAbility`): `test/integration/test_scarlet_woman.gd`
 
@@ -525,8 +527,8 @@ The real Recluse and Spy. The Storyteller answers each time someone looks at the
 | IT-REG-07 | Virgin, Poisoned | Poisoned Spy | Same, poisoned | Alive | Pass |
 | IT-REG-08 | Slayer, Poisoned | Poisoned Recluse | Slayer shoots them | Alive | Pass |
 | IT-REG-09 | Ravenkeeper, Mayor | Dead Recluse | Imp attacks the Mayor, the Ravenkeeper dies instead and picks the Recluse | Wakes; learns Scarlet Woman | Pass |
-| IT-REG-10 | Fortune Teller | Recluse as the red herring | Recluse before, then after the Fortune Teller | Yes both times | Pending (D-8) |
-| IT-REG-11 | Chef | One pair of two | Recluse between the Imp and Poisoner; evil to one, good to the other | 1 | Pending (D-9) |
+| IT-REG-10 | Fortune Teller | Recluse as the red herring | Recluse before, then after the Fortune Teller | Yes both times | Pass |
+| IT-REG-11 | Chef | One pair of two | Recluse between the Imp and Poisoner; evil to one, good to the other | 1 | Pass |
 
 ### 2.30 Roles together: `test/integration/test_role_combos.gd`
 
@@ -652,6 +654,15 @@ roles and the cases from the BotC wiki (§1.7, §2.22 to §2.31).
 | Integration | 31 | 205 | 203 | 2 | 0 |
 | **Total** | **38** | **240** | **238** | **2** | **0** |
 
+**Run 10: 2026-12-24**, branch `feat/info-form` @ `50579da` + the fixes for D-8, D-9 and O-7 to O-9, same
+setup.
+
+| Layer | Scripts | Tests | Passing | Pending | Failing |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unit | 7 | 35 | 35 | 0 | 0 |
+| Integration | 31 | 207 | 207 | 0 | 0 |
+| **Total** | **38** | **242** | **242** | **0** | **0** |
+
 **Mutation checks** (each change made, suite run, change reverted):
 
 | Change | Caught by |
@@ -662,7 +673,7 @@ roles and the cases from the BotC wiki (§1.7, §2.22 to §2.31).
 | `OneOfForm` accepts false answers for a healthy player | IT-FORM-04 |
 | `tell_form` goes through `tell` | IT-FORM-02 |
 | `OneOfForm.is_true` accepts two matches (Run 6) | IT-FORM-06 |
-| `Seating.count_pairs` wraps with two players (Run 6) | UT-SEAT-08 |
+| Pairs of neighbours wrap with two players (Run 6) | UT-SEAT-08 |
 | `IdentityForm` offers the receiver's own role (Run 6) | IT-ID-04 |
 | `OneOfForm.can_say_none` ignores the truth (Run 6) | Nothing, and nothing breaks: `is_valid` still checks the truth |
 | Fortune Teller asks with `AlignmentReveal(true)` (Run 7) | IT-FT-01 |
@@ -682,7 +693,6 @@ roles and the cases from the BotC wiki (§1.7, §2.22 to §2.31).
 | A poisoned Slayer keeps the shot (Run 7) | IT-SLAYER-03 |
 | Slayer checks the real team (Run 7) | IT-SLAYER-05 |
 | `kill` checks the redirect before `prevented` (Run 8) | IT-MAYOR-10 |
-| Mayor offers dead players for the redirect (Run 8) | IT-MAYOR-06 |
 | The redirect sets `alive` instead of calling `kill` (Run 8) | IT-MAYOR-06, IT-MAYOR-07 |
 | Counting doesn't spend the last vote (Run 9) | IT-VOTES-01, IT-VOTES-05 |
 | A hand can be raised twice (Run 9) | IT-VOTES-03 |
@@ -706,8 +716,8 @@ roles and the cases from the BotC wiki (§1.7, §2.22 to §2.31).
 | D-5 | `RavenkeeperAbility.act` | Resolved: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
 | D-6 | `VirginAbility` | Resolved: `if GameManager.is_working(self.me): return` is inverted, so a healthy Virgin never executes and a poisoned or dead one does. Should be `if not ...`. | IT-VIRGIN-01, 03, 04, 06 to 09 |
 | D-7 | `SoldierAbility.modify` | Resolved: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
-| D-8 | `FortuneTellerAbility.modify`, `RecluseAbility.modify` | Open: the red herring can be any good player, but a Recluse sitting after the Fortune Teller replaces the "Demon" answer with their own, so the Fortune Teller is told no. Abilities answer in seat order; the red herring should be applied last. | IT-REG-10 |
-| D-9 | `PairForm` | Open: each player is asked once how they register, so a Recluse between two evil players counts for both pairs or neither (2 or 0). The wiki's own Chef example is 1. `PairForm` would need to ask for each pair. | IT-REG-11 |
+| D-8 | `FortuneTellerAbility.modify`, `RecluseAbility.modify` | Resolved: abilities answer in seat order, so a Recluse sitting after the Fortune Teller replaced the red herring's "Demon" with their own answer. The red herring now uses `ApparentRoleQuery.lock_team`. | IT-REG-10 |
+| D-9 | `PairForm` | Resolved: each player was asked once how they register, so a Recluse between two evil players counted for both pairs or neither. `PairForm` now asks for each pair. | IT-REG-11 |
 
 ### Observations
 
@@ -718,9 +728,9 @@ roles and the cases from the BotC wiki (§1.7, §2.22 to §2.31).
 | O-4 | Hexed info | Resolved: a hexed Librarian can be told a pair or "zero" either way. False roles still only come from the script. | Covered by IT-LIB-06 and IT-LIB-07. |
 | O-5 | `WinCheck` | Checks `role.team == DEMON` on the real role, so a future role change (roster-draft: Vessel, Possession) is picked up automatically, but registering as the Fiend isn't. That's correct for win checks. | None; noted for the Vessel work. |
 | O-6 | Registering when dead | Resolved: the Recluse and Spy return true from `works_when_dead()`. | Covered by IT-RECLUSE-02 and IT-SPY-08. |
-| O-7 | Picking dead players | On the wiki, "choose a player" means alive or dead. The Monk and Slayer only allow living players (IT-MONK-04). Picking a dead one has no effect either way, but it can be a bluff. | Decide which to follow. |
-| O-8 | `MayorAbility` | The wiki lets the Storyteller redirect the death to a dead player, so nobody dies. Only living players are offered (IT-MAYOR-06). | Decide which to follow. |
-| O-9 | `ImpAbility` | A Mayor redirect onto the Imp counts as the Imp killing themselves, so a Minion takes over. The wiki pages checked don't cover this. | Decide the ruling. |
+| O-7 | Picking dead players | Resolved: the Monk and Slayer may pick a dead player, as on the wiki. Nothing happens. | Covered by IT-MONK-04 and IT-COMBO-17. |
+| O-8 | `MayorAbility` | Resolved: the Storyteller may redirect the death to a dead player, as on the wiki, so nobody dies. | Covered by IT-MAYOR-13. |
+| O-9 | `ImpAbility` | Resolved: a Mayor redirect onto the Imp counts as their own attack, so a Minion takes over. The wiki pages checked don't cover this; otherwise the Storyteller's choice could win the game for good. | Covered by IT-IMP-10. |
 
 ### Not covered yet (stubs or not built)
 
