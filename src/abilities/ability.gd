@@ -25,6 +25,12 @@ func can_target(_target: PlayerState) -> bool:
 	return true
 
 
+## How many Outsiders this role adds at setup, each replacing a Townsfolk. Asked before the game
+## starts, so [member me] is still null.
+func extra_outsiders() -> int:
+	return 0
+
+
 ## True for abilities that only learn things. A hexed info ability still acts,
 ## but what it learns may be false. Any other hexed ability fails.
 func gives_info() -> bool:
