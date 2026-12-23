@@ -34,7 +34,8 @@ func _on_player_died(p_id: StringName, cause: StringName) -> void:
 	# The Scarlet Woman comes first, however the Imp died
 	var heir := (GameManager.ask(HeirQuery.new(self.me)) as HeirQuery).heir
 
-	# Only the Imp kills with this cause, so dying to it means they killed themselves
+	# Only the Imp kills with this cause, so they died to their own attack: they picked themselves,
+	# or it was passed on to them from the Mayor
 	if heir == null and cause == DeathCauses.DEMON:
 		heir = _choose_minion()
 

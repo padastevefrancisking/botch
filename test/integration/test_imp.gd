@@ -108,3 +108,12 @@ func test_it_imp_09_the_new_imp_loses_their_old_ability() -> void:
 
 	var seen := Reveal.of(RevealKinds.ROLE, _players[5], _players[6])
 	assert_eq(seen.id(), Roles.IMP, "no longer registers as good like the Spy")
+
+
+func test_it_imp_10_death_passed_on_from_the_mayor_passes_the_role() -> void:
+	GameManager.storyteller = func(_options: Array, reason: StringName) -> Variant:
+		return _players[0] if reason == ChoiceReasons.MAYOR_REDIRECT else _players[4]
+	_attack(0, 1)
+	assert_eq(_dead_seats(), [0])
+	assert_eq(_players[4].role.id, Roles.IMP)
+	assert_eq(GameManager.winner, Winners.NONE, "or the Storyteller's choice would win it for good")
