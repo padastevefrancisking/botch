@@ -13,7 +13,7 @@ func target_count() -> int:
 
 
 func can_target(_target: PlayerState) -> bool:
-	return _target.is_in_play()
+	return not _target.departed
 
 
 func act(_target: Array[PlayerState]) -> void:

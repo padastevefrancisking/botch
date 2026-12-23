@@ -227,6 +227,7 @@ func test_it_combo_17_shooting_the_dead_imp_changes_nothing_but_spends_the_shot(
 	)
 	GameManager.execute(players[1])
 	GameManager.set_phase(Phases.DISCUSSION)
+	assert_true(players[0].ability.can_target(players[1]))
 	_act(0, [1])
 	assert_signal_emit_count(EventBus, "player_died", 1, "only the execution")
 

@@ -11,7 +11,7 @@ func target_count() -> int:
 
 
 func can_target(_target: PlayerState) -> bool:
-	return _target.is_in_play() and _target != self.me
+	return not _target.departed and _target != self.me
 
 
 func act(_target: Array[PlayerState]) -> void:

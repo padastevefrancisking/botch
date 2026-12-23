@@ -58,14 +58,14 @@ func test_it_monk_03_protection_ends_at_dawn() -> void:
 	assert_false(_players[2].alive, "the Monk didn't pick them again")
 
 
-func test_it_monk_04_can_pick_anyone_in_play_but_themselves() -> void:
+func test_it_monk_04_can_pick_anyone_but_themselves() -> void:
 	var monk := _players[0].ability
 	_players[3].departed = true
 	_players[2].alive = false
 	assert_false(monk.can_target(_players[0]), "not themselves")
 	assert_false(monk.can_target(_players[3]), "not someone who left")
 	assert_true(monk.can_target(_players[1]), "the Imp, if they guess right")
-	assert_false(monk.can_target(_players[2]), "is_in_play: a dead player can't be picked")
+	assert_true(monk.can_target(_players[2]), "a dead player, though it does nothing")
 
 
 func test_it_monk_05_protected_imp_survives_attacking_themselves() -> void:
