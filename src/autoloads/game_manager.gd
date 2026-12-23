@@ -134,7 +134,7 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	# Kill the target, let everyone know, then see if the game is over
 	target.alive = false
 	EventBus.player_died.emit(target.id, cause)
-	check_win()
+	check_win(DeathContext.new(target, cause))
 
 
 func execute(player: PlayerState) -> void:
@@ -237,8 +237,10 @@ func end_game(p_winner: StringName) -> void:
 	EventBus.game_over.emit(p_winner)
 
 
-func check_win() -> void:
-	end_game(WinCheck.check(players))
+## Ends the game if a side has won. [param context] says what just happened, such as a
+## [DeathContext]. Leave it out when only the general rules apply.
+func check_win(context: WinContext = WinContext.new()) -> void:
+	end_game(WinCheck.check(players, context))
 
 
 func _first_option(options: Array, _reason: StringName) -> Variant:

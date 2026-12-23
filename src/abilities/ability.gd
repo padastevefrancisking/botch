@@ -48,6 +48,12 @@ func modify(_query: Query) -> void:
 	pass
 
 
+## Which side wins because of this ability, a [Winners] id. [WinCheck] doesn't call it while the
+## owner is poisoned, but does when they're dead, so check [member me] if they must be alive.
+func check_win(_context: WinContext) -> StringName:
+	return Winners.NONE
+
+
 func connect_signals() -> void:
 	pass
 
