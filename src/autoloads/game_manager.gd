@@ -51,12 +51,25 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 
 
 func add_player(player: PlayerState) -> void:
-	# Each player gets their own copy, so two players never share an ability's state
+	_give_ability(player)
+	players.append(player)
+
+
+## Makes [param player] become [param role] during the game, with a fresh ability.
+func change_role(player: PlayerState, role: RoleDef) -> void:
+	# The old ability must stop reacting before it's replaced
+	player.ability.stop_listening()
+
+	player.role = role
+	player.shown_role = role
+	_give_ability(player)
+
+
+## Each player gets their own copy, so two players never share an ability's state.
+func _give_ability(player: PlayerState) -> void:
 	player.ability = player.role.ability.duplicate()
 	player.ability.me = player
 	player.ability.connect_signals()
-
-	players.append(player)
 
 
 func player_by_id(p_id: StringName) -> PlayerState:
