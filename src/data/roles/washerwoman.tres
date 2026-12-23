@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://brkvwhl3nkp8x"]
+
+[ext_resource type="Script" uid="uid://b8wb12g65qmjx" path="res://src/abilities/roles/washerwoman_ability.gd" id="1_ovtn5"]
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="2_d4gf7"]
+
+[sub_resource type="Resource" id="Resource_3s5ue"]
+script = ExtResource("1_ovtn5")
+metadata/_custom_type_script = "uid://b8wb12g65qmjx"
+
+[resource]
+script = ExtResource("2_d4gf7")
+id = &"ROLE_WASHERWOMAN"
+display_name = "Washerwoman"
+ability = SubResource("Resource_3s5ue")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

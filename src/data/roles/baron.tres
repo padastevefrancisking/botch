@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://bm7kbjd2etp1a"]
+
+[ext_resource type="Script" uid="uid://wjqsichj23v" path="res://src/abilities/roles/baron_ability.gd" id="1_ujby8"]
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_v7viy"]
+
+[sub_resource type="Resource" id="Resource_8g2ap"]
+script = ExtResource("1_ujby8")
+metadata/_custom_type_script = "uid://wjqsichj23v"
+
+[resource]
+script = ExtResource("1_v7viy")
+id = &"ROLE_BARON"
+display_name = "Baron"
+team = 2
+ability = SubResource("Resource_8g2ap")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

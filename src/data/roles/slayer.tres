@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://b80suw6nmlg8g"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_1vvdj"]
+[ext_resource type="Script" uid="uid://b4d84cqdko861" path="res://src/abilities/roles/slayer_ability.gd" id="1_132hc"]
+
+[sub_resource type="Resource" id="Resource_xerb3"]
+script = ExtResource("1_132hc")
+metadata/_custom_type_script = "uid://b4d84cqdko861"
+
+[resource]
+script = ExtResource("1_1vvdj")
+id = &"ROLE_SLAYER"
+display_name = "Slayer"
+ability = SubResource("Resource_xerb3")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

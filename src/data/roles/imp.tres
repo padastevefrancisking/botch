@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://6sg4whwiqs8"]
+
+[ext_resource type="Script" uid="uid://d27muup7h0oyu" path="res://src/abilities/roles/imp_ability.gd" id="1_jnl3r"]
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_t2mgm"]
+
+[sub_resource type="Resource" id="Resource_duqyf"]
+script = ExtResource("1_jnl3r")
+metadata/_custom_type_script = "uid://d27muup7h0oyu"
+
+[resource]
+script = ExtResource("1_t2mgm")
+id = &"ROLE_IMP"
+display_name = "Imp"
+team = 3
+ability = SubResource("Resource_duqyf")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

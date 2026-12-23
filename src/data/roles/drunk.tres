@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://bbubuviw87b8v"]
+
+[ext_resource type="Script" uid="uid://8cx5j2kflqv0" path="res://src/abilities/roles/drunk_ability.gd" id="1_imqx0"]
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_lnq7c"]
+
+[sub_resource type="Resource" id="Resource_avo7w"]
+script = ExtResource("1_imqx0")
+metadata/_custom_type_script = "uid://8cx5j2kflqv0"
+
+[resource]
+script = ExtResource("1_lnq7c")
+id = &"ROLE_DRUNK"
+display_name = "Drunk"
+team = 1
+ability = SubResource("Resource_avo7w")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"
