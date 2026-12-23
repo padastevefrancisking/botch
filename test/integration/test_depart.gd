@@ -1,0 +1,15 @@
+extends GutTest
+## IT-DEPART: a player leaving mid-game (RULE-40). Pending until there's a function for it: setting
+## [member PlayerState.departed] alone doesn't tell anyone.
+
+
+func test_it_depart_01_rule_40_demon_leaving_wins_for_good_at_once() -> void:
+	pending("Needs depart: good wins without waiting for the next death")
+
+
+func test_it_depart_02_poisoner_leaving_ends_the_poison() -> void:
+	pending("Needs depart: the poisoned player is healthy again")
+
+
+func test_it_depart_03_leaving_is_not_a_death() -> void:
+	pending("Needs depart: the Undertaker, Ravenkeeper and Saint don't react")

@@ -89,6 +89,10 @@ func test_it_mayor_02_an_execution_today_stops_the_win() -> void:
 	assert_eq(GameManager.winner, Winners.NONE)
 
 
+func test_it_mayor_03_executing_a_dead_player_stops_the_win() -> void:
+	pending("Needs Day: nobody dies, but it's still an execution, so the Mayor doesn't win")
+
+
 func test_it_mayor_04_four_alive_is_not_enough() -> void:
 	_leave_three_alive()
 	_players[3].alive = true
