@@ -9,6 +9,10 @@ func target_count() -> int:
 	return self.TARGET
 
 
+func can_target(_target: PlayerState) -> bool:
+	return not _target.departed
+
+
 func gives_info() -> bool:
 	return true
 
