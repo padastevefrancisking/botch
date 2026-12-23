@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://bk07dbtb2y1ue"]
+
+[ext_resource type="Script" uid="uid://cvgxs1nqhbyrh" path="res://src/abilities/roles/virgin_ability.gd" id="1_tklec"]
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_w0b31"]
+
+[sub_resource type="Resource" id="Resource_la8ew"]
+script = ExtResource("1_tklec")
+metadata/_custom_type_script = "uid://cvgxs1nqhbyrh"
+
+[resource]
+script = ExtResource("1_w0b31")
+id = &"ROLE_VIRGIN"
+display_name = "Virgin"
+ability = SubResource("Resource_la8ew")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

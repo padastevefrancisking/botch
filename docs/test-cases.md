@@ -613,6 +613,15 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 | IT-DEPART-05 | RULE-40, Scarlet Woman | Too few alive | 4 alive; the Imp leaves | Good wins | Pending |
 | IT-DEPART-06 | RULE-30, RULE-40 | Other Minions don't | 5 alive with a Poisoner, no Scarlet Woman; the Imp leaves | Good wins; the Poisoner stays | Pending |
 
+### 2.36 Role files (`src/data/roles`): `test/integration/test_role_files.gd`
+
+Other tests build their roles in code, so only these notice a missing or wrong file.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-ROLEFILE-01 | §7 | Every role has its file | Load all 22 | Right id, name, team and ability | Pass |
+| IT-ROLEFILE-02 | | Two players, one file | Two Slayers from the same file | Separate abilities; the file's own is untouched | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)

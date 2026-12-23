@@ -3,7 +3,7 @@ extends Resource
 
 ## What a role is: its name, team and ability. One .tres file per role, shared by all games.
 
-const FOLDER := "res://data/roles/"
+const FOLDER := "res://src/data/roles/"
 
 @export var id: StringName
 @export var display_name: String

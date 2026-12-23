@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://bn3cp4mtds64k"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_4d51g"]
+[ext_resource type="Script" uid="uid://c5k74kqwd7610" path="res://src/abilities/roles/undertaker_ability.gd" id="1_ojdqs"]
+
+[sub_resource type="Resource" id="Resource_wq1ro"]
+script = ExtResource("1_ojdqs")
+metadata/_custom_type_script = "uid://c5k74kqwd7610"
+
+[resource]
+script = ExtResource("1_4d51g")
+id = &"ROLE_UNDERTAKER"
+display_name = "Undertaker"
+ability = SubResource("Resource_wq1ro")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

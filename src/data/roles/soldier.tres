@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://b4b5ua7meovkl"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_4iku2"]
+[ext_resource type="Script" uid="uid://ce3bjbi1gfj2n" path="res://src/abilities/roles/soldier_ability.gd" id="1_yqbvb"]
+
+[sub_resource type="Resource" id="Resource_m0102"]
+script = ExtResource("1_yqbvb")
+metadata/_custom_type_script = "uid://ce3bjbi1gfj2n"
+
+[resource]
+script = ExtResource("1_4iku2")
+id = &"ROLE_SOLDIER"
+display_name = "Soldier"
+ability = SubResource("Resource_m0102")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

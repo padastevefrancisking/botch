@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://bquw8gomhgl4u"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_ic861"]
+[ext_resource type="Script" uid="uid://ueius2i28puq" path="res://src/abilities/roles/butler_ability.gd" id="1_to060"]
+
+[sub_resource type="Resource" id="Resource_qfodc"]
+script = ExtResource("1_to060")
+metadata/_custom_type_script = "uid://ueius2i28puq"
+
+[resource]
+script = ExtResource("1_ic861")
+id = &"ROLE_BUTLER"
+display_name = "Butler"
+team = 1
+ability = SubResource("Resource_qfodc")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

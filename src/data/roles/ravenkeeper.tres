@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://dndf8k35dlfaj"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_762pm"]
+[ext_resource type="Script" uid="uid://doywjg0g5mb1p" path="res://src/abilities/roles/ravenkeeper_ability.gd" id="1_ntl7g"]
+
+[sub_resource type="Resource" id="Resource_sq3oe"]
+script = ExtResource("1_ntl7g")
+metadata/_custom_type_script = "uid://doywjg0g5mb1p"
+
+[resource]
+script = ExtResource("1_762pm")
+id = &"ROLE_RAVENKEEPER"
+display_name = "Ravenkeeper"
+ability = SubResource("Resource_sq3oe")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

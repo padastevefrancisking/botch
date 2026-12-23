@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://cd0u8ps6rdie4"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_1ve17"]
+[ext_resource type="Script" uid="uid://ns3fbjwxcj0c" path="res://src/abilities/roles/spy_ability.gd" id="1_6nk4a"]
+
+[sub_resource type="Resource" id="Resource_f5p11"]
+script = ExtResource("1_6nk4a")
+metadata/_custom_type_script = "uid://ns3fbjwxcj0c"
+
+[resource]
+script = ExtResource("1_1ve17")
+id = &"ROLE_SPY"
+display_name = "Spy"
+team = 2
+ability = SubResource("Resource_f5p11")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"
