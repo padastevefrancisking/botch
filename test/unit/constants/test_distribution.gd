@@ -6,7 +6,7 @@ const O := Distribution.OUTSIDER_KEY
 const M := Distribution.MINION_KEY
 const D := Distribution.DEMON_KEY
 
-## The RULE-03 table (official BotC counts): players -> [Village, Strays, Cultists, Fiend].
+## The RULE-03 table (official BotC counts): players -> [Townsfolk, Outsiders, Minions, Demon].
 const RULE_03 := {
 	5: [3, 0, 1, 1],
 	6: [3, 1, 1, 1],
@@ -31,7 +31,7 @@ func test_ut_dist_01_rule_03_every_row_adds_up_to_the_player_count() -> void:
 		assert_eq(row[T] + row[O] + row[M] + row[D], players, "%d players" % players)
 
 
-func test_ut_dist_02_rule_06_exactly_one_fiend() -> void:
+func test_ut_dist_02_rule_06_exactly_one_demon() -> void:
 	for players in Distribution.DISTRIBUTION_BY_PLAYER:
 		assert_eq(Distribution.DISTRIBUTION_BY_PLAYER[players][D], 1, "%d players" % players)
 
@@ -42,5 +42,5 @@ func test_ut_dist_03_rule_03_matches_the_rules_table() -> void:
 		assert_eq(
 			[row.get(T), row.get(O), row.get(M), row.get(D)],
 			RULE_03[players],
-			"%d players: [Village, Strays, Cultists, Fiend]" % players
+			"%d players: [Townsfolk, Outsiders, Minions, Demon]" % players
 		)

@@ -1,6 +1,6 @@
 # Botch: System Requirements
 
-Status: **Draft v0.1**. Covers everything outside the game rules: networking, the lobby,
+Status: **v0.2**. Covers everything outside the game rules: networking, the lobby,
 the Storyteller's tools, movement and proximity voice. The game rules are in [rules.md](rules.md).
 
 Each requirement has an ID. Reference it in issues, branch names and test names
@@ -19,7 +19,7 @@ given/when/then so they can become tests directly.
 | NET-04 | The host's copy of the game decides every rules outcome. Clients send requests (move, nominate, vote, use ability), and the host accepts or rejects them. |
 | NET-05 | A player who joins a room **after the game has started** joins as a **spectator**. |
 | NET-06 | When a player **disconnects mid-game**, they become Departed and win conditions are re-checked immediately (`RULE-40`). |
-| NET-07 | A client only ever receives information that player is allowed to know. Other players' roles, night actions and Ledger notes are never sent to them. |
+| NET-07 | A client only ever receives information that player is allowed to know. Other players' roles, night actions and Grimoire notes are never sent to them, unless an ability shows it (e.g. the Spy sees the Grimoire). |
 | NET-08 | If the **host** disconnects, the game ends for everyone and players are told why. (Host migration is out of scope for v1.) |
 | NET-09 | Room size: up to 15 players + 1 Storyteller + spectators (spectator limit: 10, adjustable). |
 
@@ -28,7 +28,8 @@ given/when/then so they can become tests directly.
 - Given an invalid or closed code, when a player enters it, then they see "Room not found" and stay on the join screen.
 - Given a game in progress, when a new player joins, then they are a spectator and are not seated.
 - Given a game in progress, when a seated player disconnects, then they are marked Departed and win conditions are checked.
-- Given any client, when it receives game state, then it contains no role of any other living player (except evil players learning each other, `RULE-10`).
+- Given the Demon disconnects while the Scarlet Woman can take over, then they become the Demon and the game goes on (`RULE-40`).
+- Given any client, when it receives game state, then it contains no role of any other living player (except evil players learning each other, `RULE-10`, and what an ability shows, such as the Spy's).
 
 **Constraint to plan for:** across the internet, direct peer-to-peer usually needs help getting
 through home routers (NAT). Room codes also need a small service that maps a code to the host.
@@ -44,17 +45,18 @@ It affects whether the web build on GitHub Pages can join games.
 | LOB-01 | The lobby shows the room code, seated players, the Storyteller and spectators. |
 | LOB-02 | The host is the **Storyteller** by default and can hand the role to another person in the lobby. The Storyteller is not a player. |
 | LOB-03 | The Start button is disabled while there are fewer than **5** or more than **15** players, with a message saying why (`RULE-01`). |
-| LOB-04 | The Storyteller builds the bag. The UI shows the required team counts for the current player count (`RULE-03`), adjusted for setup modifiers such as the Patron (`RULE-07`), and blocks confirmation until they match. |
+| LOB-04 | The Storyteller builds the bag. The UI shows the required team counts for the current player count (`RULE-03`), adjusted for setup modifiers such as the Baron (`RULE-07`), and blocks confirmation until they match. |
 | LOB-05 | The bag cannot contain the same role twice (`RULE-04`). |
 | LOB-06 | Players pick face-down tokens. A token disappears for everyone the moment it is picked, so no two players can pick it (`RULE-05`). |
-| LOB-07 | When every player has a token, each player privately sees their role card. The Sleepwalker's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
+| LOB-07 | When every player has a token, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
 
 **Acceptance**
 - Given 4 players, when the Storyteller presses Start, then the game does not start and the reason is shown.
-- Given 7 players, when the Storyteller confirms a bag with 1 Stray, then confirmation is blocked (7 players need 0 Strays).
-- Given 7 players and the Patron in the bag, when the bag has 4 Village and 1 Stray, then confirmation is allowed.
-- Given the Sleepwalker is in the bag, when the Storyteller confirms it, then they must pick a shown role that chooses players and is not in the bag.
-- Given a player picks the Sleepwalker token, then their role card shows the shown role, never "Sleepwalker".
+- Given 7 players, when the Storyteller confirms a bag with 1 Outsider, then confirmation is blocked (7 players need 0 Outsiders).
+- Given 7 players and the Baron in the bag, when the bag has 3 Townsfolk and 2 Outsiders, then confirmation is allowed.
+- Given the Drunk is in the bag, when the Storyteller confirms it, then they must pick a Townsfolk role that is not in the bag for the Drunk to be shown.
+- Given the Fortune Teller is in the bag, when every token is taken, then the Storyteller must pick a good player as the red herring (`RULE-09`).
+- Given a player picks the Drunk's token, then their role card shows the shown role, never "Drunk".
 - Given two players pick the same token at the same moment, then only the first request (as received by the host) gets it, and the other player picks again.
 
 ---
@@ -63,14 +65,14 @@ It affects whether the web build on GitHub Pages can join games.
 
 | ID | Requirement |
 | --- | --- |
-| ST-01 | The Storyteller has a private **Ledger**: every player's role, alignment, statuses (dead, hexed, protected, ability used), and a notes field per player. For the Sleepwalker it shows both the real and the shown role. |
-| ST-11 | When the Sleepwalker chooses a player, the Ledger asks the Storyteller which living neighbour to swap in before resolving the ability. |
+| ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
+| ST-11 | When a poisoned player or the Drunk would learn something, the Grimoire asks the Storyteller what to tell them, starting from the true answer (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
 | ST-02 | Each phase has a configurable **timer**, shown to everyone. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
 | ST-05 | The Storyteller can pause, extend or reset the timer. |
 | ST-06 | At night, the Storyteller steps through the **night order** (`rules.md` §8). For each role it shows who to wake and what they may choose, and records the result. |
-| ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Lamplighter) and make public announcements. |
+| ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Empath) and make public announcements. |
 | ST-08 | The Storyteller opens and closes nominations, and the vote count is computed automatically (`RULE-24`, `RULE-25`). |
 | ST-09 | The Storyteller can end the game manually and choose the winner (`RULE-41`). |
 | ST-10 | Every Storyteller action is written to a **game log**, which is shown to everyone after the game ends. |
@@ -110,7 +112,7 @@ It affects whether the web build on GitHub Pages can join games.
 | VOICE-01 | Players hear each other by **distance**: full volume within **near range**, fading to silent at **far range**, and silent beyond it. Default: near = 4 tiles, far = 10 tiles, both adjustable. |
 | VOICE-02 | Voices are **positional**: a voice to your left sounds from the left. |
 | VOICE-03 | **Buildings block sound.** A player inside a building hears only people inside the same building. A player outside hears only people outside. Sound does not pass through walls in either direction. |
-| VOICE-04 | The only exception to `VOICE-03` is the Eavesdropper (`rules.md` §7), and it is one-way: they hear through walls, but nobody hears them through walls, so nothing audible gives the role away. |
+| VOICE-04 | No role changes what a player can hear. The only voice that passes through walls is the Storyteller's (`VOICE-06`). |
 | VOICE-05 | During the **night**, players cannot hear each other. The Storyteller can speak privately to the player being woken. |
 | VOICE-06 | The **Storyteller's voice is heard by everyone**: every player (living or dead) and every spectator, at full volume, anywhere on the map. It does not fade with distance and buildings do not block it. This is the Storyteller's normal way of speaking, by day and by night. |
 | VOICE-07 | The Storyteller can switch to **private talk** with one player at any time. Only that player hears it. Other players and spectators do not, so secret information stays secret. |

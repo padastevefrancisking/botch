@@ -1,38 +1,80 @@
 # botch
 
-<!-- Replace OWNER with your GitHub username after pushing. -->
-[![CI](https://github.com/OWNER/botch/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/botch/actions/workflows/ci.yml)
-[![CD](https://github.com/OWNER/botch/actions/workflows/cd.yml/badge.svg)](https://github.com/OWNER/botch/actions/workflows/cd.yml)
+[![CI](https://github.com/padastevefrancisking/botch/actions/workflows/ci.yml/badge.svg)](https://github.com/padastevefrancisking/botch/actions/workflows/ci.yml)
 
-A Godot 4.6 game, built test-first, with CI/CD on GitHub Actions.
+An online social-deduction game for 5–15 players and a Storyteller, made in Godot 4.6. It plays
+**Trouble Brewing** from [Blood on the Clocktower](https://wiki.bloodontheclocktower.com), with
+players walking around a town and talking by proximity voice chat.
 
-**Play:** https://OWNER.github.io/botch/
+## Status
+
+In development, and not playable yet.
+
+| Part | State |
+| --- | --- |
+| All 22 Trouble Brewing roles | Done |
+| Information, voting and win rules | Done |
+| Setup, full nights, nominations, players leaving | Not built (pending tests) |
+| Lobby, networking, movement, voice, screens | Not built |
+
+## Docs
+
+| File | What it covers |
+| --- | --- |
+| [docs/rules.md](docs/rules.md) | The game rules, each with an ID such as `RULE-24` |
+| [docs/requirements.md](docs/requirements.md) | Networking, lobby, Storyteller tools, movement and voice |
+| [docs/test-cases.md](docs/test-cases.md) | Every test case, its result, and known defects |
 
 ## Layout
 
 | Path | What goes there |
 | --- | --- |
-| `src/logic/` | Pure rules/math (`extends RefCounted`), no nodes. Most of the code you TDD lives here. |
-| `src/components/` | Thin nodes that forward to `src/logic/`. |
-| `test/unit/` | Tests for `src/logic/`. Fast, with no scene tree. |
-| `test/integration/` | Nodes/scenes in the tree, with signals and frames. |
-| `test/e2e/` | Boots the main scene and drives it with `InputSender`. |
+| `constants/` | Ids and fixed values: roles, teams, phases, statuses, team counts |
+| `src/autoloads/` | `GameManager` (the game's state and rules) and `EventBus` (signals about what happened) |
+| `src/abilities/` | The `Ability` base class, and one script per role in `roles/` |
+| `src/data/` | What a role, a player and a vote are made of |
+| `src/rules/` | Rules with no state: night order, seating, vote counts, win checks |
+| `src/queries/` | Questions abilities can change the answer to, such as who may vote |
+| `src/info/` | What players are told, and the forms the Storyteller fills in (`forms/`) |
+| `src/reveals/` | What an ability sees about a player: role, team or alignment |
+| `scenes/`, `assets/` | Maps, art and sound |
+| `test/unit/` | Rules on their own, without the autoloads |
+| `test/integration/` | Abilities and rules through `GameManager` and `EventBus` |
+| `test/e2e/` | Whole games |
+| `test/support/` | Fixtures and helpers for the tests |
 
 ## Running tests
 
-In the editor, use the GUT panel. From a terminal:
+Open the project in Godot 4.6 once so it imports everything, then use the GUT panel. From a
+terminal:
 
 ```bash
 godot --headless -s addons/gut/gut_cmdln.gd
 ```
 
-To run one layer only, add `-gdir=res://test/unit`.
+To run one layer, add `-gdir=res://test/unit`. After adding a new `class_name`, run
+`godot --headless --import` first.
+
+A pending test is for something that isn't built yet. It's reported without failing.
+
+CI also checks the code style:
+
+```bash
+pip install "gdtoolkit==4.*"
+gdlint src test
+gdformat --check src test
+```
 
 ## Workflow
 
 1. Open an issue. Its acceptance criteria become your tests.
-2. Create a branch: `feat/<issue#>-short-name`.
-3. Red: write a failing test. Green: make it pass. Refactor. Commit.
-4. Open a PR with `Closes #<issue#>`. CI runs lint plus unit, integration and e2e tests.
-5. Merge when it's green. Merging to `main` deploys the web build to Pages.
-6. Release with `git tag v0.1.0 && git push --tags`. That attaches a Windows build to a GitHub Release.
+2. Branch from `develop`: `feat/short-name`, `fix/short-name` or `docs/short-name`.
+3. Red: write a failing test named after its case and rule. Green: make it pass. Refactor. Commit.
+4. Open a PR into `develop`. CI runs the lint checks and all three test layers.
+5. Merge when it's green.
+
+## Releases
+
+Merging to `main` is set up to publish a web build to GitHub Pages, and pushing a `v*` tag to attach
+a Windows build to a GitHub Release. Both are skipped until `export_presets.cfg` is committed with
+presets named `Web` and `Windows Desktop`.

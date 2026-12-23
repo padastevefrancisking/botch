@@ -36,8 +36,8 @@ func extra_outsiders() -> int:
 	return 0
 
 
-## True for abilities that only learn things. A hexed info ability still acts,
-## but what it learns may be false. Any other hexed ability fails.
+## True for abilities that only learn things. A poisoned info ability still acts,
+## but what it learns may be false. Any other poisoned ability fails.
 func gives_info() -> bool:
 	return false
 

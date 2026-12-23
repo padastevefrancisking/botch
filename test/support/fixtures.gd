@@ -6,7 +6,7 @@ extends RefCounted
 ## stay valid while the role list is still changing (test-cases.md O-3).
 
 
-## Sentinel pattern (rules.md §7): a Fiend attack on the owner is prevented.
+## Soldier pattern (rules.md §7): a Demon attack on the owner is prevented.
 class PreventAttack:
 	extends Ability
 
@@ -16,7 +16,7 @@ class PreventAttack:
 			attack.prevented = true
 
 
-## Mimic / Lookalike pattern (rules.md §7): the owner registers as [member as_role].
+## Spy / Recluse pattern (rules.md §7): the owner registers as [member as_role].
 ## Exported so [method Resource.duplicate] copies it to each player's ability.
 ## Keeps working after death, like the BotC Recluse and Spy ("even if dead").
 class RegisterAs:
@@ -41,7 +41,7 @@ class WakesWhenDead:
 		return true
 
 
-## Any information ability (hexed means it still acts, but may learn false info).
+## Any information ability (poisoned means it still acts, but may learn false info).
 class GivesInfo:
 	extends Ability
 
@@ -49,7 +49,7 @@ class GivesInfo:
 		return true
 
 
-## An ability that keeps working after death (rules.md §7, "unless the ability says otherwise"),
+## An ability that keeps working after death (rules.md §7, RULE-60),
 ## but doesn't wake its owner.
 class WorksWhenDead:
 	extends Ability
@@ -58,7 +58,7 @@ class WorksWhenDead:
 		return true
 
 
-## Signal pattern (roster-draft §1): counts [signal EventBus.player_died].
+## Counts [signal EventBus.player_died].
 class DeathListener:
 	extends Ability
 

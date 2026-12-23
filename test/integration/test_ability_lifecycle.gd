@@ -1,6 +1,5 @@
 extends GutTest
-## IT-ABIL: each player gets their own ability copy, and copies stop listening when a game ends
-## (roster-draft "signal" pattern; per-copy state such as the Diviner's decoy, roster-draft §7).
+## IT-ABIL: each player gets their own ability copy, and copies stop listening when a game ends.
 
 
 func after_each() -> void:

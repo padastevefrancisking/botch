@@ -38,7 +38,7 @@ func _init(
 		var query := ApparentRoleQuery.new(p, self.receiver)
 		_seen[p] = GameManager.ask(query) as ApparentRoleQuery
 
-	# A hexed receiver may be told any candidate, a healthy one only those that can be true
+	# A poisoned receiver may be told any candidate, a healthy one only those that can be true
 	reveals = candidates.filter(
 		func(r: Reveal) -> bool: return _poisoned or not _true_group(r).is_empty()
 	)
@@ -66,7 +66,7 @@ func pick_none() -> void:
 	self.picked_none = true
 
 
-## Whether "none in play" may be picked: when it's true, or as a lie to a hexed receiver.
+## Whether "none in play" may be picked: when it's true, or as a lie to a poisoned receiver.
 func can_say_none() -> bool:
 	return none_of != null and (_poisoned or matches(none_of).is_empty())
 
@@ -84,7 +84,7 @@ func pick_default() -> void:
 		pick_none()
 		return
 
-	# Nothing is true, so start a hexed receiver on a false answer
+	# Nothing is true, so start a poisoned receiver on a false answer
 	if not reveals.is_empty():
 		pick(reveals[0], players.slice(0, shown))
 
