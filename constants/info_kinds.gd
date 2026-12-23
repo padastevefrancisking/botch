@@ -13,3 +13,6 @@ const ONE_OF := &"INFO_ONE_OF"
 const PAIR := &"INFO_PAIR"
 
 const YES_NO := &"INFO_YES_NO"
+
+## Every player's role and statuses, for the Spy. See [GrimoireInfo].
+const GRIMOIRE := &"INFO_GRIMOIRE"
