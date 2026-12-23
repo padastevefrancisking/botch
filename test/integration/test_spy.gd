@@ -120,11 +120,10 @@ func test_it_spy_07_registering_offers_themselves_first_then_only_good_roles() -
 	assert_false(offered.has(Roles.IMP))
 
 
-func test_it_spy_08_dead_spy_still_registers_but_sees_nothing() -> void:
+func test_it_spy_08_dead_spy_still_registers_but_does_not_wake() -> void:
 	_register_spy_as(Roles.CHEF)
 	GameManager.execute(_players[0])
-	_act(0)
-	assert_signal_not_emitted(EventBus, "info_told")
+	assert_false(GameManager.can_act(_players[0]))
 
 	_act(5)
 	var learned: IdentityInfo = get_signal_parameters(EventBus, "info_told")[0]

@@ -100,7 +100,7 @@ func is_working(player: PlayerState) -> bool:
 func can_act(player: PlayerState) -> bool:
 	if player.departed:
 		return false
-	if not (player.alive or player.ability.works_when_dead()):
+	if not (player.alive or player.ability.wakes_when_dead()):
 		return false
 	if player.has_status(Statuses.POISONED):
 		return player.ability.gives_info()

@@ -47,8 +47,14 @@ func may_learn_false() -> bool:
 	return false
 
 
-## True if the ability keeps working after death.
+## True if the ability still affects the game after death, such as how a Recluse registers. For
+## waking at night, see [method wakes_when_dead].
 func works_when_dead() -> bool:
+	return false
+
+
+## True if a dead player still wakes to use the ability tonight, as the Ravenkeeper does.
+func wakes_when_dead() -> bool:
 	return false
 
 

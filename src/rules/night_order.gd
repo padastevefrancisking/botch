@@ -44,9 +44,10 @@ static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[P
 	return out
 
 
-## Dead players stay asleep unless their real ability works when dead (rules.md §8).
+## Dead players stay asleep unless their ability wakes them (rules.md §8), as for a
+## Ravenkeeper who died tonight.
 ## Departed players never wake.
 static func _wakes(p: PlayerState) -> bool:
 	if p.departed:
 		return false
-	return p.alive or (p.ability != null and p.ability.works_when_dead())
+	return p.alive or (p.ability != null and p.ability.wakes_when_dead())

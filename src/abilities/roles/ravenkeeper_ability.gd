@@ -21,7 +21,7 @@ func gives_info() -> bool:
 	return true
 
 
-func works_when_dead() -> bool:
+func wakes_when_dead() -> bool:
 	return self._died_tonight
 
 

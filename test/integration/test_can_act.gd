@@ -27,15 +27,21 @@ func test_it_act_01_hexed_info_role_still_acts_other_hexed_roles_do_not() -> voi
 		assert_false(GameManager.is_working(p), "neither affects queries while hexed")
 
 
-func test_it_act_02_s8_dead_players_act_only_if_their_ability_works_when_dead() -> void:
+func test_it_act_02_s8_dead_players_act_only_if_their_ability_wakes_them() -> void:
 	var abilities: Array[Ability] = [
-		Ability.new(), TestFixtures.WorksWhenDead.new(), TestFixtures.WorksWhenDead.new()
+		Ability.new(),
+		TestFixtures.WakesWhenDead.new(),
+		TestFixtures.WakesWhenDead.new(),
+		TestFixtures.WorksWhenDead.new(),
 	]
 	var players := _start(abilities)
 	players[0].alive = false
 	players[1].alive = false
 	players[2].departed = true
+	players[3].alive = false
 
 	assert_false(GameManager.can_act(players[0]), "dead")
-	assert_true(GameManager.can_act(players[1]), "dead, but works when dead")
+	assert_true(GameManager.can_act(players[1]), "dead, but wakes")
 	assert_false(GameManager.can_act(players[2]), "departed players never act")
+	assert_false(GameManager.can_act(players[3]), "still works, like a dead Spy, but doesn't wake")
+	assert_true(GameManager.is_working(players[3]))

@@ -8,14 +8,13 @@ func gives_info() -> bool:
 	return true
 
 
-## Only so they still register when dead. A dead Spy doesn't see the Grimoire, see [method act].
+## Only so they still register when dead. A dead Spy doesn't wake to see the Grimoire.
 func works_when_dead() -> bool:
 	return true
 
 
 func act(_target: Array[PlayerState]) -> void:
-	if self.me.is_in_play():
-		GameManager.tell(GrimoireForm.new(self.me))
+	GameManager.tell(GrimoireForm.new(self.me))
 
 
 func modify(_query: Query) -> void:

@@ -65,8 +65,8 @@ func test_ut_night_04_s8_first_night_and_other_nights_differ() -> void:
 	assert_eq(_woken_roles(players, false), [Roles.MONK], "other nights")
 
 
-func test_ut_night_05_s8_dead_player_wakes_if_ability_works_when_dead() -> void:
-	var raven := _role(Roles.RAVENKEEPER, Teams.Kind.TOWNSFOLK, TestFixtures.WorksWhenDead.new())
+func test_ut_night_05_s8_dead_player_wakes_if_their_ability_says_so() -> void:
+	var raven := _role(Roles.RAVENKEEPER, Teams.Kind.TOWNSFOLK, TestFixtures.WakesWhenDead.new())
 	var roles: Array[RoleDef] = [raven]
 	var players := _seat_all(roles)
 	players[0].alive = false
