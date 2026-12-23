@@ -1,6 +1,9 @@
 class_name ButlerAbility
 extends Ability
 
+## The Butler picks a Master each night, and may only vote the next day if their Master does.
+## The game marks the Master but doesn't block the vote: as in BotC, that's up to the Butler.
+
 const TARGET := 1
 
 

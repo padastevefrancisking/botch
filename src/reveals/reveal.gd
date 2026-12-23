@@ -1,6 +1,8 @@
 @abstract class_name Reveal
 extends RefCounted
 
+## What some info says about a player: a role, a team or a side. See [RevealKinds].
+
 @abstract func kind() -> StringName
 
 ## Stable id of what is being revealed. It may be a role, team, or alignment.
@@ -13,6 +15,8 @@ extends RefCounted
 @abstract func fits(seen: ApparentRoleQuery) -> bool
 
 
+## Whether [param player] looks like this to [param viewer]. Asks again each time, and the
+## Storyteller may answer differently for the Recluse and Spy.
 func matches(player: PlayerState, viewer: PlayerState) -> bool:
 	var query := ApparentRoleQuery.new(player, viewer) as ApparentRoleQuery
 	return fits(GameManager.ask(query))

@@ -1,6 +1,8 @@
 class_name MonkAbility
 extends Ability
 
+## The Monk picks another player each night, except the first. The Demon can't kill them tonight.
+
 const TARGET := 1
 
 

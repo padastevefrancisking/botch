@@ -1,7 +1,10 @@
 class_name PairForm
 extends InfoForm
 
+## Form for "there are N pairs of <reveal> neighbours", used by the Chef.
+
 var reveal: Reveal
+## The most pairs that can be said: everyone in play matching.
 var highest: int
 
 var picked: int
@@ -14,6 +17,7 @@ func _init(p_receiver: PlayerState, p_reveal: Reveal) -> void:
 
 	var ring := GameManager.players.filter(func(p: PlayerState) -> bool: return p.is_in_play())
 	var size := ring.size()
+	# Two players make one pair, not two
 	self.highest = size if size > 2 else size - 1
 
 	var matching := ring.filter(

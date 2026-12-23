@@ -1,6 +1,8 @@
 class_name NightOrder
 extends RefCounted
 
+## Who wakes each night, and in what order (rules.md §8).
+
 const FIRST_NIGHT: Array[StringName] = [
 	Roles.POISONER,
 	Roles.SPY,
@@ -27,6 +29,7 @@ const OTHER_NIGHTS: Array[StringName] = [
 ]
 
 
+## The players who wake, in order. Uses the role they think they have, so a Drunk wakes too.
 static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[PlayerState]:
 	var order := FIRST_NIGHT if first_night else OTHER_NIGHTS
 

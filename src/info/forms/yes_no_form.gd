@@ -1,6 +1,8 @@
 class_name YesNoForm
 extends InfoForm
 
+## Form for "is any of these players the <reveal>?", used by the Fortune Teller.
+
 var reveal: Reveal
 var among: Array[PlayerState]
 var truth: bool

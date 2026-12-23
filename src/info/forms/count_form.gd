@@ -1,9 +1,13 @@
 class_name CountForm
 extends InfoForm
 
+## Form for "N of these players are <reveal>", used by the Empath.
+
 var reveal: Reveal
+## Who is counted. Empty means everyone in play.
 var among: Array[PlayerState]
 var truth := 0
+## The most that can be said: the number of players counted.
 var highest: int
 
 var picked: int

@@ -1,6 +1,8 @@
 class_name RoleReveal
 extends Reveal
 
+## A particular role.
+
 var role_id: StringName
 
 

@@ -1,6 +1,8 @@
 class_name EmpathAbility
 extends Ability
 
+## The Empath learns how many of their two closest living neighbours are evil. Every night.
+
 
 func gives_info() -> bool:
 	return true

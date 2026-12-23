@@ -1,6 +1,8 @@
 class_name AlignmentReveal
 extends Reveal
 
+## Good or evil.
+
 var is_evil: bool
 
 

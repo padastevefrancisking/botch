@@ -1,7 +1,11 @@
 class_name RavenkeeperAbility
 extends Ability
 
+## The Ravenkeeper wakes on the night they die, picks a player and learns their character.
+
 const TARGET := 1
+
+## True from their death at night until they use the ability.
 var _died_tonight := false
 
 

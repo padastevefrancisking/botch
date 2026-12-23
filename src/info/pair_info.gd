@@ -1,6 +1,8 @@
 class_name PairInfo
 extends Info
 
+## "There are [member count] pairs of neighbours who are both [member reveal]." Built by [PairForm].
+
 var count: int
 
 

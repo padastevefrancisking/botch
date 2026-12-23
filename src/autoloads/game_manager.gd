@@ -150,6 +150,8 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	check_win(DeathContext.new(target, cause))
 
 
+## Executes [param player]. It's announced even if they were already dead, since it still counts as
+## the day's execution.
 func execute(player: PlayerState) -> void:
 	if player.departed:
 		return
@@ -158,6 +160,7 @@ func execute(player: PlayerState) -> void:
 	self.kill(player, null, DeathCauses.EXECUTION)
 
 
+## Puts a [Statuses] id on [param player].
 func add_status(player: PlayerState, status: StringName) -> void:
 	player.statuses[status] = true
 
@@ -167,13 +170,16 @@ func remove_status(player: PlayerState, status: StringName) -> void:
 		player.statuses[status] = false
 
 
+## Tells a player what [param form] says. The Storyteller fills it in first if there is a choice.
 func tell(form: InfoForm) -> void:
+	# A new form starts on a valid answer, so if it has none there is nothing to tell
 	if not form.is_valid():
 		return
 
 	if form.needs_storyteller():
 		form_filler.call(form)
 
+	# The Storyteller may have picked something that isn't allowed
 	if not form.is_valid():
 		push_error("Invalid form answer, using the default")
 		form.pick_default()
@@ -208,6 +214,7 @@ func lower_hand(voter: PlayerState, vote_round: VoteRound) -> void:
 func count_votes(vote_round: VoteRound) -> int:
 	var total := 0
 	for voter in vote_round.hands:
+		# Ask again: they may have left since raising their hand
 		var vote := ask(VoteQuery.new(voter, vote_round)) as VoteQuery
 		if not vote.allowed:
 			continue
@@ -223,6 +230,7 @@ func set_phase(p_phase: StringName) -> void:
 	EventBus.phase_changed.emit(p_phase)
 
 
+## Clears what lasts until nightfall, such as poison. Doesn't change the phase.
 func start_night() -> void:
 	for p in players:
 		for status in Statuses.UNTIL_NIGHT:
@@ -230,6 +238,7 @@ func start_night() -> void:
 	night_number += 1
 
 
+## Clears what lasts until dawn: the Monk's protection. Doesn't change the phase.
 func end_night() -> void:
 	for p in players:
 		remove_status(p, Statuses.PROTECTED)

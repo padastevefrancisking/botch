@@ -1,6 +1,9 @@
 class_name FortuneTellerAbility
 extends Ability
 
+## The Fortune Teller picks 2 players each night and learns if either is the Demon. One good player,
+## the red herring, looks like the Demon to them all game.
+
 const TARGET := 2
 
 
@@ -23,6 +26,7 @@ func act(_target: Array[PlayerState]) -> void:
 	GameManager.tell(form)
 
 
+## Makes the red herring look like the Demon, but only to this Fortune Teller.
 func modify(_query: Query) -> void:
 	var seen := _query as ApparentRoleQuery
 	if seen == null or seen.viewer != self.me:

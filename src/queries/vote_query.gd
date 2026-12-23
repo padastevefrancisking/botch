@@ -1,6 +1,8 @@
 class_name VoteQuery
 extends Query
 
+## May [member voter] vote, and how much does it count?
+
 var voter: PlayerState
 var vote_round: VoteRound
 var weight := 1

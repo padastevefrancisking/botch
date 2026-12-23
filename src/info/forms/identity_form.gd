@@ -1,6 +1,9 @@
 class_name IdentityForm
 extends InfoForm
 
+## Form for "this player is the <reveal>", used by the Undertaker and Ravenkeeper.
+
+## Who may be named, with what each one looks like to the receiver. Asked once, so it can't change.
 var truths: Dictionary[PlayerState, Reveal] = {}
 
 var picked_subject: PlayerState

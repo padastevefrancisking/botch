@@ -1,6 +1,8 @@
 class_name YesNoInfo
 extends Info
 
+## "Is any of [member among] the [member reveal]?" Built by [YesNoForm].
+
 var among: Array[PlayerState]
 var yes: bool
 

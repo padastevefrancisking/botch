@@ -10,8 +10,10 @@ const IDENTITY := &"INFO_IDENTITY"
 ## "One of these players is the ___." See [OneOfInfo].
 const ONE_OF := &"INFO_ONE_OF"
 
+## "N pairs of neighbours are the ___." See [PairInfo].
 const PAIR := &"INFO_PAIR"
 
+## "Is any of these players the ___?" See [YesNoInfo].
 const YES_NO := &"INFO_YES_NO"
 
 ## Every player's role and statuses, for the Spy. See [GrimoireInfo].

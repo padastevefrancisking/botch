@@ -1,6 +1,8 @@
 class_name IdentityInfo
 extends Info
 
+## "[member subject] is the [member reveal]." Built by [IdentityForm].
+
 var subject: PlayerState
 
 

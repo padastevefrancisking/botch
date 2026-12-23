@@ -1,14 +1,18 @@
 class_name RoleDef
 extends Resource
 
+## What a role is: its name, team and ability. One .tres file per role, shared by all games.
+
 const FOLDER := "res://data/roles/"
 
 @export var id: StringName
 @export var display_name: String
 @export var team: Teams.Kind
+## The original. Players get a copy, so never change this one.
 @export var ability: Ability
 
 
+## Loads the file named after [param role_id], such as fortune_teller.tres.
 static func load_by_id(role_id: StringName) -> RoleDef:
 	var file := String(role_id).trim_prefix("ROLE_").to_lower()
 	return load(FOLDER + file + ".tres") as RoleDef

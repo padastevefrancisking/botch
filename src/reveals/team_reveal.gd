@@ -1,6 +1,8 @@
 class_name TeamReveal
 extends Reveal
 
+## A team, such as Minion.
+
 var team: Teams.Kind
 
 
