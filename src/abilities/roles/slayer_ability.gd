@@ -16,6 +16,10 @@ func can_target(_target: PlayerState) -> bool:
 	return not _target.departed
 
 
+func acts_by_day() -> bool:
+	return true
+
+
 func act(_target: Array[PlayerState]) -> void:
 	if not Phases.is_day(GameManager.phase) or _used:
 		return

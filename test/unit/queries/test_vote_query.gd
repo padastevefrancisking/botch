@@ -3,7 +3,7 @@ extends GutTest
 
 
 func _query_for(voter: PlayerState) -> VoteQuery:
-	return VoteQuery.new(voter, VoteRound.new())
+	return VoteQuery.new(voter, VoteRound.new(voter, voter))
 
 
 func test_ut_vq_01_rule_22_living_player_votes_once() -> void:

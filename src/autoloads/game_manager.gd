@@ -8,8 +8,15 @@ extends Node
 var players: Array[PlayerState] = []
 var phase: StringName = Phases.SETUP
 var night_number := 0
-var day_number := 0
+## Tonight, or the night that just ended while it's day.
+var night := Night.new()
+## Today, or the day that just ended while it's night.
+var day := Day.new()
+## Every day so far, in order. The last one is [member day].
+var days: Array[Day] = []
 var winner: StringName = Winners.NONE
+var timer := PhaseTimer.new()
+var game_log := GameLog.new()
 
 ## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
@@ -24,6 +31,11 @@ func _init() -> void:
 	reset()
 
 
+func _ready() -> void:
+	add_child(timer)
+	add_child(game_log)
+
+
 ## Clears the game. The Storyteller's answers go back to the defaults.
 func reset() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
@@ -33,8 +45,12 @@ func reset() -> void:
 	players.clear()
 	script_roles.clear()
 	phase = Phases.SETUP
+	timer.stop()
+	game_log.clear()
 	night_number = 0
-	day_number = 0
+	night = Night.new()
+	day = Day.new()
+	days.clear()
 	winner = Winners.NONE
 	storyteller = _first_option
 	form_filler = _keep_default
@@ -50,12 +66,30 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
 
 
+## Starts the game the Storyteller put together, with the real players. Check
+## [method GameSetup.can_start] first, then set [member storyteller] and call [method next_phase].
+func start_from(game_setup: GameSetup) -> void:
+	reset()
+	script_roles = RoleDef.load_all()
+
+	for i in game_setup.seats.size():
+		var seat := game_setup.seats[i]
+		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role, seat.peer_id))
+
+
+## Lets each role make its choices before the first night, such as the red herring.
+## [method next_phase] calls it when setup ends.
+func prepare() -> void:
+	for p in players:
+		p.ability.prepare()
+
+
 func add_player(player: PlayerState) -> void:
 	_give_ability(player)
 	players.append(player)
 
 
-## Makes [param player] become [param role] during the game, with a fresh ability.
+## Makes [param player] become [param role] during the game, with a fresh ability, and tells them.
 func change_role(player: PlayerState, role: RoleDef) -> void:
 	# The old ability must stop reacting before it's replaced
 	player.ability.stop_listening()
@@ -63,6 +97,9 @@ func change_role(player: PlayerState, role: RoleDef) -> void:
 	player.role = role
 	player.shown_role = role
 	_give_ability(player)
+
+	# Always the truth, even if they're poisoned, so there's no form for the Storyteller to fill in
+	_send(IdentityInfo.new(player, RoleReveal.new(role.id), player))
 
 
 ## Each player gets their own copy, so two players never share an ability's state.
@@ -98,9 +135,7 @@ func is_working(player: PlayerState) -> bool:
 ## still acts ([method tell] may make what it learns false); any other poisoned ability doesn't.
 ## Not the same as [method is_working], which says whether an ability affects queries.
 func can_act(player: PlayerState) -> bool:
-	if player.departed:
-		return false
-	if not (player.alive or player.ability.wakes_when_dead()):
+	if player.departed or not player.ability.wakes():
 		return false
 	if player.has_status(Statuses.POISONED):
 		return player.ability.gives_info()
@@ -134,10 +169,12 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	# A Demon's kill fails if the target is protected or the attack is prevented
 	if cause == DeathCauses.DEMON:
 		if target.has_status(Statuses.PROTECTED):
+			EventBus.attack_blocked.emit(target.id)
 			return
 
 		var attack := ask(AttackQuery.new(target, attacker)) as AttackQuery
 		if attack.prevented:
+			EventBus.attack_blocked.emit(target.id)
 			return
 		if attack.redirected_to != null:
 			self.kill(attack.redirected_to, attacker, cause)
@@ -146,6 +183,8 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 
 	# Kill the target, let everyone know, then see if the game is over
 	target.alive = false
+	if Phases.is_night(phase):
+		night.deaths.append(target)
 	EventBus.player_died.emit(target.id, cause)
 	check_win(DeathContext.new(target, cause))
 
@@ -156,8 +195,40 @@ func execute(player: PlayerState) -> void:
 	if player.departed:
 		return
 
+	# Set before anyone hears of it, so [method Day.nominate] sees the Virgin's execution
+	day.executed = player
 	EventBus.player_executed.emit(player.id)
 	self.kill(player, null, DeathCauses.EXECUTION)
+
+
+## [param player] leaves the game for good, such as by disconnecting. It isn't a death, so abilities
+## that react to deaths don't notice (RULE-40).
+func depart(player: PlayerState) -> void:
+	# People leaving after the game don't change how it ended
+	if player.departed or self.winner != Winners.NONE:
+		return
+
+	# The Scarlet Woman may take over here, before the win check
+	player.departed = true
+	EventBus.player_departed.emit(player.id)
+
+	# Ends what their ability was still doing, such as the Poisoner's poison
+	player.ability.stop_listening()
+	check_win()
+
+
+## [param player] publicly claims to use a day ability on [param target], such as the Slayer's
+## shot. Anyone may claim it, so everyone hears about it whether or not it's a bluff.
+func claim_day_ability(player: PlayerState, target: PlayerState) -> void:
+	if not Phases.is_day(phase) or not player.is_in_play() or target.departed:
+		return
+
+	# Announce it before anything happens, so a failed shot looks the same as a bluff
+	EventBus.day_ability_claimed.emit(player.id, target.id)
+
+	# Other roles are bluffing. Their own ability, such as the Monk's, must not be used
+	if player.ability.acts_by_day():
+		player.ability.act([target] as Array[PlayerState])
 
 
 ## Puts a [Statuses] id on [param player].
@@ -193,36 +264,10 @@ func announce(kind: StringName) -> void:
 
 ## Asks the Storyteller to pick one of [param options]. [param reason] is a [ChoiceReasons] id.
 func choose(options: Array, reason: StringName) -> Variant:
-	return storyteller.call(options, reason)
-
-
-## Whether [param voter] may have their hand up in [param vote_round] right now.
-func can_vote(voter: PlayerState, vote_round: VoteRound) -> bool:
-	return (ask(VoteQuery.new(voter, vote_round)) as VoteQuery).allowed
-
-
-func raise_hand(voter: PlayerState, vote_round: VoteRound) -> void:
-	if not vote_round.hands.has(voter) and can_vote(voter, vote_round):
-		vote_round.hands.append(voter)
-
-
-func lower_hand(voter: PlayerState, vote_round: VoteRound) -> void:
-	vote_round.hands.erase(voter)
-
-
-## Counts the hands that are up and spends the last vote of each dead voter.
-func count_votes(vote_round: VoteRound) -> int:
-	var total := 0
-	for voter in vote_round.hands:
-		# Ask again: they may have left since raising their hand
-		var vote := ask(VoteQuery.new(voter, vote_round)) as VoteQuery
-		if not vote.allowed:
-			continue
-
-		total += vote.weight
-		if not voter.alive:
-			voter.has_ghost_vote = false
-	return total
+	var choice: Variant = storyteller.call(options, reason)
+	if choice != null:
+		EventBus.storyteller_chose.emit(reason, choice.id)
+	return choice
 
 
 func set_phase(p_phase: StringName) -> void:
@@ -230,24 +275,59 @@ func set_phase(p_phase: StringName) -> void:
 	EventBus.phase_changed.emit(p_phase)
 
 
-## Clears what lasts until nightfall, such as poison. Doesn't change the phase.
+## Moves the game on, whenever the Storyteller decides to (RULE-13). Closes the vote or the day if
+## one is open. Does nothing once the game is over.
+func next_phase() -> void:
+	match self.phase:
+		Phases.SETUP:
+			prepare()
+			start_night()
+		Phases.FIRST_NIGHT, Phases.NIGHT:
+			end_night()
+		Phases.DAWN:
+			set_phase(Phases.TALKS)
+		Phases.TALKS:
+			set_phase(Phases.DISCUSSION)
+		Phases.DISCUSSION:
+			set_phase(Phases.NOMINATIONS)
+		Phases.VOTING:
+			day.close_vote()
+		Phases.NOMINATIONS:
+			# An execution gets its own phase, or may end the game. Otherwise, go straight to night
+			day.end()
+			if self.phase == Phases.NOMINATIONS:
+				start_night()
+		Phases.EXECUTION:
+			start_night()
+
+
+## Clears what lasts until nightfall, such as poison, and starts a new [Night]. On the first one,
+## evil learns each other.
 func start_night() -> void:
 	for p in players:
 		for status in Statuses.UNTIL_NIGHT:
 			remove_status(p, status)
+
 	night_number += 1
+	var is_first := night_number == 1
+	night = Night.new(is_first)
+
+	# The new night must be ready before anyone hears of it
+	set_phase(Phases.FIRST_NIGHT if is_first else Phases.NIGHT)
+	if is_first:
+		night.tell_evil()
 
 
-## Clears what lasts until dawn: the Monk's protection. Doesn't change the phase.
+## Clears what lasts until dawn, the Monk's protection, starts a new [Day], and announces who died
+## (RULE-12).
 func end_night() -> void:
 	for p in players:
 		remove_status(p, Statuses.PROTECTED)
-	day_number += 1
 
-
-## Wakes players in night order. Gate each one with [method can_act], not [method is_working].
-func run_night(_choices: Dictionary) -> void:
-	pass
+	day = Day.new()
+	days.append(day)
+	set_phase(Phases.DAWN)
+	EventBus.night_deaths_announced.emit(PlayerState.ids(night.deaths))
 
 
 ## Ends the game with [param p_winner]. Only the first call counts.
@@ -258,6 +338,15 @@ func end_game(p_winner: StringName) -> void:
 	self.winner = p_winner
 	set_phase(Phases.GAME_OVER)
 	EventBus.game_over.emit(p_winner)
+
+
+## The Storyteller ends the game early and picks who won (RULE-41).
+func declare_winner(p_winner: StringName) -> void:
+	if p_winner == Winners.NONE or self.winner != Winners.NONE:
+		return
+
+	EventBus.winner_declared.emit(p_winner)
+	end_game(p_winner)
 
 
 ## Ends the game if a side has won. [param context] says what just happened, such as a

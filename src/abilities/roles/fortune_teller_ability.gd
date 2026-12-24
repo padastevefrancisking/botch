@@ -7,6 +7,16 @@ extends Ability
 const TARGET := 2
 
 
+## The Storyteller picks the red herring: any good player, even the Fortune Teller.
+func prepare() -> void:
+	var good := GameManager.players.filter(
+		func(p: PlayerState) -> bool: return not Teams.is_evil(p.role.team)
+	)
+	GameManager.add_status(
+		GameManager.choose(good, ChoiceReasons.RED_HERRING), Statuses.RED_HERRING
+	)
+
+
 func target_count() -> int:
 	return self.TARGET
 

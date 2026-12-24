@@ -42,3 +42,10 @@ func is_in_play() -> bool:
 ## Their real side. What they register as may differ, see [ApparentRoleQuery].
 func is_evil() -> bool:
 	return Teams.is_evil(self.role.team)
+
+
+static func ids(players: Array[PlayerState]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for p in players:
+		out.append(p.id)
+	return out

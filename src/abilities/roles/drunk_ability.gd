@@ -8,6 +8,16 @@ extends Ability
 var _believed := Ability.new()
 
 
+## The Storyteller picks the Townsfolk they think they are. It can't be in play, or two players
+## would claim the same role.
+func prepare() -> void:
+	var in_play := GameManager.players.map(func(p: PlayerState) -> StringName: return p.role.id)
+	var options := GameManager.script_roles.filter(
+		func(r: RoleDef) -> bool: return r.team == Teams.Kind.TOWNSFOLK and r.id not in in_play
+	)
+	believe(GameManager.choose(options, ChoiceReasons.DRUNK_FAKE_ROLE))
+
+
 ## Makes the Drunk believe they are [param role]. Call it once, at setup.
 func believe(role: RoleDef) -> void:
 	self.me.shown_role = role
@@ -39,8 +49,8 @@ func may_learn_false() -> bool:
 	return true
 
 
-func wakes_when_dead() -> bool:
-	return self._believed.wakes_when_dead()
+func wakes() -> bool:
+	return self._believed.wakes()
 
 
 func act(_target: Array[PlayerState]) -> void:

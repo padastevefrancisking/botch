@@ -18,3 +18,6 @@ const YES_NO := &"INFO_YES_NO"
 
 ## Every player's role and statuses, for the Spy. See [GrimoireInfo].
 const GRIMOIRE := &"INFO_GRIMOIRE"
+
+## Who is evil, and the Demon's bluffs. See [EvilInfo].
+const EVIL := &"INFO_EVIL"

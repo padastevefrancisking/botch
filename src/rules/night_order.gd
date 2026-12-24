@@ -19,7 +19,6 @@ const OTHER_NIGHTS: Array[StringName] = [
 	Roles.POISONER,
 	Roles.MONK,
 	Roles.SPY,
-	Roles.SCARLET_WOMAN,
 	Roles.IMP,
 	Roles.RAVENKEEPER,
 	Roles.UNDERTAKER,
@@ -29,25 +28,21 @@ const OTHER_NIGHTS: Array[StringName] = [
 ]
 
 
-## The players who wake, in order. Uses the role they think they have, so a Drunk wakes too.
+## The players who would wake if the night started now, in order. [Night] asks again at each turn,
+## because it can change during the night.
 static func wake_list(players: Array[PlayerState], first_night: bool) -> Array[PlayerState]:
-	var order := FIRST_NIGHT if first_night else OTHER_NIGHTS
-
 	var out: Array[PlayerState] = []
-	for role_id in order:
-		for p in players:
-			if p.shown_role.id == role_id and _wakes(p):
-				if not out.has(p):
-					out.append(p)
-				break
-
+	for role_id in FIRST_NIGHT if first_night else OTHER_NIGHTS:
+		var player := who_wakes(players, role_id)
+		if player != null:
+			out.append(player)
 	return out
 
 
-## Dead players stay asleep unless their ability wakes them (rules.md §8), as for a
-## Ravenkeeper who died tonight.
-## Departed players never wake.
-static func _wakes(p: PlayerState) -> bool:
-	if p.departed:
-		return false
-	return p.alive or (p.ability != null and p.ability.wakes_when_dead())
+## Who wakes at [param role_id]'s turn, or null. Uses the role they think they have, so a Drunk
+## wakes too.
+static func who_wakes(players: Array[PlayerState], role_id: StringName) -> PlayerState:
+	for p in players:
+		if p.shown_role.id == role_id and not p.departed and p.ability.wakes():
+			return p
+	return null

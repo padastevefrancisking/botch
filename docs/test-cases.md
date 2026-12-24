@@ -17,7 +17,7 @@ is case UT-WIN-02 and backs RULE-40. Searching for either ID finds the case here
 `test/`. The **Req** column lists the requirement, or a section (§) for context only.
 
 **Layers:** `test/unit` is pure logic that doesn't touch the autoloads. `test/integration` goes
-through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game (none yet, §3).
+through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game (§3).
 
 Tests are role-agnostic where they can be: they build players from made-up fixture roles and
 fixture abilities that copy a documented role's pattern (`test/support/fixtures.gd`). Night order
@@ -369,7 +369,7 @@ BotC Soldier: safe from the Demon. Seats: 0 Soldier, 1 Imp, 2 Chef.
 
 BotC Mayor: if only 3 players live and no execution occurs, good wins; if the Mayor would die at
 night, the Storyteller may kill another player instead. The win tests pass a `DayEndContext` to
-`GameManager.check_win` themselves, because nothing ends the day yet. IT-MAYOR-03 waits for that.
+`GameManager.check_win` themselves, except IT-MAYOR-03, which ends a real `Day`.
 Seats: 0 Mayor, 1 Imp, 2 Chef, 3 Soldier, 4 Washerwoman, 5 a test ability that can stop attacks on
 one seat (like a Tea Lady).
 
@@ -377,7 +377,7 @@ one seat (like a Tea Lady).
 | --- | --- | --- | --- | --- | --- |
 | IT-MAYOR-01 | | Wins | 3 alive (Mayor among them); check before the day ends; day ends with no execution | No winner; `game_over(GOOD)` | Pass |
 | IT-MAYOR-02 | | Execution stops it | 3 alive; the day ends after an execution | No winner | Pass |
-| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Pending |
+| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Pass |
 | IT-MAYOR-04 | | Four alive | 4 alive; day ends with no execution | No winner | Pass |
 | IT-MAYOR-05 | Poisoned | No win | Poisoned Mayor; 3 alive; no execution | No winner | Pass |
 | IT-MAYOR-06 | | Redirect | One player left; Imp attacks the Mayor; Storyteller picks the Chef | Asked once; Mayor first, the one who left not offered; Chef dies (`DEMON`); Mayor alive | Pass |
@@ -567,51 +567,67 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 
 ### 2.32 Running a night: `test/integration/test_night.gd`
 
-`GameManager.run_night` is a stub. Only IT-NIGHT-01 has something to check today.
+The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 Monk, 1 Empath,
+2 Poisoner, 3 Imp, 4 Chef, 5 Fortune Teller, 6 Ravenkeeper.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-NIGHT-01 | Spy | Dead Spy | Spy dead; other night | Doesn't wake | Pass |
-| IT-NIGHT-02 | Poisoned | Wakes without effect | Poisoned Monk picks; Imp attacks | Picks; the player dies | Pending |
-| IT-NIGHT-03 | Poisoned | Poisoned Imp | Imp picks a player | Nobody dies | Pending |
-| IT-NIGHT-04 |  | First night | Imp and Monk in play | Neither wakes | Pending |
-| IT-NIGHT-05 | Empath | Killed tonight | Imp kills the Empath | Empath learns nothing | Pending |
-| IT-NIGHT-06 | Imp | New Imp | Imp kills themselves | The new Imp doesn't attack tonight | Pending |
-| IT-NIGHT-07 | Fortune Teller, Monk | Illegal picks | Too few, a repeat, themselves | Refused | Pending |
-| IT-NIGHT-08 |  | Evil info | First night | Imp learns the Minions and 3 good roles not in play | Pending |
+| IT-NIGHT-02 | Poisoned | Wakes without effect | Poisoned Monk picks; Imp attacks | Picks; the player dies | Pass |
+| IT-NIGHT-03 | Poisoned | Poisoned Imp | Imp picks a player | Nobody dies | Pass |
+| IT-NIGHT-04 |  | First night | Imp and Monk in play | Neither wakes | Pass |
+| IT-NIGHT-05 | Empath | Killed tonight | Imp kills the Empath | Empath learns nothing | Pass |
+| IT-NIGHT-06 | Imp | New Imp | Imp kills themselves | The new Imp doesn't attack tonight | Pass |
+| IT-NIGHT-07 | Fortune Teller, Monk | Illegal picks | Too few, a repeat, themselves | Refused | Pass |
+| IT-NIGHT-08 |  | Evil info | First night | Imp learns the Minions and 3 good roles not in play | Pass |
+| IT-NIGHT-09 | RULE-15 | Small game | First night with 6 players | Evil learns nothing | Pass |
+| IT-NIGHT-10 | Ravenkeeper | Killed tonight | Imp kills the Ravenkeeper | Wakes and learns a role; other nights they stay asleep | Pass |
+| IT-NIGHT-11 | Imp | New Imp is told | The Imp dies; a poisoned Minion takes over | Told the truth; the Storyteller isn't asked | Pass |
+| IT-NIGHT-12 | RULE-31 | Game ends at night | The Imp leaves 2 alive | Nobody else wakes | Pass |
+| IT-NIGHT-13 | RULE-10 | Illegal bluffs | A repeat; in play; evil | Refused | Pass |
+| IT-NIGHT-14 | Undertaker | Nothing to learn | No execution; then one | Asleep; wakes | Pass |
 
 ### 2.33 Nominations and executions: `test/integration/test_nominations.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-DAY-01 | RULE-20, Virgin | Dead nominator | Dead Townsfolk nominates the Virgin | Doesn't count; ability kept | Pending |
-| IT-DAY-02 | RULE-20 | Dead nominee | Nominate and execute a dead player | It's today's execution; nobody dies | Pending |
-| IT-DAY-03 | RULE-21 | Once a day | Nominate twice; be nominated twice; next day | Refused; allowed the next day | Pending |
-| IT-DAY-04 | RULE-25 | Tie | 3 votes, then 3 votes | Nobody on the block | Pending |
-| IT-DAY-05 | RULE-24 | Beat the tie | Then 3 votes; or 4 | Still nobody; on the block | Pending |
-| IT-DAY-06 | Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Nominations end; the block isn't executed | Pending |
-| IT-DAY-07 | RULE-23 | Last vote | A dead player votes; the next day | Can't vote | Pending |
-| IT-DAY-08 | Mayor | Tied vote | 3 alive; the vote ties; the day ends | Good wins | Pending |
+| IT-DAY-01 | RULE-20, Virgin | Dead nominator | Dead Townsfolk nominates the Virgin | Doesn't count; ability kept | Pass |
+| IT-DAY-02 | RULE-20 | Dead nominee | Nominate and execute a dead player | It's today's execution; nobody dies | Pass |
+| IT-DAY-03 | RULE-21 | Once a day | Nominate twice; be nominated twice; next day | Refused; allowed the next day | Pass |
+| IT-DAY-04 | RULE-25 | Tie | 3 votes, then 3 votes | Nobody on the block | Pass |
+| IT-DAY-05 | RULE-24 | Beat the tie | Then 3 votes; or 4 | Still nobody; on the block | Pass |
+| IT-DAY-06 | Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Nominations end; the block isn't executed | Pass |
+| IT-DAY-07 | RULE-23 | Last vote | A dead player votes; the next day | Can't vote | Pass |
+| IT-DAY-08 | Mayor | Tied vote | 3 alive; the vote ties; the day ends | Good wins | Pass |
+| IT-DAY-09 | | Vote still open | End the day during a vote | Nothing happens; nobody is executed | Pass |
+| IT-DAY-10 | RULE-11, RULE-26 | Executing the dead | A dead player is executed; nominate again | Refused: it was the day's execution | Pass |
 
-### 2.34 Setup: `test/integration/test_setup.gd`
+### 2.34 Setup (`Bag`, `GameManager.prepare`): `test/integration/test_setup.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-SETUP-01 | RULE-07, Baron | Counts | 7 players with the Baron | 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon | Pending |
-| IT-SETUP-02 | RULE-08, Drunk | Shown role | Deal the Drunk | Shown a Townsfolk not in play | Pending |
-| IT-SETUP-03 | Fortune Teller | Red herring | Prepare the first night | A good player, only if there's a Fortune Teller | Pending |
-| IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pending |
+| IT-SETUP-01 | RULE-07, Baron | Counts | 7 players with the Baron | 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon | Pass |
+| IT-SETUP-02 | RULE-08, Drunk | Shown role | Deal the Drunk | Shown a Townsfolk not in play | Pass |
+| IT-SETUP-03 | Fortune Teller | Red herring | Prepare the first night | A good player, only if there's a Fortune Teller | Pass |
+| IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pass |
+| IT-SETUP-05 | RULE-01 | Player count | 4 roles; 16 roles | Refused | Pass |
+| IT-SETUP-06 | Drunk | Thinks they're the Fortune Teller | Prepare the first night | No red herring | Pass |
 
 ### 2.35 Leaving mid-game: `test/integration/test_depart.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves; no Scarlet Woman | Good wins at once | Pending |
-| IT-DEPART-02 | Poisoner | Poison ends | The Poisoner leaves | Their target is healthy | Pending |
-| IT-DEPART-03 | RULE-40 | Not a death | A player leaves | Undertaker, Ravenkeeper and Saint don't react | Pending |
-| IT-DEPART-04 | RULE-40, Scarlet Woman | Takes over | 5 alive with the Scarlet Woman and another Minion; the Imp leaves | Scarlet Woman is the Imp; the game goes on | Pending |
-| IT-DEPART-05 | RULE-40, Scarlet Woman | Too few alive | 4 alive; the Imp leaves | Good wins | Pending |
-| IT-DEPART-06 | RULE-30, RULE-40 | Other Minions don't | 5 alive with a Poisoner, no Scarlet Woman; the Imp leaves | Good wins; the Poisoner stays | Pending |
+| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves; no Scarlet Woman | Good wins at once | Pass |
+| IT-DEPART-02 | Poisoner | Poison ends | The Poisoner leaves | Their target is healthy | Pass |
+| IT-DEPART-03 | RULE-40 | Not a death | A player leaves | Undertaker, Ravenkeeper and Saint don't react | Pass |
+| IT-DEPART-04 | RULE-40, Scarlet Woman | Takes over | 5 alive with the Scarlet Woman and another Minion; the Imp leaves | Scarlet Woman is the Imp; the game goes on | Pass |
+| IT-DEPART-05 | RULE-40, Scarlet Woman | Too few alive | 4 alive; the Imp leaves | Good wins | Pass |
+| IT-DEPART-06 | RULE-30, RULE-40 | Other Minions don't | 5 alive with a Poisoner, no Scarlet Woman; the Imp leaves | Good wins; the Poisoner stays | Pass |
+| IT-DEPART-07 | RULE-40 | Dead Imp leaves | The Imp kills themselves and the Poisoner takes over; the old Imp leaves | No second Imp | Pass |
+| IT-DEPART-08 | RULE-31, RULE-40 | Evil wins | 3 alive; someone other than the Imp leaves | Evil wins | Pass |
+| IT-DEPART-09 | RULE-40 | After the game | Evil has won; the Imp leaves | Evil still wins; nobody is told they're the Imp | Pass |
+| IT-DEPART-10 | RULE-40 | On the block | The Saint is on the block and leaves; the day ends | Nobody is executed; the game goes on | Pass |
+| IT-DEPART-11 | RULE-40 | Awake at night | The Poisoner leaves while awake, then picks | No poison; the next player wakes | Pass |
 
 ### 2.36 Role files (`src/data/roles`): `test/integration/test_role_files.gd`
 
@@ -622,16 +638,81 @@ Other tests build their roles in code, so only these notice a missing or wrong f
 | IT-ROLEFILE-01 | §7 | Every role has its file | Load all 22 | Right id, name, team and ability | Pass |
 | IT-ROLEFILE-02 | | Two players, one file | Two Slayers from the same file | Separate abilities; the file's own is untouched | Pass |
 
+### 2.37 Claiming the Slayer's shot (`GameManager.claim_day_ability`): `test/integration/test_day_claims.gd`
+
+Anyone may claim to be the Slayer, so a claim alone proves nothing. What the shot itself does is
+covered by IT-SLAYER.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-CLAIM-01 | Slayer | Shoots the Imp | Slayer claims on the Imp | Announced; the Imp dies; good wins | Pass |
+| IT-CLAIM-02 | Slayer | Misses and bluffs look the same | Slayer at the Chef; Monk and Drunk "Slayer" at the Imp | 3 claims; nobody dies; the Monk protects nobody | Pass |
+| IT-CLAIM-03 | Slayer | Already used | Slayer at the Chef, then the Imp | Both announced; the Imp lives | Pass |
+| IT-CLAIM-04 | Slayer | Refused claims | At night; at someone who left; by a dead player | Not announced; the shot is kept | Pass |
+| IT-CLAIM-05 | Slayer, RULE-30 | Wins during a vote | Imp shot while a vote is open; the vote closes | The game stays over | Pass |
+| IT-CLAIM-06 | Slayer, RULE-62 | Poisoned | Poisoned Slayer at the Imp; cured; again | The Imp lives; the shot was spent | Pass |
+
+### 2.38 Giving out roles (`GameSetup`): `test/integration/test_game_setup.gd`
+
+The Storyteller seats the players and gives out roles before the game. Starts with 7 players.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-GSETUP-01 | RULE-07, LOB-04 | Live counts | Give out the Baron; an 8th player joins; take the Baron back | 3/2/1/1; 3/3/1/1; 5/1/1/1 | Pass |
+| IT-GSETUP-02 | RULE-07 | Baron leaves the lobby | Full game; remove the Baron's seat | Counts go back; can't start | Pass |
+| IT-GSETUP-03 | RULE-04, LOB-05 | Role already taken | Give a player someone else's role | The two swap | Pass |
+| IT-GSETUP-04 | RULE-05, RULE-08 | Real players | Move a seat; start; prepare | Ids, seats and roles kept; the Drunk is shown a Townsfolk not in play | Pass |
+| IT-GSETUP-05 | LOB-04 | Someone without a role | Full game; clear one role | Can't start | Pass |
+| IT-GSETUP-06 | RULE-05, LOB-06 | Random game | 30 games for each count from 1 to 16 | Can start only with 5–15 players, and then always | Pass |
+| IT-GSETUP-07 | RULE-05, LOB-06 | Shuffle | 6 roles for 7 players; shuffle 20 times | Same roles, one player still without | Pass |
+
+### 2.39 Moving between phases (`GameManager.next_phase`, `PhaseTimer`): `test/integration/test_phases.gd`
+
+Seats: 0 Imp, 1 Poisoner, 2 Virgin, 3 Saint, 4 Chef, 5 Monk, 6 Empath.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-PHASE-01 | RULE-10, RULE-11 | No execution | Move on from setup to the second dawn | Every phase in order; nominations go straight to night | Pass |
+| IT-PHASE-02 | RULE-26 | Execution | Someone is on the block; close the day | They're executed in their own phase; then night | Pass |
+| IT-PHASE-03 | ST-04, ST-08 | During a vote | Move on with a hand up | The vote is counted; nominations stay open | Pass |
+| IT-PHASE-04 | ST-04 | Someone is awake | End the night before the Poisoner picks | Too late: the pick does nothing | Pass |
+| IT-PHASE-05 | RULE-12 | Night deaths | Nobody dies; then an execution and a night kill | Announced at dawn; not the execution | Pass |
+| IT-PHASE-06 | RULE-11, Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Straight to night; the block isn't executed | Pass |
+| IT-PHASE-07 | RULE-40 | Block leaves | The player on the block leaves; close the day | Straight to night | Pass |
+| IT-PHASE-08 | RULE-14, Saint | Game ends by day | The Saint is executed; move on again | Evil wins; no night starts | Pass |
+| IT-PHASE-09 | RULE-41 | Ended by hand | End the game while the Imp is awake; the Imp picks; move on | Nobody dies; the game stays over; the timer stops | Pass |
+| IT-PHASE-10 | | Ready in time | Read the night and the day as the phase changes | They're the new ones | Pass |
+| IT-PHASE-11 | RULE-13, ST-03, ST-05 | Time runs out | Let the timer end; then extend it | "Time's up" once; same phase; counts down again | Pass |
+| IT-PHASE-12 | ST-05 | Paused | Pause and extend; move on | Still paused; the next phase's timer runs | Pass |
+| IT-PHASE-13 | ST-02 | New game | Reset with the timer running | The timer stops | Pass |
+
+### 2.40 Game log (`GameLog`): `test/integration/test_game_log.gd`
+
+Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Slayer, 4 Chef, 5 Recluse, 6 Saint, 7 Drunk.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-LOG-01 | RULE-12 | Night death | The Imp kills the Chef; dawn | Players see nothing until dawn, and never how | Pass |
+| IT-LOG-02 | ST-10 | Secrets | Play two nights; end the game | Only phases and dawn deaths; then everything | Pass |
+| IT-LOG-03 | RULE-27, RULE-40 | Votes | 3 hands up; one of them leaves | The 2 that counted | Pass |
+| IT-LOG-04 | Slayer | Failed shot | The Slayer shoots the Recluse; the Chef bluffs | Players can't tell them apart | Pass |
+| IT-LOG-05 | Poisoner | Poisoned pick | The poisoned Monk protects the Chef; the Imp attacks | The pick is logged; no blocked attack | Pass |
+| IT-LOG-06 | RULE-08, Drunk | Starting roles | The Drunk believes they're the Empath | Both roles are logged | Pass |
+| IT-LOG-07 | Saint | Game-ending execution | Execute the Saint | Executed, died, then game over | Pass |
+| IT-LOG-08 | RULE-41 | Ended by hand | Declare good, then evil | Good wins; logged once | Pass |
+| IT-LOG-09 | ST-10 | New game | Reset | An empty log; the last one is still readable | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
 
-**One, pending** (`test_full_game.gd`). No game runs end to end: `run_night` is a stub and
-there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were dropped. The first case to finish once the flow exists:
+Whole games through `GameSetup` and `GameManager.next_phase`, with the real role files.
+Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Undertaker, 4 Chef.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Demon | `game_over(GOOD)` emitted, phase is GAME_OVER | Pending |
+| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | First night; day 1: execute the Imp | `game_over(GOOD)` emitted, phase is GAME_OVER | Pass |
+| E2E-GAME-02 | RULE-23, RULE-24, RULE-31 | Evil wins at night | Day 1: execute the Chef. Night 2: the poisoned Monk fails to save the Undertaker. Day 2: too few votes. Night 3: the Imp kills the Monk | `game_over(EVIL)` emitted, phase is GAME_OVER | Pass |
 
 ---
 
@@ -777,7 +858,7 @@ what isn't built, same setup.
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
 | D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
-| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Poison gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
+| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Poison gating is in `Night.act` (`can_act`). | UT-NIGHT-05 |
 | D-3 | `FortuneTellerAbility.modify` | Resolved: the guard is `seen != null or ...`, so every `ApparentRoleQuery` returns before the red herring is applied. Any other query (an `AttackQuery`) is null there, so `seen.viewer` is read on null: a Demon kill with a Fortune Teller in play errors. Should be `seen == null or ...`. | IT-FT-02, IT-FT-03 |
 | D-4 | `YesNoInfo` | Resolved: didn't keep the picked players, so the message can't say who "yes" is about. Add `among`, like `CountInfo`, and pass it from `YesNoForm.to_info`. | IT-FT-07 |
 | D-5 | `RavenkeeperAbility.act` | Resolved: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
@@ -785,7 +866,9 @@ what isn't built, same setup.
 | D-7 | `SoldierAbility.modify` | Resolved: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
 | D-8 | `FortuneTellerAbility.modify`, `RecluseAbility.modify` | Resolved: abilities answer in seat order, so a Recluse sitting after the Fortune Teller replaced the red herring's "Demon" with their own answer. The red herring now uses `ApparentRoleQuery.lock_team`. | IT-REG-10 |
 | D-9 | `PairForm` | Resolved: each player was asked once how they register, so a Recluse between two evil players counted for both pairs or neither. `PairForm` now asks for each pair. | IT-REG-11 |
-| D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own `wakes_when_dead()`, true for a Ravenkeeper who died tonight. | IT-NIGHT-01, IT-ACT-02 |
+| D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own function, `wakes()`. | IT-NIGHT-01, IT-ACT-02 |
+| D-11 | `NightOrder.wake_list` | Resolved: a living Ravenkeeper woke every night, because every living player with a place in the night order did. `wakes()` now lets a role stay asleep. | IT-NIGHT-05, IT-NIGHT-10 |
+| D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
 
 ### Observations
 
@@ -802,5 +885,4 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
-built yet in the rules has pending tests: §2.32 to §2.35, IT-MAYOR-03 and E2E-GAME-01.
+Everything in requirements.md that isn't game rules (lobby, networking, movement, voice).

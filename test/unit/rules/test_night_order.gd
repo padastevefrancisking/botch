@@ -87,9 +87,8 @@ func test_ut_night_06_s8_order_between_roles_that_affect_each_other() -> void:
 
 
 func test_ut_night_07_new_imp_wakes_instead_of_the_dead_one() -> void:
-	var imp := _role(Roles.IMP, Teams.Kind.DEMON)
-	var players: Array[PlayerState] = [
-		TestFixtures.player_with(0, imp), TestFixtures.player_with(1, imp)
-	]
+	var players := _seat_all(
+		[_role(Roles.IMP, Teams.Kind.DEMON), _role(Roles.IMP, Teams.Kind.DEMON)] as Array[RoleDef]
+	)
 	players[0].alive = false
 	assert_eq(NightOrder.wake_list(players, false), [players[1]])

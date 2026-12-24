@@ -36,6 +36,18 @@ func extra_outsiders() -> int:
 	return 0
 
 
+## Makes the choices this role needs before the first night, such as the Drunk's shown role. Called
+## once, by [method GameManager.prepare], when everyone has their role.
+func prepare() -> void:
+	pass
+
+
+## True if the ability is used by day, through [method GameManager.claim_day_ability], as the
+## Slayer's is.
+func acts_by_day() -> bool:
+	return false
+
+
 ## True for abilities that only learn things. A poisoned info ability still acts,
 ## but what it learns may be false. Any other poisoned ability fails.
 func gives_info() -> bool:
@@ -48,14 +60,15 @@ func may_learn_false() -> bool:
 
 
 ## True if the ability still affects the game after death, such as how a Recluse registers. For
-## waking at night, see [method wakes_when_dead].
+## waking at night, see [method wakes].
 func works_when_dead() -> bool:
 	return false
 
 
-## True if a dead player still wakes to use the ability tonight, as the Ravenkeeper does.
-func wakes_when_dead() -> bool:
-	return false
+## Whether they wake at their turn in the night order. The living do, unless the role says
+## otherwise: the Ravenkeeper only wakes on the night they die.
+func wakes() -> bool:
+	return self.me.alive
 
 
 ## Uses the ability on the picked players, at night or by day for the Slayer.

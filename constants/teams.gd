@@ -5,6 +5,9 @@ extends RefCounted
 
 enum Kind { TOWNSFOLK, OUTSIDER, MINION, DEMON }
 
+## Every team, good ones first.
+const ALL: Array[Kind] = [Kind.TOWNSFOLK, Kind.OUTSIDER, Kind.MINION, Kind.DEMON]
+
 
 static func is_evil(kind: Kind) -> bool:
 	return kind == Kind.MINION or kind == Kind.DEMON

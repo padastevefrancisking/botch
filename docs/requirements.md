@@ -45,19 +45,19 @@ It affects whether the web build on GitHub Pages can join games.
 | LOB-01 | The lobby shows the room code, seated players, the Storyteller and spectators. |
 | LOB-02 | The host is the **Storyteller** by default and can hand the role to another person in the lobby. The Storyteller is not a player. |
 | LOB-03 | The Start button is disabled while there are fewer than **5** or more than **15** players, with a message saying why (`RULE-01`). |
-| LOB-04 | The Storyteller builds the bag. The UI shows the required team counts for the current player count (`RULE-03`), adjusted for setup modifiers such as the Baron (`RULE-07`), and blocks confirmation until they match. |
-| LOB-05 | The bag cannot contain the same role twice (`RULE-04`). |
-| LOB-06 | Players pick face-down tokens. A token disappears for everyone the moment it is picked, so no two players can pick it (`RULE-05`). |
-| LOB-07 | When every player has a token, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
+| LOB-04 | The Storyteller seats the players and gives each one a role. The UI shows the required team counts for the current player count (`RULE-03`). They update at once when a player joins or leaves, or when a setup modifier such as the Baron is given out or taken back (`RULE-07`). The game can't start until they match. |
+| LOB-05 | No two players can have the same role (`RULE-04`). Giving a player a role that someone else has swaps the two. |
+| LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). |
+| LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
 
 **Acceptance**
 - Given 4 players, when the Storyteller presses Start, then the game does not start and the reason is shown.
-- Given 7 players, when the Storyteller confirms a bag with 1 Outsider, then confirmation is blocked (7 players need 0 Outsiders).
-- Given 7 players and the Baron in the bag, when the bag has 3 Townsfolk and 2 Outsiders, then confirmation is allowed.
-- Given the Drunk is in the bag, when the Storyteller confirms it, then they must pick a Townsfolk role that is not in the bag for the Drunk to be shown.
-- Given the Fortune Teller is in the bag, when every token is taken, then the Storyteller must pick a good player as the red herring (`RULE-09`).
-- Given a player picks the Drunk's token, then their role card shows the shown role, never "Drunk".
-- Given two players pick the same token at the same moment, then only the first request (as received by the host) gets it, and the other player picks again.
+- Given 7 players, when 1 Outsider is given out, then the game can't start (7 players need 0 Outsiders).
+- Given 7 players, when the Baron is given out, then the counts change to 3 Townsfolk and 2 Outsiders, and they change back when the Baron is taken back.
+- Given a player has the Drunk, when the game starts, then the Storyteller must pick a Townsfolk role that is not in play for them to be shown.
+- Given a player has the Fortune Teller, when the game starts, then the Storyteller must pick a good player as the red herring (`RULE-09`).
+- Given a player has the Drunk, then their role card shows the shown role, never "Drunk".
+- Given 5 to 15 players, when the Storyteller asks for a random game, then it can always start.
 
 ---
 

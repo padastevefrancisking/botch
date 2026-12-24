@@ -13,8 +13,7 @@ In development, and not playable yet.
 | Part | State |
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
-| Information, voting and win rules | Done |
-| Setup, full nights, nominations, players leaving | Not built (pending tests) |
+| Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
 | Lobby, networking, movement, voice, screens | Not built |
 
 ## Docs
@@ -32,6 +31,7 @@ In development, and not playable yet.
 | `constants/` | Ids and fixed values: roles, teams, phases, statuses, team counts |
 | `src/autoloads/` | `GameManager` (the game's state and rules) and `EventBus` (signals about what happened) |
 | `src/abilities/` | The `Ability` base class, and one script per role in `roles/` |
+| `src/components/` | Reusable nodes: the phase timer and the game log |
 | `src/data/` | What a role, a player and a vote are made of |
 | `src/rules/` | Rules with no state: night order, seating, vote counts, win checks |
 | `src/queries/` | Questions abilities can change the answer to, such as who may vote |

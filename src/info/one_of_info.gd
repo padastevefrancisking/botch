@@ -1,5 +1,5 @@
 class_name OneOfInfo
-extends Info
+extends RevealInfo
 
 ## "One of [member among] is the [member reveal]." Built by [OneOfForm].
 
@@ -18,5 +18,5 @@ func kind() -> StringName:
 
 func to_view() -> Dictionary:
 	var view := super()
-	view["among"] = _player_ids(among)
+	view["among"] = PlayerState.ids(among)
 	return view

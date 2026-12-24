@@ -1,5 +1,5 @@
 class_name CountInfo
-extends Info
+extends RevealInfo
 ## "N of these players are <reveal>". An empty [member among] means everyone in play.
 
 var count: int
@@ -21,5 +21,5 @@ func kind() -> StringName:
 func to_view() -> Dictionary:
 	var view := super()
 	view["count"] = count
-	view["among"] = _player_ids(among)
+	view["among"] = PlayerState.ids(among)
 	return view
