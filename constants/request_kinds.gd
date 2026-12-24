@@ -1,0 +1,35 @@
+class_name RequestKinds
+extends RefCounted
+
+## What someone may ask the host to do (NET-04). Sent with [code]Network.request()[/code] and
+## answered by [Requests], which says what data each one needs.
+
+# In the lobby: anyone
+const TAKE_SEAT := &"REQUEST_TAKE_SEAT"
+const LEAVE_SEAT := &"REQUEST_LEAVE_SEAT"
+
+# In the lobby: the host
+const GIVE_STORYTELLER := &"REQUEST_GIVE_STORYTELLER"
+
+# In the lobby: the Storyteller
+const MOVE_SEAT := &"REQUEST_MOVE_SEAT"
+const ASSIGN_ROLE := &"REQUEST_ASSIGN_ROLE"
+const SHUFFLE_ROLES := &"REQUEST_SHUFFLE_ROLES"
+const RANDOM_ROLES := &"REQUEST_RANDOM_ROLES"
+const START_GAME := &"REQUEST_START_GAME"
+
+# In the game: players
+const NOMINATE := &"REQUEST_NOMINATE"
+const RAISE_HAND := &"REQUEST_RAISE_HAND"
+const LOWER_HAND := &"REQUEST_LOWER_HAND"
+const CLAIM := &"REQUEST_CLAIM"
+const PICK := &"REQUEST_PICK"
+
+# In the game: the Storyteller
+const NEXT_PHASE := &"REQUEST_NEXT_PHASE"
+const WAKE_NEXT := &"REQUEST_WAKE_NEXT"
+const GIVE_INFO := &"REQUEST_GIVE_INFO"
+const PAUSE_TIMER := &"REQUEST_PAUSE_TIMER"
+const EXTEND_TIMER := &"REQUEST_EXTEND_TIMER"
+const RESTART_TIMER := &"REQUEST_RESTART_TIMER"
+const DECLARE_WINNER := &"REQUEST_DECLARE_WINNER"

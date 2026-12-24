@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 EventBus="*uid://dott02igfn28c"
 GameManager="*uid://bb8v6f0bfhmes"
+Network="*uid://c4xx8gw7xsvpv"
 
 [physics]
 

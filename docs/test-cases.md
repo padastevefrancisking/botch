@@ -732,30 +732,35 @@ A host and several clients run in one test process, connected over localhost. On
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-ROOM-01 | LOB-02 | Room is created | The creator is host and Storyteller | Not run |
-| IT-ROOM-02 | NET-09 | 16th player | Joins as a spectator | Not run |
-| IT-ROOM-03 | NET-12 | Same name, and an empty name | "Name (2)"; refused | Not run |
-| IT-ROOM-04 | LOB-02 | Hand over the Storyteller role, then the host takes a seat | Host stays host; everyone gets the warning | Not run |
-| IT-ROOM-05 | LOB-02 | Someone other than the host hands over the role | Refused | Not run |
-| IT-ROOM-06 | LOB-02 | The Storyteller leaves the lobby | Spot empty, can't start | Not run |
+| IT-ROOM-01 | LOB-02 | Room is created | The creator is host and Storyteller | Pass |
+| IT-ROOM-02 | NET-09 | 16th player | Joins as a spectator | Pass |
+| IT-ROOM-03 | NET-12 | Same name, and an empty name | "Name (2)"; refused | Pass |
+| IT-ROOM-04 | LOB-02 | Hand over the Storyteller role, then the host takes a seat | Host stays host; everyone gets the warning | Pass |
+| IT-ROOM-05 | LOB-02 | Someone other than the host hands over the role | Refused | Pass |
+| IT-ROOM-06 | LOB-02 | The Storyteller leaves the lobby | Spot empty, can't start | Pass |
 | IT-ROOM-07 | NET-08 | Host leaves the lobby | Same people, spots and seat order; roles cleared | Not run |
-| IT-ROOM-08 | LOB-04 | A player leaves during setup | Seat removed, needed counts change | Not run |
+| IT-ROOM-08 | LOB-04 | A player leaves during setup | Seat removed, needed counts change | Pass |
 | IT-ROOM-09 | NET-08 | The new host starts a game | Works, and everyone gets their role | Not run |
+| IT-ROOM-10 | NET-07 | Roles are given out in the lobby | Nobody but the host's game has them | Pass |
+| IT-ROOM-11 | NET-05 | Join, sit, stand up or hand over the Storyteller role mid-game | A new person watches; the rest is refused | Pass |
+| IT-ROOM-12 | NET-07 | Clients look for each other | They only reach the host | Pass |
 
 ### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-REQ-01 | NET-04 | Nominate, vote, pick and claim, each allowed | Happens on the host | Not run |
-| IT-REQ-02 | NET-04 | The same, in the wrong phase | Refused with a reason; nothing changes | Not run |
-| IT-REQ-03 | NET-04 | A client pretends to be another player | The real sender is used | Not run |
-| IT-REQ-04 | NET-04 | A player sends a Storyteller request (next phase, end game) | Refused | Not run |
-| IT-REQ-05 | NET-04 | A host who is a player, not the Storyteller, sends one | Refused | Not run |
-| IT-REQ-06 | NET-05 | A spectator nominates or votes | Refused | Not run |
-| IT-REQ-07 | NET-07 | A sleeping player sends a night pick | Refused, without saying who is awake | Not run |
-| IT-REQ-08 | NET-04 | Unknown id, wrong type, missing or huge data | Refused, no errors | Not run |
-| IT-REQ-09 | NET-04 | The same nomination sent twice | Counts once | Not run |
-| IT-REQ-10 | NET-04 | A hand raised as the vote closes | Whatever reaches the host first counts | Not run |
+| IT-REQ-01 | NET-04 | Nominate, vote, pick and claim, each allowed | Happens on the host | Pass |
+| IT-REQ-02 | NET-04 | The same, in the wrong phase | Refused with a reason; nothing changes | Pass |
+| IT-REQ-03 | NET-04 | A client pretends to be another player | The real sender is used | Pass |
+| IT-REQ-04 | NET-04 | A player sends a Storyteller request (next phase, end game) | Refused | Pass |
+| IT-REQ-05 | NET-04 | A host who is a player, not the Storyteller, sends one | Refused | Pass |
+| IT-REQ-06 | NET-05 | A spectator nominates or votes | Refused | Pass |
+| IT-REQ-07 | NET-07 | A sleeping player sends a night pick | Refused, without saying who is awake | Pass |
+| IT-REQ-08 | NET-04 | Unknown id, wrong type, missing or huge data | Refused, no errors | Pass |
+| IT-REQ-09 | NET-04 | The same nomination sent twice | Counts once | Pass |
+| IT-REQ-10 | NET-04 | A hand raised as the vote closes | Whatever reaches the host first counts | Pass |
+| IT-REQ-11 | NET-04 | Someone the host never let in sends a request | Ignored | Pass |
+| IT-REQ-12 | ST-05 | Pause, extend and restart the timer | The timer follows | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
 
@@ -779,7 +784,7 @@ A host and several clients run in one test process, connected over localhost. On
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-CONN-01 | NET-06, RULE-40 | A player drops | Seat held, not Departed, everyone sees "reconnecting" | Not run |
+| IT-CONN-01 | NET-06, RULE-40 | A player drops | Seat held, not Departed, everyone sees "reconnecting" | Pass |
 | IT-CONN-02 | RULE-40 | The Demon drops | The game goes on | Not run |
 | IT-CONN-03 | NET-06, RULE-40 | The Storyteller marks them as gone | Departed; the Scarlet Woman or the win check applies | Not run |
 | IT-CONN-04 | RULE-40 | Marking someone who is connected | Refused | Not run |
@@ -793,7 +798,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-CONN-12 | NET-13 | The host ends the game while waiting | Lobby, no winner | Not run |
 | IT-CONN-13 | NET-08 | The host leaves mid-game | Clients drop their view, see why, and are in the lobby with the new host | Not run |
 | IT-CONN-14 | NET-08 | The old host returns after that | Their old game is cleared | Not run |
-| IT-CONN-15 | NET-05 | A spectator drops | Nothing changes in the game | Not run |
+| IT-CONN-15 | NET-05 | A spectator drops | Nothing changes in the game | Pass |
 | IT-CONN-16 | NET-14 | The room service drops mid-game | The game goes on | Not run |
 | IT-CONN-17 | NET-08 | Host and next host drop together mid-game | One new host, one lobby | Not run |
 
@@ -991,5 +996,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Networking has cases (§1.8, §2.41 to §2.44 and §3.1) but no tests yet: they come with the code. The
+Networking cases marked "Not run" (§1.8, §2.41 to §2.44 and §3.1) get their tests with the code. The
 lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.

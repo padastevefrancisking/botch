@@ -216,10 +216,14 @@ func depart(player: PlayerState) -> void:
 	check_win()
 
 
+func can_claim_day_ability(player: PlayerState, target: PlayerState) -> bool:
+	return Phases.is_day(phase) and player.is_in_play() and not target.departed
+
+
 ## [param player] publicly claims to use a day ability on [param target], such as the Slayer's
 ## shot. Anyone may claim it, so everyone hears about it whether or not it's a bluff.
 func claim_day_ability(player: PlayerState, target: PlayerState) -> void:
-	if not Phases.is_day(phase) or not player.is_in_play() or target.departed:
+	if not can_claim_day_ability(player, target):
 		return
 
 	# Announce it before anything happens, so a failed shot looks the same as a bluff
