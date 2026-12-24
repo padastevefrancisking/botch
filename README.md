@@ -14,7 +14,7 @@ In development, and not playable yet.
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
-| Networking | In progress: works on one computer over real WebRTC. The room service still has to be put online, see [its steps](server/room-service/README.md) |
+| Networking | In progress: rooms work through the online [room service](server/room-service/README.md), but not yet tested between different networks |
 | Lobby, movement, voice, screens | Not built |
 
 ## Docs
