@@ -54,6 +54,24 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
 
 
+## Starts the game the Storyteller put together, with the real players. Check
+## [method GameSetup.can_start] first, then set [member storyteller] and call [method prepare].
+func start_from(game_setup: GameSetup) -> void:
+	reset()
+	script_roles = RoleDef.load_all()
+
+	for i in game_setup.seats.size():
+		var seat := game_setup.seats[i]
+		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role, seat.peer_id))
+
+
+## Lets each role make its choices before the first night, such as the red herring. Call it once,
+## after [method setup] and once [member storyteller] is set.
+func prepare() -> void:
+	for p in players:
+		p.ability.prepare()
+
+
 func add_player(player: PlayerState) -> void:
 	_give_ability(player)
 	players.append(player)

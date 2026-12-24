@@ -45,7 +45,7 @@ Good wins by killing the Demon. Evil wins when only two players are left alive.
 | Red herring | The good player who registers as the Demon to the Fortune Teller (`RULE-09`). |
 | Bluffs | The 3 good roles not in play that the Demon learns on the first night (`RULE-10`). |
 | Master | The player the Butler chose tonight. |
-| Bag | The set of role tokens the Storyteller prepares for a game. |
+| Bag | The set of roles the Storyteller prepares for a game. |
 | Grimoire | The Storyteller's private view of every role, status and night action. The Spy sees it too. |
 
 ---
@@ -55,13 +55,13 @@ Good wins by killing the Demon. Evil wins when only two players are left alive.
 | ID | Rule |
 | --- | --- |
 | RULE-01 | A game needs **at least 5 and at most 15 players**. The Storyteller does not count. The game cannot start outside this range. |
-| RULE-02 | The Storyteller prepares a **bag** with exactly one token per player, matching the distribution table (`RULE-03`). |
+| RULE-02 | The Storyteller prepares a **bag** with exactly one role per player, matching the distribution table (`RULE-03`). |
 | RULE-03 | Team counts by player count follow the official table below. |
 | RULE-04 | **No role appears twice** in the bag. A bag with a duplicate role cannot be confirmed. |
-| RULE-05 | Each player **picks one face-down token** from the bag. Two players cannot pick the same token. When all tokens are taken, each player privately sees their own role. |
-| RULE-06 | The bag always has exactly 1 Demon token. |
+| RULE-05 | The **Storyteller seats the players and gives out the roles**. They may choose who gets each role, deal the chosen roles to random players, or start from a completely random legal game, and change anything until the game starts. Then each player privately sees their own role. |
+| RULE-06 | The bag always has exactly 1 Demon. |
 | RULE-07 | **Setup modifiers.** Some roles change the team counts while they are in play. In Trouble Brewing that's only the Baron: −2 Townsfolk, +2 Outsiders. The bag is checked against the table *after* modifiers are applied. |
-| RULE-08 | **The Drunk.** The Drunk counts as an Outsider, but their token shows a Townsfolk role that is not in play, picked by the Storyteller. They are never told they are the Drunk. Abilities still see the real role (the Drunk, an Outsider). |
+| RULE-08 | **The Drunk.** The Drunk counts as an Outsider, but they are shown a Townsfolk role that is not in play, picked by the Storyteller. They are never told they are the Drunk. Abilities still see the real role (the Drunk, an Outsider). |
 | RULE-09 | **Red herring.** If the Fortune Teller is in play, the Storyteller picks one good player as their red herring. It may be the Fortune Teller. It stays the same all game. |
 
 ### Distribution table (`RULE-03`)
@@ -214,10 +214,12 @@ role. The order in code is `src/rules/night_order.gd`.
 
 ## 10. Where botch differs from BotC
 
-BotC is played around a table, so it has no rule for these:
+Most of these exist because BotC is played around a table:
 
 - **Departed players** (`RULE-40`). They are skipped when finding neighbours, and can't be chosen. If the Demon departs, the
   Scarlet Woman takes over, so a lost connection doesn't have to end the game.
+- **The Storyteller may choose who gets each role** (`RULE-05`). In BotC, players draw a token without
+  anyone choosing it. Dealing the chosen roles at random works the same way.
 - **Timers** (`RULE-13`).
 - **Movement and voice** ([requirements.md](requirements.md) §4–5), including being silent and still
   at night (`RULE-12`).

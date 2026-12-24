@@ -595,14 +595,16 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 | IT-DAY-09 | | Vote still open | End the day during a vote | Nothing happens; nobody is executed | Pass |
 | IT-DAY-10 | RULE-11, RULE-26 | Executing the dead | A dead player is executed; nominate again | Refused: it was the day's execution | Pass |
 
-### 2.34 Setup: `test/integration/test_setup.gd`
+### 2.34 Setup (`Bag`, `GameManager.prepare`): `test/integration/test_setup.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-SETUP-01 | RULE-07, Baron | Counts | 7 players with the Baron | 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon | Pending |
-| IT-SETUP-02 | RULE-08, Drunk | Shown role | Deal the Drunk | Shown a Townsfolk not in play | Pending |
-| IT-SETUP-03 | Fortune Teller | Red herring | Prepare the first night | A good player, only if there's a Fortune Teller | Pending |
-| IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pending |
+| IT-SETUP-01 | RULE-07, Baron | Counts | 7 players with the Baron | 3 Townsfolk, 2 Outsiders, 1 Minion, 1 Demon | Pass |
+| IT-SETUP-02 | RULE-08, Drunk | Shown role | Deal the Drunk | Shown a Townsfolk not in play | Pass |
+| IT-SETUP-03 | Fortune Teller | Red herring | Prepare the first night | A good player, only if there's a Fortune Teller | Pass |
+| IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pass |
+| IT-SETUP-05 | RULE-01 | Player count | 4 roles; 16 roles | Refused | Pass |
+| IT-SETUP-06 | Drunk | Thinks they're the Fortune Teller | Prepare the first night | No red herring | Pass |
 
 ### 2.35 Leaving mid-game: `test/integration/test_depart.gd`
 
@@ -637,6 +639,20 @@ covered by IT-SLAYER.
 | IT-CLAIM-04 | Slayer | Refused claims | At night; at someone who left; by a dead player | Not announced; the shot is kept | Pass |
 | IT-CLAIM-05 | Slayer, RULE-30 | Wins during a vote | Imp shot while a vote is open; the vote closes | The game stays over | Pass |
 | IT-CLAIM-06 | Slayer, RULE-62 | Poisoned | Poisoned Slayer at the Imp; cured; again | The Imp lives; the shot was spent | Pass |
+
+### 2.38 Giving out roles (`GameSetup`): `test/integration/test_game_setup.gd`
+
+The Storyteller seats the players and gives out roles before the game. Starts with 7 players.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-GSETUP-01 | RULE-07, LOB-04 | Live counts | Give out the Baron; an 8th player joins; take the Baron back | 3/2/1/1; 3/3/1/1; 5/1/1/1 | Pass |
+| IT-GSETUP-02 | RULE-07 | Baron leaves the lobby | Full game; remove the Baron's seat | Counts go back; can't start | Pass |
+| IT-GSETUP-03 | RULE-04, LOB-05 | Role already taken | Give a player someone else's role | The two swap | Pass |
+| IT-GSETUP-04 | RULE-05, RULE-08 | Real players | Move a seat; start; prepare | Ids, seats and roles kept; the Drunk is shown a Townsfolk not in play | Pass |
+| IT-GSETUP-05 | LOB-04 | Someone without a role | Full game; clear one role | Can't start | Pass |
+| IT-GSETUP-06 | RULE-05, LOB-06 | Random game | 30 games for each count from 1 to 16 | Can start only with 5–15 players, and then always | Pass |
+| IT-GSETUP-07 | RULE-05, LOB-06 | Shuffle | 6 roles for 7 players; shuffle 20 times | Same roles, one player still without | Pass |
 
 ---
 
@@ -819,4 +835,4 @@ what isn't built, same setup.
 ### Not covered yet
 
 Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
-built yet in the rules has pending tests: §2.32, §2.34, §2.35 and E2E-GAME-01.
+built yet in the rules has pending tests: §2.32, §2.35 and E2E-GAME-01.

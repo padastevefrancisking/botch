@@ -36,6 +36,12 @@ func extra_outsiders() -> int:
 	return 0
 
 
+## Makes the choices this role needs before the first night, such as the Drunk's shown role. Called
+## once, by [method GameManager.prepare], when everyone has their role.
+func prepare() -> void:
+	pass
+
+
 ## True if the ability is used by day, through [method GameManager.claim_day_ability], as the
 ## Slayer's is.
 func acts_by_day() -> bool:

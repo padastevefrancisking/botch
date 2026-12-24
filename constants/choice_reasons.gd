@@ -5,6 +5,7 @@ extends RefCounted
 ## knows what the options are for.
 
 const DRUNK_FAKE_ROLE := &"CHOICE_DRUNK_FAKE_ROLE"
+const RED_HERRING := &"CHOICE_RED_HERRING"
 
 const MAYOR_REDIRECT := &"CHOICE_MAYOR_REDIRECT"
 const IMP_STARPASS := &"CHOICE_IMP_STARPASS"
