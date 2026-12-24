@@ -10,10 +10,20 @@ signal view_changed
 ## The host refused to let us in, or refused our request. [param reason] is a [RefuseReasons] id.
 ## [param kind] is a [RequestKinds] id, or empty if it was about joining.
 signal refused(kind: StringName, reason: StringName)
-## The connection to the host is gone.
+## The connection to the host is gone. Either [signal room_changed] follows when we are back, or
+## [signal refused] when we can't be.
 signal connection_lost
+## The game stopped without a winner, and we're back in the lobby. [param reason] is a [StopReasons]
+## id.
+signal game_stopped(reason: StringName)
 
 const HOST_PEER := 1
+const LONGEST_SECRET := 64
+
+## How long others have to find a new host before they lose their spot.
+var seconds_to_return := 10.0
+## The room we can return to with [method return_to_room].
+var saved := SavedRoom.new()
 
 var room := Room.new()
 ## What we know about the game.
@@ -22,34 +32,36 @@ var view := GameView.new()
 var my_id: StringName
 
 var _name := ""
+## Proves who we are. Our id comes from it, so any host can check it without having met us.
+var _secret := ""
 var _transport: Transport
+var _is_leaving := false
 # Only for the host
 var _requests: Requests
 var _views: ViewSender
+var _is_waiting := false
+var _was_paused := false
 
 
 func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
-	multiplayer.connection_failed.connect(_on_connection_lost)
-	multiplayer.server_disconnected.connect(_on_connection_lost)
+	multiplayer.connection_failed.connect(_on_host_lost)
+	multiplayer.server_disconnected.connect(_on_host_lost)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 
 ## Opens a room with us as the host. Wait for [signal room_changed] or [signal refused]. The code
 ## to share is then in [member room].
 func host_room(transport: Transport, display_name: String) -> void:
-	leave_room()
+	_close_room()
+	_start_as(display_name, _new_secret())
 
-	var me := Member.new(_new_id(), display_name, HOST_PEER)
-	var reason := room.join(me)
+	var reason := room.join(Member.new(_id_from(_secret), display_name, HOST_PEER))
 	if reason != RefuseReasons.NONE:
 		transport.free()
 		_on_transport_failed(reason)
 		return
 
-	my_id = me.id
-	_requests = Requests.new(room)
-	_views = ViewSender.new(room)
 	_use(transport)
 	transport.host()
 
@@ -57,24 +69,37 @@ func host_room(transport: Transport, display_name: String) -> void:
 ## Asks the host of the room called [param code] to let us in. Wait for [signal room_changed] or
 ## [signal refused].
 func join_room(transport: Transport, code: String, display_name: String) -> void:
-	leave_room()
-	_name = display_name
+	_close_room()
+	_start_as(display_name, _new_secret())
 	_use(transport)
 	transport.join(code)
 
 
-## Closes our connection. Does nothing if we aren't in a room.
-func leave_room() -> void:
-	if _transport != null:
-		# Out of the tree at once, so it can't open anything after we left
-		remove_child(_transport)
-		_transport.queue_free()
-		_transport = null
+## Goes back to the room we lost the connection to, as the same person (NET-11). Check
+## [method SavedRoom.exists] on [member saved] first.
+func return_to_room(transport: Transport) -> void:
+	_close_room()
+	if not saved.restore():
+		transport.free()
+		_on_transport_failed(RefuseReasons.ROOM_NOT_FOUND)
+		return
 
-	if multiplayer.multiplayer_peer != null:
-		multiplayer.multiplayer_peer.close()
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	_forget_room()
+	_start_as(saved.display_name, saved.secret)
+	_use(transport)
+	transport.join(saved.code)
+
+
+## Leaves on purpose, so nobody waits for us. Mid-game, a player is Departed at once (RULE-40).
+func leave_room() -> void:
+	saved.forget()
+	if is_host() or my_id == &"":
+		_close_room()
+		return
+
+	# The host hangs up once they know. If they don't, we're gone soon anyway
+	_is_leaving = true
+	_receive_leave.rpc_id(HOST_PEER)
+	get_tree().create_timer(1.0).timeout.connect(_finish_leaving)
 
 
 func is_host() -> bool:
@@ -92,6 +117,43 @@ func request(kind: StringName, data := {}) -> void:
 		_receive_request.rpc_id(HOST_PEER, kind, data)
 
 
+func _finish_leaving() -> void:
+	if _is_leaving:
+		_close_room()
+		room_changed.emit()
+
+
+## Closes everything at once, without telling anyone.
+func _close_room() -> void:
+	if _transport != null:
+		# Out of the tree at once, so it can't open anything after we left
+		remove_child(_transport)
+		_transport.queue_free()
+		_transport = null
+
+	_close_peer()
+	if is_host():
+		GameManager.reset()
+
+	room = Room.new()
+	my_id = &""
+	view = GameView.new()
+	_is_leaving = false
+	_requests = null
+	_views = null
+
+
+func _close_peer() -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+
+
+func _start_as(display_name: String, secret: String) -> void:
+	_name = display_name
+	_secret = secret
+
+
 func _use(transport: Transport) -> void:
 	_transport = transport
 	add_child(transport)
@@ -99,16 +161,68 @@ func _use(transport: Transport) -> void:
 	transport.failed.connect(_on_transport_failed)
 
 
-func _forget_room() -> void:
-	room = Room.new()
-	my_id = &""
+func _new_secret() -> String:
+	return Crypto.new().generate_random_bytes(16).hex_encode()
+
+
+func _id_from(secret: String) -> StringName:
+	return StringName(secret.sha256_text().left(16))
+
+
+## So that we can return if the connection drops.
+func _save_room() -> void:
+	if saved.code == room.code and saved.secret == _secret:
+		return
+
+	saved.code = room.code
+	saved.display_name = _name
+	saved.secret = _secret
+	saved.store()
+
+
+## We're the host from now on, of a new room or of the one whose host just left.
+func _become_host() -> void:
+	my_id = _id_from(_secret)
+	if room.member_by_id(my_id) == null:
+		room.join(Member.new(my_id, _name))
+
+	var was_playing := room.is_playing
+	var me := room.member_by_id(my_id)
+	room.take_over(me)
+	room.bring_back(me, HOST_PEER)
+	if room.code == "":
+		room.code = _transport.code
+
+	GameManager.reset()
 	view = GameView.new()
+	_requests = Requests.new(room)
+	_views = ViewSender.new(room)
+	_is_waiting = false
+	_save_room()
+	_update_everyone()
+
+	if was_playing:
+		game_stopped.emit(StopReasons.HOST_LEFT)
+	if room.members.size() > 1:
+		get_tree().create_timer(seconds_to_return).timeout.connect(_remove_absent.bind(room))
+
+
+## Whoever hasn't found the new host by now isn't coming. [param old_room] is the room it was about.
+func _remove_absent(old_room: Room) -> void:
+	if is_host() and room == old_room and not room.is_playing:
+		room.remove_absent()
+		_update_everyone()
+
+
+## Someone else is the host. We may have been until now, if our connection was gone for too long.
+func _become_client() -> void:
+	if is_host():
+		GameManager.reset()
+
+	# Nobody until the host lets us in, so nothing is sent before that
+	my_id = &""
 	_requests = null
 	_views = null
-
-
-func _new_id() -> StringName:
-	return StringName(Crypto.new().generate_random_bytes(8).hex_encode())
 
 
 func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
@@ -121,6 +235,7 @@ func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 ## Host side: shows everyone the room, and what they may know about the game, as it is now. Every
 ## change comes from a request or from someone coming or going, so it's only called after those.
 func _update_everyone() -> void:
+	_pause_while_waiting()
 	room_changed.emit()
 	for m in room.members:
 		if not m.is_online:
@@ -131,6 +246,19 @@ func _update_everyone() -> void:
 			_receive_room.rpc_id(m.peer_id, m.id, room.to_view())
 			for news in _views.news_for(m):
 				_receive_news.rpc_id(m.peer_id, news)
+
+
+## The timer stands still while the Storyteller is away (NET-13), then goes on as it was.
+func _pause_while_waiting() -> void:
+	if room.is_waiting() == _is_waiting:
+		return
+
+	_is_waiting = room.is_waiting()
+	if _is_waiting:
+		_was_paused = GameManager.timer.paused
+		GameManager.timer.pause(true)
+	elif room.is_playing:
+		GameManager.timer.pause(_was_paused)
 
 
 func _take_news(news: Dictionary) -> void:
@@ -149,17 +277,48 @@ func _take_news(news: Dictionary) -> void:
 # From the others to the host. The types are Variant, because anyone could send anything
 
 @rpc("any_peer", "reliable")
-func _receive_join(display_name: Variant) -> void:
+func _receive_join(display_name: Variant, secret: Variant) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
 	if not is_host() or room.member_by_peer(peer_id) != null:
 		return
-
-	var wanted: String = display_name if display_name is String else ""
-	var reason := room.join(Member.new(_new_id(), wanted, peer_id))
-	if reason != RefuseReasons.NONE:
-		_receive_refusal.rpc_id(peer_id, &"", reason)
+	if not secret is String or secret.is_empty() or secret.length() > LONGEST_SECRET:
+		_receive_refusal.rpc_id(peer_id, &"", RefuseReasons.BAD_REQUEST)
 		return
+
+	var member := room.member_by_id(_id_from(secret))
+	if member == null:
+		var wanted: String = display_name if display_name is String else ""
+		var reason := room.join(Member.new(_id_from(secret), wanted, peer_id))
+		if reason != RefuseReasons.NONE:
+			_receive_refusal.rpc_id(peer_id, &"", reason)
+			return
+	elif member.peer_id == HOST_PEER:
+		return
+	else:
+		_bring_back(member, peer_id)
 	_update_everyone()
+
+
+## [param member] returned (NET-11). Their old connection may not have noticed yet that it's dead.
+func _bring_back(member: Member, peer_id: int) -> void:
+	var old_peer := member.peer_id
+	var was_online := member.is_online
+	room.bring_back(member, peer_id)
+	_views.forget(member)
+	if was_online:
+		(multiplayer as SceneMultiplayer).disconnect_peer(old_peer)
+
+
+@rpc("any_peer", "reliable")
+func _receive_leave() -> void:
+	var peer_id := multiplayer.get_remote_sender_id()
+	var member := room.member_by_peer(peer_id)
+	if not is_host() or member == null:
+		return
+
+	_requests.leave(member)
+	_update_everyone()
+	(multiplayer as SceneMultiplayer).disconnect_peer(peer_id)
 
 
 @rpc("any_peer", "reliable")
@@ -179,10 +338,23 @@ func _receive_request(kind: Variant, data: Variant) -> void:
 # From the host to the others
 
 @rpc("authority", "reliable")
-func _receive_room(member_id: StringName, view: Dictionary) -> void:
+func _receive_room(member_id: StringName, room_view: Dictionary) -> void:
+	var old_host := room.host_id
+	var was_playing := room.is_playing
 	my_id = member_id
-	room.load_view(view)
+	room.load_view(room_view)
+	_save_room()
+
+	# What we knew was about a game that is over, or from a host who is gone
+	var is_new_host := old_host != &"" and old_host != room.host_id
+	var had_winner := view.winner() != Winners.NONE
+	if is_new_host or (was_playing and not room.is_playing):
+		view = GameView.new()
 	room_changed.emit()
+
+	if was_playing and not room.is_playing and not had_winner:
+		var reason := StopReasons.HOST_LEFT if is_new_host else StopReasons.HOST_ENDED_IT
+		game_stopped.emit(reason)
 
 
 @rpc("authority", "reliable")
@@ -195,32 +367,47 @@ func _receive_refusal(kind: StringName, reason: StringName) -> void:
 	refused.emit(kind, reason)
 
 
-func _on_transport_opened(peer: MultiplayerPeer) -> void:
+func _on_transport_opened(peer: MultiplayerPeer, we_are_host: bool) -> void:
+	_close_peer()
 	# Off, so people can't list or message each other through the host. Must be set before connecting
 	(multiplayer as SceneMultiplayer).server_relay = false
 	multiplayer.multiplayer_peer = peer
 
-	if is_host():
-		room.code = _transport.code
-		room_changed.emit()
+	if we_are_host:
+		_become_host()
+	else:
+		_become_client()
 
 
 func _on_transport_failed(reason: StringName) -> void:
-	leave_room()
+	if reason == RefuseReasons.ROOM_NOT_FOUND:
+		saved.forget()
+	_close_room()
 	refused.emit(&"", reason)
 
 
 func _on_connected_to_server() -> void:
-	_receive_join.rpc_id(HOST_PEER, _name)
+	_receive_join.rpc_id(HOST_PEER, _name, _secret)
 
 
-func _on_connection_lost() -> void:
-	leave_room()
+func _on_host_lost() -> void:
+	if _is_leaving:
+		_finish_leaving()
+		return
+
+	my_id = &""
 	connection_lost.emit()
+	_transport.lost_host()
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	var member := room.member_by_peer(peer_id)
 	if is_host() and member != null:
 		room.drop(member)
+		# Others may have dropped at the same moment, so hear about all of them first
+		_update_if_host.call_deferred()
+
+
+func _update_if_host() -> void:
+	if is_host():
 		_update_everyone()

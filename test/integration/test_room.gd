@@ -137,3 +137,37 @@ func test_it_room_12_net_07_clients_only_reach_the_host() -> void:
 	await _table.open(3)
 	for side: int in [1, 2, 3]:
 		assert_eq(Array(_table.sides[side].multiplayer.get_peers()), [1])
+
+
+func test_it_room_07_net_08_host_leaves_the_lobby() -> void:
+	var service := FakeService.new()
+	_table.new_transport = service.transport
+	await _table.open(5)
+	await _table.send(HOST, RequestKinds.RANDOM_ROLES)
+	await _table.send(HOST, RequestKinds.MOVE_SEAT, {"member": _table.id(5), "position": 0})
+	var code := _table.host_room().code
+
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(1, [2, 3, 4, 5])
+	for side: int in [1, 4]:
+		var room := _table.sides[side].room
+		assert_eq(_names(room.members), ["P1", "P2", "P3", "P4", "P5"])
+		var seats := room.game_setup.seats.map(func(s: Seat) -> String: return s.display_name)
+		assert_eq(seats, ["P5", "P1", "P2", "P3", "P4"])
+		assert_eq(room.code, code)
+		assert_eq(room.storyteller_id, &"", "the host was the Storyteller")
+	assert_eq(_table.host_room().game_setup.roles(), [])
+
+
+func test_it_room_09_net_08_new_host_starts_a_game() -> void:
+	var service := FakeService.new()
+	_table.new_transport = service.transport
+	await _table.open(6)
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(1, [2, 3, 4, 5, 6])
+
+	await _table.send(1, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
+	await _table.send(1, RequestKinds.RANDOM_ROLES)
+	assert_eq(await _table.send(1, RequestKinds.START_GAME), RefuseReasons.NONE)
+	for side in range(2, 7):
+		assert_true(Roles.ALL.has(_table.view(side).role_id()))

@@ -1,0 +1,139 @@
+extends GutTest
+## IT-CONN: changing host, and going back to the lobby. Side 0 is the host and the
+## Storyteller, and the players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer. In the tests
+## about the Storyteller, side 6 is the Storyteller and the host watches.
+
+const HOST := OnlineTable.HOST
+const IMP := 1
+const POISONER := 2
+const MONK := 3
+const UNDERTAKER := 4
+const SLAYER := 5
+const TELLER := 6
+const ROLE_IDS := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER]
+
+const OK := RefuseReasons.NONE
+const NOT_NOW := RefuseReasons.NOT_NOW
+
+var _table: OnlineTable
+var _service: FakeService
+
+
+func before_each() -> void:
+	_service = FakeService.new()
+	_table = add_child_autofree(OnlineTable.new())
+	_table.new_transport = _service.transport
+
+
+func after_each() -> void:
+	await _table.close()
+
+
+func _start(role_ids := ROLE_IDS) -> void:
+	await _table.open(5)
+	await _table.start_game(role_ids)
+
+
+func _start_with_other_storyteller() -> void:
+	await _table.open(6)
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(TELLER)})
+	await _table.start_game(ROLE_IDS)
+
+
+func _member(side: int) -> Dictionary:
+	return {"member": _table.id(side)}
+
+
+func test_it_conn_12_net_13_host_ends_the_game() -> void:
+	await _start_with_other_storyteller()
+	assert_eq(await _table.send(HOST, RequestKinds.BACK_TO_LOBBY), NOT_NOW, "nobody is away")
+
+	await _table.drop(TELLER)
+	watch_signals(_table.sides[MONK])
+	assert_eq(
+		await _table.send(MONK, RequestKinds.BACK_TO_LOBBY), RefuseReasons.NOT_ALLOWED, "not theirs"
+	)
+	assert_eq(await _table.send(HOST, RequestKinds.BACK_TO_LOBBY), OK)
+	assert_signal_emitted_with_parameters(
+		_table.sides[MONK], "game_stopped", [StopReasons.HOST_ENDED_IT]
+	)
+	for side: int in [HOST, MONK]:
+		assert_false(_table.sides[side].room.is_playing)
+		assert_eq(_table.sides[side].room.members.size(), 6)
+		assert_eq(_table.view(side).role_id(), &"")
+		assert_eq(_table.view(side).log_entries, [])
+		assert_eq(_table.view(side).winner(), Winners.NONE)
+	assert_eq(_table.host_room().game_setup.roles(), [], "roles are given out again")
+
+
+func test_it_conn_13_net_08_host_leaves_mid_game() -> void:
+	await _start()
+	for side: int in [IMP, MONK]:
+		watch_signals(_table.sides[side])
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(IMP, [POISONER, MONK, UNDERTAKER, SLAYER])
+	for side: int in [IMP, MONK]:
+		assert_signal_emitted_with_parameters(
+			_table.sides[side], "game_stopped", [StopReasons.HOST_LEFT]
+		)
+		assert_false(_table.sides[side].room.is_playing)
+		assert_eq(_table.view(side).role_id(), &"")
+		assert_eq(_table.view(side).log_entries, [])
+		assert_eq(_table.sides[side].room.game_setup.seats.size(), 5)
+
+
+func test_it_conn_14_net_08_old_host_returns() -> void:
+	await _start()
+	var old_id := _table.id(HOST)
+	var old_host := _service.order[0]
+	_service.lose([old_host])
+	await _table.until(_table.sides[IMP].is_host)
+	# Every side shares one GameManager here, and the new host has cleared it. Put something back, as
+	# the old host's own computer would still have its game
+	GameManager.phase = Phases.DAWN
+	_service.bring_back(old_host)
+	await _table.until_hosted_by(IMP, [HOST, POISONER, MONK, UNDERTAKER, SLAYER])
+
+	assert_false(_table.sides[HOST].is_host())
+	assert_eq(_table.id(HOST), old_id)
+	assert_eq(_table.view(HOST).grimoire(), [], "their old game is gone")
+	assert_ne(GameManager.phase, Phases.DAWN, "cleared on their computer too")
+	assert_eq(_table.host_room().members.back().id, old_id, "last in line")
+	assert_eq(
+		await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, _member(HOST)),
+		RefuseReasons.NOT_ALLOWED
+	)
+
+
+func test_it_conn_17_net_08_two_hosts_gone_at_once() -> void:
+	await _start()
+	_table.sides[POISONER].seconds_to_return = 0.5
+	_table.switch_off(_service, [HOST, IMP])
+	await _table.until_hosted_by(POISONER, [MONK, UNDERTAKER, SLAYER])
+	assert_eq(_table.host_room().members.size(), 4 + 1, "the Imp may still find the new host")
+	await _table.until(func() -> bool: return _table.host_room().members.size() == 4)
+	await _table.settle()
+	assert_eq(_table.sides[MONK].room.game_setup.seats.size(), 4)
+
+
+func test_it_conn_20_net_08_no_start_while_people_are_still_returning() -> void:
+	await _table.open(6)
+	_table.switch_off(_service, [HOST, 6])
+	await _table.until_hosted_by(1, [2, 3, 4, 5])
+	await _table.send(1, RequestKinds.GIVE_STORYTELLER, _member(1))
+	await _table.send(1, RequestKinds.RANDOM_ROLES)
+	assert_eq(await _table.send(1, RequestKinds.START_GAME), NOT_NOW)
+
+
+func test_it_conn_21_net_08_back_to_the_lobby_after_a_game() -> void:
+	await _start()
+	watch_signals(_table.sides[MONK])
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	assert_eq(await _table.send(HOST, RequestKinds.BACK_TO_LOBBY), OK)
+	assert_signal_not_emitted(_table.sides[MONK], "game_stopped", "it was finished")
+	assert_eq(_table.view(MONK).winner(), Winners.NONE)
+
+	# The same room plays again
+	await _table.start_game(ROLE_IDS)
+	assert_eq(_table.view(MONK).role_id(), Roles.MONK)
+	assert_true(_table.view(MONK).has_timer())

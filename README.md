@@ -14,7 +14,7 @@ In development, and not playable yet.
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
-| Networking | In progress: whole games work over a local connection, not online yet |
+| Networking | In progress: games, returning and changing host work over a local connection, not online yet |
 | Lobby, movement, voice, screens | Not built |
 
 ## Docs

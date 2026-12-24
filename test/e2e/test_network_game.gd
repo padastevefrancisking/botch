@@ -37,3 +37,27 @@ func test_e2e_net_01_net_04_game_played_with_requests_only() -> void:
 		assert_eq(_table.view(side).phase(), Phases.GAME_OVER)
 		assert_eq(_table.view(side).grimoire()[0]["role_id"], Roles.IMP)
 		assert_false(_table.view(side).player(_table.id(UNDERTAKER))["alive"])
+
+
+func test_e2e_net_02_net_08_second_game_after_the_host_left() -> void:
+	var service := FakeService.new()
+	_table.new_transport = service.transport
+	await _table.open(6)
+	await _table.send(HOST, RequestKinds.RANDOM_ROLES)
+	await _table.send(HOST, RequestKinds.START_GAME)
+	await _table.next_phase(Phases.DAWN)
+
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(1, [2, 3, 4, 5, 6])
+	await _table.send(1, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER]
+	for i in role_ids.size():
+		var data := {"member": _table.id(i + 2), "role": role_ids[i]}
+		await _table.send(1, RequestKinds.ASSIGN_ROLE, data)
+	await _table.send(1, RequestKinds.START_GAME)
+
+	await _table.play_night({3: [4]})
+	await _table.next_phase(Phases.DAWN)
+	await _table.send(6, RequestKinds.CLAIM, {"target": _table.id(2)})
+	for side in range(1, 7):
+		assert_eq(_table.view(side).winner(), Winners.GOOD)

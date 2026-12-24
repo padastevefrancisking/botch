@@ -18,11 +18,11 @@ func host() -> void:
 	var peer := WebSocketMultiplayerPeer.new()
 	peer.create_server(port, ADDRESS)
 	self.code = "WS%d" % port
-	opened.emit(peer)
+	opened.emit(peer, true)
 
 
 func join(p_code: String) -> void:
 	await get_tree().create_timer(0.05).timeout
 	var peer := WebSocketMultiplayerPeer.new()
 	peer.create_client("ws://%s:%s" % [ADDRESS, p_code.trim_prefix("WS")])
-	opened.emit(peer)
+	opened.emit(peer, false)

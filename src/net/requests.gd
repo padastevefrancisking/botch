@@ -51,6 +51,9 @@ func _init(room: Room) -> void:
 	_in_game(RequestKinds.EXTEND_TIMER, _is_storyteller, _extend_timer)
 	_in_game(RequestKinds.RESTART_TIMER, _is_storyteller, _restart_timer)
 	_in_game(RequestKinds.DECLARE_WINNER, _is_storyteller, _declare_winner)
+	_in_game(RequestKinds.MARK_GONE, _is_storyteller, _mark_gone)
+
+	_in_game(RequestKinds.BACK_TO_LOBBY, _is_host, _back_to_lobby)
 
 
 ## Does what [param sender] asked for if the rules allow it. Returns a [RefuseReasons] id.
@@ -65,7 +68,18 @@ func handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 		return RefuseReasons.NOT_ALLOWED
 	if rule.in_game != _room.is_playing:
 		return RefuseReasons.NOT_NOW
+
+	# Without the Storyteller, all that can happen is that the host ends the game (NET-13)
+	if _room.is_waiting() and StringName(kind) != RequestKinds.BACK_TO_LOBBY:
+		return RefuseReasons.NOT_NOW
 	return rule.run.call(sender, data)
+
+
+## [param member] leaves the room for good. If they were playing, they are now Departed.
+func leave(member: Member) -> void:
+	if _room.is_playing and _room.seat_of(member) != null:
+		GameManager.depart(_player(member))
+	_room.leave(member)
 
 
 func _in_lobby(kind: StringName, may_send: Callable, run: Callable) -> void:
@@ -297,6 +311,31 @@ func _declare_winner(_sender: Member, data: Dictionary) -> StringName:
 		return RefuseReasons.NOT_NOW
 
 	GameManager.declare_winner(winner)
+	return RefuseReasons.NONE
+
+
+## Needs "member", someone who plays and whose connection dropped (RULE-40).
+func _mark_gone(_sender: Member, data: Dictionary) -> StringName:
+	var member := _room.member_by_id(_id(data, "member"))
+	if member == null or _room.seat_of(member) == null:
+		return RefuseReasons.BAD_REQUEST
+	if member.is_online:
+		return RefuseReasons.NOT_NOW
+
+	leave(member)
+	return RefuseReasons.NONE
+
+
+# In the game: the host
+
+
+## Once the game is over, or to end it while the Storyteller is away.
+func _back_to_lobby(_sender: Member, _data: Dictionary) -> StringName:
+	if GameManager.winner == Winners.NONE and not _room.is_waiting():
+		return RefuseReasons.NOT_NOW
+
+	_room.end_game()
+	GameManager.reset()
 	return RefuseReasons.NONE
 
 

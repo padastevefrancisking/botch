@@ -1,7 +1,8 @@
 class_name LocalTransport
 extends Transport
 
-## Connects games running on the same computer, for development and tests. The code is a port.
+## Connects games running on the same computer, for development and tests. The code is a
+## port, and the room closes with its host.
 
 const ADDRESS := "127.0.0.1"
 const MAX_CLIENTS := 32
@@ -16,7 +17,7 @@ func host() -> void:
 		return
 
 	self.code = str(peer.host.get_local_port())
-	opened.emit(peer)
+	opened.emit(peer, true)
 
 
 func join(p_code: String) -> void:
@@ -26,4 +27,4 @@ func join(p_code: String) -> void:
 		failed.emit(RefuseReasons.ROOM_NOT_FOUND)
 		return
 
-	opened.emit(peer)
+	opened.emit(peer, false)

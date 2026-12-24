@@ -738,9 +738,9 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-04 | LOB-02 | Hand over the Storyteller role, then the host takes a seat | Host stays host; everyone gets the warning | Pass |
 | IT-ROOM-05 | LOB-02 | Someone other than the host hands over the role | Refused | Pass |
 | IT-ROOM-06 | LOB-02 | The Storyteller leaves the lobby | Spot empty, can't start | Pass |
-| IT-ROOM-07 | NET-08 | Host leaves the lobby | Same people, spots and seat order; roles cleared | Not run |
+| IT-ROOM-07 | NET-08 | Host leaves the lobby | Same people, spots and seat order; roles cleared | Pass |
 | IT-ROOM-08 | LOB-04 | A player leaves during setup | Seat removed, needed counts change | Pass |
-| IT-ROOM-09 | NET-08 | The new host starts a game | Works, and everyone gets their role | Not run |
+| IT-ROOM-09 | NET-08 | The new host starts a game | Works, and everyone gets their role | Pass |
 | IT-ROOM-10 | NET-07 | Roles are given out in the lobby | Nobody but the host's game has them | Pass |
 | IT-ROOM-11 | NET-05 | Join, sit, stand up or hand over the Storyteller role mid-game | A new person watches; the rest is refused | Pass |
 | IT-ROOM-12 | NET-07 | Clients look for each other | They only reach the host | Pass |
@@ -783,27 +783,34 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-15 | ST-02, ST-05 | The timer is extended or paused | Everyone's countdown follows | Pass |
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 
-### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`
+### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
+
+A stand-in for the room service (`FakeService`) keeps the join order and picks the next host.
+IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
 | IT-CONN-01 | NET-06, RULE-40 | A player drops | Seat held, not Departed, everyone sees "reconnecting" | Pass |
-| IT-CONN-02 | RULE-40 | The Demon drops | The game goes on | Not run |
-| IT-CONN-03 | NET-06, RULE-40 | The Storyteller marks them as gone | Departed; the Scarlet Woman or the win check applies | Not run |
-| IT-CONN-04 | RULE-40 | Marking someone who is connected | Refused | Not run |
-| IT-CONN-05 | NET-06, RULE-40 | A player presses Leave | Departed at once | Not run |
-| IT-CONN-06 | NET-11 | They return | Same seat and role, plus their private info and the public log | Not run |
-| IT-CONN-07 | NET-11 | They return after being marked as gone | Spectator | Not run |
-| IT-CONN-08 | NET-11 | They return while awake at night | They are asked to pick again | Not run |
-| IT-CONN-09 | RULE-23 | They drop with their hand up, then the vote closes | The hand counts | Not run |
-| IT-CONN-10 | NET-13 | The Storyteller drops | Timer paused, requests refused | Not run |
-| IT-CONN-11 | NET-13 | The Storyteller returns | Same time left, Grimoire sent again | Not run |
-| IT-CONN-12 | NET-13 | The host ends the game while waiting | Lobby, no winner | Not run |
-| IT-CONN-13 | NET-08 | The host leaves mid-game | Clients drop their view, see why, and are in the lobby with the new host | Not run |
-| IT-CONN-14 | NET-08 | The old host returns after that | Their old game is cleared | Not run |
+| IT-CONN-02 | RULE-40 | The Demon drops | The game goes on | Pass |
+| IT-CONN-03 | NET-06, RULE-40 | The Storyteller marks them as gone | Departed; the Scarlet Woman or the win check applies | Pass |
+| IT-CONN-04 | RULE-40 | Marking someone who is connected | Refused | Pass |
+| IT-CONN-05 | NET-06, RULE-40 | A player presses Leave | Departed at once | Pass |
+| IT-CONN-06 | NET-11 | They return | Same seat and role, plus their private info and the public log | Pass |
+| IT-CONN-07 | NET-11 | They return after being marked as gone | Spectator | Pass |
+| IT-CONN-08 | NET-11 | They return while awake at night | They are asked to pick again | Pass |
+| IT-CONN-09 | RULE-23 | They drop with their hand up, then the vote closes | The hand counts | Pass |
+| IT-CONN-10 | NET-13 | The Storyteller drops | Timer paused, requests refused | Pass |
+| IT-CONN-11 | NET-13 | The Storyteller returns | Same time left, Grimoire sent again | Pass |
+| IT-CONN-12 | NET-13 | The host ends the game while waiting | Lobby, no winner | Pass |
+| IT-CONN-13 | NET-08 | The host leaves mid-game | Clients drop their view, see why, and are in the lobby with the new host | Pass |
+| IT-CONN-14 | NET-08 | The old host returns after that | Their old game is cleared | Pass |
 | IT-CONN-15 | NET-05 | A spectator drops | Nothing changes in the game | Pass |
-| IT-CONN-16 | NET-14 | The room service drops mid-game | The game goes on | Not run |
-| IT-CONN-17 | NET-08 | Host and next host drop together mid-game | One new host, one lobby | Not run |
+| IT-CONN-16 | NET-14 | The room service drops mid-game | The game goes on | Pass |
+| IT-CONN-17 | NET-08 | Host and next host drop together mid-game | One new host, one lobby | Pass |
+| IT-CONN-18 | NET-11 | Return using someone else's public id and name | A new person; the seat stays theirs | Pass |
+| IT-CONN-19 | NET-11 | Return while the old connection still looks open | One person; the old connection is closed | Pass |
+| IT-CONN-20 | NET-08 | Start a game while people are still finding the new host | Refused | Pass |
+| IT-CONN-21 | LOB-02 | Back to the lobby after a finished game, then play again | Same people and seats; nobody is told it was stopped | Pass |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -833,7 +840,7 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Undertaker, 4 Chef.
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
 | E2E-NET-01 | NET-04, NET-07 | A game with 5 clients and a Storyteller, using only requests | Ends with the right winner in every view | Pass |
-| E2E-NET-02 | NET-08 | The host leaves mid-game, then a second game is played | The second game finishes | Not run |
+| E2E-NET-02 | NET-08 | The host leaves mid-game, then a second game is played | The second game finishes | Pass |
 | E2E-NET-03 | NET-03 | Two connections over real WebRTC on one computer | They connect and exchange a request and a view | Not run |
 
 By hand: two computers on different networks, one with the direct route blocked so it uses the
@@ -1010,5 +1017,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Networking cases marked "Not run" (§1.8, §2.41 to §2.45 and §3.1) get their tests with the code. The
+Networking cases marked "Not run" (§1.8 and §3.1) get their tests with the code. The
 lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.

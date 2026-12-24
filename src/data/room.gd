@@ -53,6 +53,46 @@ func drop(member: Member) -> void:
 		leave(member)
 
 
+## [param member] is back, over a new connection.
+func bring_back(member: Member, peer_id: int) -> void:
+	member.peer_id = peer_id
+	member.is_online = true
+
+
+## Whether the game can't go on, because the Storyteller is away (NET-13).
+func is_waiting() -> bool:
+	var storyteller := member_by_id(self.storyteller_id)
+	return self.is_playing and (storyteller == null or not storyteller.is_online)
+
+
+## Back to the lobby, with everyone in the same spot. Roles are taken back, and whoever isn't here
+## loses their spot.
+func end_game() -> void:
+	self.is_playing = false
+	for seat in self.game_setup.seats:
+		seat.role = null
+	remove_absent()
+
+
+func remove_absent() -> void:
+	for m: Member in self.members.duplicate():
+		if not m.is_online:
+			leave(m)
+
+
+## The host is gone, and [param member] is the host now, back in the lobby (NET-08). Everyone else
+## counts as absent until they have found the new host.
+func take_over(member: Member) -> void:
+	var old_host := member_by_id(self.host_id)
+	if old_host != null and old_host != member:
+		leave(old_host)
+
+	self.is_playing = false
+	self.host_id = member.id
+	for m in self.members:
+		m.is_online = m == member
+
+
 ## Whether there is a free seat to take.
 func can_sit() -> bool:
 	return not self.is_playing and self.game_setup.seats.size() < RoomLimits.PLAYERS
@@ -80,9 +120,11 @@ func give_storyteller(member: Member) -> void:
 	self.storyteller_id = member.id
 
 
-## Whether the game can begin: someone tells the story, and the roles are ready.
+## Whether the game can begin: everyone is here, someone tells the story, and the roles are ready.
 func can_start() -> bool:
-	return not self.is_playing and self.storyteller_id != &"" and self.game_setup.can_start()
+	if self.is_playing or self.storyteller_id == &"" or not self.game_setup.can_start():
+		return false
+	return self.members.all(func(m: Member) -> bool: return m.is_online)
 
 
 ## Whether the host plays, so their computer knows roles they shouldn't. Everyone is warned
