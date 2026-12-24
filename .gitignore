@@ -1,6 +1,8 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+# Copies the editor makes of plugins while it's open
+~*.dll
 
 # Build and test outputs
 /build/
