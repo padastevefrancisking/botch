@@ -90,7 +90,13 @@ func test_it_mayor_02_an_execution_today_stops_the_win() -> void:
 
 
 func test_it_mayor_03_executing_a_dead_player_stops_the_win() -> void:
-	pending("Needs Day: nobody dies, but it's still an execution, so the Mayor doesn't win")
+	_leave_three_alive()
+	var dead: PlayerState = _players.filter(func(p: PlayerState) -> bool: return not p.alive)[0]
+	GameManager.set_phase(Phases.NOMINATIONS)
+	GameManager.day.on_block = dead
+	GameManager.day.end()
+	assert_eq(GameManager.day.executed, dead)
+	assert_eq(GameManager.winner, Winners.NONE)
 
 
 func test_it_mayor_04_four_alive_is_not_enough() -> void:

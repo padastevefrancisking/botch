@@ -50,9 +50,11 @@ func test_it_butler_02_can_pick_a_dead_player_but_not_themselves() -> void:
 
 func test_it_butler_03_may_vote_without_their_master() -> void:
 	_serve(1)
-	var vote_round := VoteRound.new()
-	GameManager.raise_hand(_players[0], vote_round)
-	assert_eq(GameManager.count_votes(vote_round), 1)
+	GameManager.set_phase(Phases.NOMINATIONS)
+	GameManager.day.nominate(_players[1], _players[2])
+	GameManager.day.raise_hand(_players[0])
+	GameManager.day.close_vote()
+	assert_eq(GameManager.day.votes[0].final_count, 1)
 
 
 func test_it_butler_04_a_new_night_clears_the_master_but_not_the_red_herring() -> void:

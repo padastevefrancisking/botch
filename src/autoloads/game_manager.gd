@@ -8,7 +8,10 @@ extends Node
 var players: Array[PlayerState] = []
 var phase: StringName = Phases.SETUP
 var night_number := 0
-var day_number := 0
+## Today, or the day that just ended while it's night.
+var day := Day.new()
+## Every day so far, in order. The last one is [member day].
+var days: Array[Day] = []
 var winner: StringName = Winners.NONE
 
 ## Every role that could be in this game, whether or not anyone has it.
@@ -34,7 +37,8 @@ func reset() -> void:
 	script_roles.clear()
 	phase = Phases.SETUP
 	night_number = 0
-	day_number = 0
+	day = Day.new()
+	days.clear()
 	winner = Winners.NONE
 	storyteller = _first_option
 	form_filler = _keep_default
@@ -156,6 +160,8 @@ func execute(player: PlayerState) -> void:
 	if player.departed:
 		return
 
+	# Set before anyone hears of it, so [method Day.nominate] sees the Virgin's execution
+	day.executed = player
 	EventBus.player_executed.emit(player.id)
 	self.kill(player, null, DeathCauses.EXECUTION)
 
@@ -196,35 +202,6 @@ func choose(options: Array, reason: StringName) -> Variant:
 	return storyteller.call(options, reason)
 
 
-## Whether [param voter] may have their hand up in [param vote_round] right now.
-func can_vote(voter: PlayerState, vote_round: VoteRound) -> bool:
-	return (ask(VoteQuery.new(voter, vote_round)) as VoteQuery).allowed
-
-
-func raise_hand(voter: PlayerState, vote_round: VoteRound) -> void:
-	if not vote_round.hands.has(voter) and can_vote(voter, vote_round):
-		vote_round.hands.append(voter)
-
-
-func lower_hand(voter: PlayerState, vote_round: VoteRound) -> void:
-	vote_round.hands.erase(voter)
-
-
-## Counts the hands that are up and spends the last vote of each dead voter.
-func count_votes(vote_round: VoteRound) -> int:
-	var total := 0
-	for voter in vote_round.hands:
-		# Ask again: they may have left since raising their hand
-		var vote := ask(VoteQuery.new(voter, vote_round)) as VoteQuery
-		if not vote.allowed:
-			continue
-
-		total += vote.weight
-		if not voter.alive:
-			voter.has_ghost_vote = false
-	return total
-
-
 func set_phase(p_phase: StringName) -> void:
 	self.phase = p_phase
 	EventBus.phase_changed.emit(p_phase)
@@ -238,11 +215,14 @@ func start_night() -> void:
 	night_number += 1
 
 
-## Clears what lasts until dawn: the Monk's protection. Doesn't change the phase.
+## Clears what lasts until dawn, the Monk's protection, and starts a new [Day]. Doesn't change
+## the phase.
 func end_night() -> void:
 	for p in players:
 		remove_status(p, Statuses.PROTECTED)
-	day_number += 1
+
+	day = Day.new()
+	days.append(day)
 
 
 ## Wakes players in night order. Gate each one with [method can_act], not [method is_working].

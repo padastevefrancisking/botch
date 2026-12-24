@@ -369,7 +369,7 @@ BotC Soldier: safe from the Demon. Seats: 0 Soldier, 1 Imp, 2 Chef.
 
 BotC Mayor: if only 3 players live and no execution occurs, good wins; if the Mayor would die at
 night, the Storyteller may kill another player instead. The win tests pass a `DayEndContext` to
-`GameManager.check_win` themselves, because nothing ends the day yet. IT-MAYOR-03 waits for that.
+`GameManager.check_win` themselves, except IT-MAYOR-03, which ends a real `Day`.
 Seats: 0 Mayor, 1 Imp, 2 Chef, 3 Soldier, 4 Washerwoman, 5 a test ability that can stop attacks on
 one seat (like a Tea Lady).
 
@@ -377,7 +377,7 @@ one seat (like a Tea Lady).
 | --- | --- | --- | --- | --- | --- |
 | IT-MAYOR-01 | | Wins | 3 alive (Mayor among them); check before the day ends; day ends with no execution | No winner; `game_over(GOOD)` | Pass |
 | IT-MAYOR-02 | | Execution stops it | 3 alive; the day ends after an execution | No winner | Pass |
-| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Pending |
+| IT-MAYOR-03 | | Dead player executed | 3 alive; a dead player is executed, then the day ends | No winner (it's still an execution) | Pass |
 | IT-MAYOR-04 | | Four alive | 4 alive; day ends with no execution | No winner | Pass |
 | IT-MAYOR-05 | Poisoned | No win | Poisoned Mayor; 3 alive; no execution | No winner | Pass |
 | IT-MAYOR-06 | | Redirect | One player left; Imp attacks the Mayor; Storyteller picks the Chef | Asked once; Mayor first, the one who left not offered; Chef dies (`DEMON`); Mayor alive | Pass |
@@ -584,14 +584,16 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-DAY-01 | RULE-20, Virgin | Dead nominator | Dead Townsfolk nominates the Virgin | Doesn't count; ability kept | Pending |
-| IT-DAY-02 | RULE-20 | Dead nominee | Nominate and execute a dead player | It's today's execution; nobody dies | Pending |
-| IT-DAY-03 | RULE-21 | Once a day | Nominate twice; be nominated twice; next day | Refused; allowed the next day | Pending |
-| IT-DAY-04 | RULE-25 | Tie | 3 votes, then 3 votes | Nobody on the block | Pending |
-| IT-DAY-05 | RULE-24 | Beat the tie | Then 3 votes; or 4 | Still nobody; on the block | Pending |
-| IT-DAY-06 | Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Nominations end; the block isn't executed | Pending |
-| IT-DAY-07 | RULE-23 | Last vote | A dead player votes; the next day | Can't vote | Pending |
-| IT-DAY-08 | Mayor | Tied vote | 3 alive; the vote ties; the day ends | Good wins | Pending |
+| IT-DAY-01 | RULE-20, Virgin | Dead nominator | Dead Townsfolk nominates the Virgin | Doesn't count; ability kept | Pass |
+| IT-DAY-02 | RULE-20 | Dead nominee | Nominate and execute a dead player | It's today's execution; nobody dies | Pass |
+| IT-DAY-03 | RULE-21 | Once a day | Nominate twice; be nominated twice; next day | Refused; allowed the next day | Pass |
+| IT-DAY-04 | RULE-25 | Tie | 3 votes, then 3 votes | Nobody on the block | Pass |
+| IT-DAY-05 | RULE-24 | Beat the tie | Then 3 votes; or 4 | Still nobody; on the block | Pass |
+| IT-DAY-06 | Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Nominations end; the block isn't executed | Pass |
+| IT-DAY-07 | RULE-23 | Last vote | A dead player votes; the next day | Can't vote | Pass |
+| IT-DAY-08 | Mayor | Tied vote | 3 alive; the vote ties; the day ends | Good wins | Pass |
+| IT-DAY-09 | | Vote still open | End the day during a vote | Nothing happens; nobody is executed | Pass |
+| IT-DAY-10 | RULE-11, RULE-26 | Executing the dead | A dead player is executed; nominate again | Refused: it was the day's execution | Pass |
 
 ### 2.34 Setup: `test/integration/test_setup.gd`
 
@@ -803,4 +805,4 @@ what isn't built, same setup.
 ### Not covered yet
 
 Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
-built yet in the rules has pending tests: §2.32 to §2.35, IT-MAYOR-03 and E2E-GAME-01.
+built yet in the rules has pending tests: §2.32, §2.34, §2.35 and E2E-GAME-01.
