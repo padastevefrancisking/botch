@@ -1,0 +1,194 @@
+class_name ViewSender
+extends RefCounted
+
+## Host side: works out what each person may know (NET-07), and which part of it is new to them.
+## Everything a client learns about the game comes from here, so this is where secrets are kept.
+
+
+## What one person has been sent so far.
+class Sent:
+	var state := {}
+	var entries: Array[LogEntry] = []
+	var timer_version := 0
+
+
+## Long logs are sent in parts, to stay well within what one message may hold.
+const LOG_PART := 30
+
+var _room: Room
+var _sent: Dictionary[StringName, Sent] = {}
+## Goes up whenever the timer is changed, but not as it counts down.
+var _timer_version := 1
+
+
+func _init(room: Room) -> void:
+	_room = room
+	GameManager.timer.changed.connect(_on_timer_changed)
+
+
+## The messages that bring [param member] up to date, for [method GameView.apply]. Empty if nothing
+## they may know has changed, so that someone asleep can't tell that anything happened.
+func news_for(member: Member) -> Array[Dictionary]:
+	var sent := _sent_to(member)
+	var out: Array[Dictionary] = []
+
+	var state := state_for(member)
+	if state != sent.state:
+		out.append({"state": state})
+		sent.state = state
+
+	if _room.is_playing and sent.timer_version != _timer_version:
+		out.append({"timer": GameManager.timer.to_view()})
+		sent.timer_version = _timer_version
+
+	out.append_array(_log_news(sent, log_for(member)))
+	return out
+
+
+## Forgets what [param member] was sent, so they get everything again.
+func forget(member: Member) -> void:
+	_sent.erase(member.id)
+
+
+## Everything [param member] may know right now, apart from the log and the timer.
+func state_for(member: Member) -> Dictionary:
+	if not _room.is_playing:
+		return _setup_for(member)
+
+	var state := {
+		"phase": GameManager.phase,
+		"night": GameManager.night_number,
+		"winner": GameManager.winner,
+		"players": GameManager.players.map(_player_view.bind(_sees_everything(member))),
+		"on_block": _on_block(),
+		"vote": _vote(),
+	}
+	if _sees_everything(member):
+		state["grimoire"] = GameManager.players.map(
+			func(p: PlayerState) -> Dictionary: return GrimoireEntry.new(p).to_view()
+		)
+
+	var player := GameManager.player_by_id(member.id)
+	if player != null:
+		state["role"] = player.shown_role.id
+
+	# Only for whoever is awake and the Storyteller. The others don't learn that someone is
+	var awake := _awake()
+	if awake != null and (awake == player or _is_storyteller(member)):
+		state["awake"] = _awake_view(awake)
+	return state
+
+
+## The log entries [param member] may read: the public ones, and what was private to them.
+func log_for(member: Member) -> Array[LogEntry]:
+	if not _room.is_playing:
+		return []
+	if _sees_everything(member):
+		return GameManager.game_log.entries.duplicate()
+	return GameManager.game_log.entries.filter(
+		func(e: LogEntry) -> bool: return e.is_public or _is_about(e, member)
+	)
+
+
+func _is_storyteller(member: Member) -> bool:
+	return member.id == _room.storyteller_id
+
+
+## The Storyteller always does, and everyone else once the game is over (ST-10).
+func _sees_everything(member: Member) -> bool:
+	return _is_storyteller(member) or GameManager.winner != Winners.NONE
+
+
+## Before the game, only the Storyteller has anything to see: the roles given out so far.
+func _setup_for(member: Member) -> Dictionary:
+	if not _is_storyteller(member):
+		return {}
+
+	var roles := {}
+	for seat in _room.game_setup.seats:
+		if seat.role != null:
+			roles[seat.player_id] = seat.role.id
+	return {"setup_roles": roles}
+
+
+func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
+	# Night deaths are announced at dawn. Until then they still look alive, even to themselves
+	var died_tonight := Phases.is_night(GameManager.phase) and GameManager.night.deaths.has(player)
+	return {
+		"id": player.id,
+		"name": player.display_name,
+		"alive": player.alive or (died_tonight and not sees_everything),
+		"departed": player.departed,
+		"has_ghost_vote": player.has_ghost_vote,
+	}
+
+
+func _on_block() -> StringName:
+	if not Phases.is_day(GameManager.phase) or GameManager.day.on_block == null:
+		return &""
+	return GameManager.day.on_block.id
+
+
+## The vote going on, or empty. Hands are public, like at a real table.
+func _vote() -> Dictionary:
+	var current := GameManager.day.current
+	if GameManager.phase != Phases.VOTING or current == null:
+		return {}
+	return {
+		"nominee": current.nominee.id,
+		"nominator": current.nominator.id,
+		"hands": PlayerState.ids(current.hands),
+	}
+
+
+func _awake() -> PlayerState:
+	return GameManager.night.current if Phases.is_night(GameManager.phase) else null
+
+
+func _awake_view(player: PlayerState) -> Dictionary:
+	var allowed := GameManager.players.filter(player.ability.can_target)
+	var count := player.ability.target_count()
+	return {
+		"player": player.id,
+		"pick_count": count,
+		"targets": PlayerState.ids(allowed) if count > 0 else ([] as Array[StringName]),
+	}
+
+
+## Whether a secret entry is something [param member] was told, or did themselves.
+func _is_about(entry: LogEntry, member: Member) -> bool:
+	match entry.kind:
+		LogKinds.TOLD:
+			return entry.data["info"]["receiver"] == member.id
+		LogKinds.PICKED:
+			return entry.data["player"] == member.id
+	return false
+
+
+func _sent_to(member: Member) -> Sent:
+	if not _sent.has(member.id):
+		_sent[member.id] = Sent.new()
+	return _sent[member.id]
+
+
+## The entries that are new since [param sent], in parts. Starts over if older ones have changed,
+## as when the game ends and the secret ones appear in between.
+func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
+	var start := sent.entries.size()
+	if entries.slice(0, start) != sent.entries:
+		start = 0
+	elif entries.size() == start:
+		return []
+
+	sent.entries = entries
+	var out: Array[Dictionary] = []
+	while out.is_empty() or start < entries.size():
+		var part := entries.slice(start, start + LOG_PART)
+		var views := part.map(func(e: LogEntry) -> Dictionary: return e.to_view())
+		out.append({"log_start": start, "log": views})
+		start += LOG_PART
+	return out
+
+
+func _on_timer_changed() -> void:
+	_timer_version += 1

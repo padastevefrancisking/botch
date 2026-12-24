@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_child(game_log)
 
 
-## Clears the game. The Storyteller's answers go back to the defaults.
+## Clears the game. The Storyteller's answers and the phase lengths go back to the defaults.
 func reset() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
@@ -46,6 +46,7 @@ func reset() -> void:
 	script_roles.clear()
 	phase = Phases.SETUP
 	timer.stop()
+	timer.durations = Phases.DEFAULT_SECONDS.duplicate()
 	game_log.clear()
 	night_number = 0
 	night = Night.new()
@@ -63,7 +64,7 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 	script_roles = p_script_roles if not p_script_roles.is_empty() else RoleDef.load_all()
 
 	for i in roles.size():
-		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
+		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i]))
 
 
 ## Starts the game the Storyteller put together, with the real players. Check
@@ -74,7 +75,7 @@ func start_from(game_setup: GameSetup) -> void:
 
 	for i in game_setup.seats.size():
 		var seat := game_setup.seats[i]
-		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role, seat.peer_id))
+		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role))
 
 
 ## Lets each role make its choices before the first night, such as the red herring.
@@ -112,13 +113,6 @@ func _give_ability(player: PlayerState) -> void:
 func player_by_id(p_id: StringName) -> PlayerState:
 	for p in players:
 		if p.id == p_id:
-			return p
-	return null
-
-
-func player_by_peer(peer_id: int) -> PlayerState:
-	for p in players:
-		if p.peer_id == peer_id:
 			return p
 	return null
 
@@ -216,10 +210,14 @@ func depart(player: PlayerState) -> void:
 	check_win()
 
 
+func can_claim_day_ability(player: PlayerState, target: PlayerState) -> bool:
+	return Phases.is_day(phase) and player.is_in_play() and not target.departed
+
+
 ## [param player] publicly claims to use a day ability on [param target], such as the Slayer's
 ## shot. Anyone may claim it, so everyone hears about it whether or not it's a bluff.
 func claim_day_ability(player: PlayerState, target: PlayerState) -> void:
-	if not Phases.is_day(phase) or not player.is_in_play() or target.departed:
+	if not can_claim_day_ability(player, target):
 		return
 
 	# Announce it before anything happens, so a failed shot looks the same as a bluff

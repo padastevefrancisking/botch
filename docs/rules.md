@@ -37,7 +37,7 @@ Good wins by killing the Demon. Evil wins when only two players are left alive.
 | Role | A character with a name, a team and an ability. BotC calls it a character. |
 | Alignment | Good or evil. |
 | Living / dead | Dead players stay in the game, can talk, and keep one **last vote** (BotC's vote token, or ghost vote). |
-| Departed | A player who disconnected mid-game (see `RULE-40`). |
+| Departed | A player who left the game for good (see `RULE-40`). |
 | Register as | What an ability "sees". Usually a player's real role and alignment, but the Recluse and the Spy may differ (`RULE-63`). |
 | Poisoned | The player's ability has no effect, and any information they get may be false (`RULE-61`). |
 | Drunk | An Outsider who thinks they are a Townsfolk (`RULE-08`). |
@@ -98,7 +98,7 @@ Lobby → Setup → First Night → Day → Night → Day → … → Game Over
 | RULE-11 | **Day.** Players move around, talk and make nominations (section 5). There is at most **one execution** per day, and there may be none. |
 | RULE-12 | **Night.** Players cannot move or speak to each other. The Storyteller wakes roles one at a time in night order. Deaths caused at night are announced at dawn, without saying how or why. |
 | RULE-13 | Every phase has a **timer**, but the timer never advances the phase by itself. When it runs out, everyone is told time is up, and the **Storyteller advances the phase** when ready. The Storyteller may also advance at any time before the timer ends. |
-| RULE-14 | Win conditions (section 6) are checked after every death, every disconnect and at the end of every day. The game ends as soon as one is met. |
+| RULE-14 | Win conditions (section 6) are checked after every death, whenever a player departs and at the end of every day. The game ends as soon as one is met. |
 | RULE-15 | **Small games.** With 5 or 6 players, the Minion and the Demon do not learn each other, and the Demon gets no bluffs. |
 
 ---
@@ -126,7 +126,7 @@ Lobby → Setup → First Night → Day → Night → Day → … → Game Over
 | RULE-31 | **Evil wins** when only **2 living players** remain and one of them is the Demon. |
 | RULE-32 | If both a good and an evil win condition are met by the same event, **good wins**. |
 | RULE-33 | **Win conditions on roles.** The Saint and the Mayor have their own (section 7). They are checked before `RULE-30` and `RULE-31`, and don't apply while that player is poisoned. |
-| RULE-40 | **Disconnects.** A player who disconnects mid-game becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. Win conditions are re-checked immediately. If they reconnect, they join as a spectator and do not take their seat back. |
+| RULE-40 | **Leaving.** A player whose **connection drops** mid-game is still in the game: they count as alive, can be nominated and chosen, and a raised hand stays up. Their seat is held until they return or the Storyteller marks them as gone. A player who is marked as gone, or who chooses to leave, becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. Win conditions are re-checked immediately. If they come back after that, they join as a spectator and do not take their seat back. |
 | RULE-41 | The Storyteller may also **end the game manually** and declare a winner (e.g. too many players left). |
 
 ---

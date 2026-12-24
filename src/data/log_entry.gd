@@ -15,3 +15,11 @@ func _init(p_kind: StringName, p_data: Dictionary, p_is_public: bool) -> void:
 	self.kind = p_kind
 	self.data = p_data
 	self.is_public = p_is_public
+
+
+func to_view() -> Dictionary:
+	return {"kind": self.kind, "data": self.data, "is_public": self.is_public}
+
+
+static func from_view(view: Dictionary) -> LogEntry:
+	return LogEntry.new(view["kind"], view["data"], view["is_public"])

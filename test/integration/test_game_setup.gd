@@ -16,7 +16,7 @@ func after_each() -> void:
 
 
 func _add(i: int) -> void:
-	_setup.add_seat(Seat.new(StringName("id%d" % i), "Player %d" % i, 100 + i))
+	_setup.add_seat(Seat.new(StringName("id%d" % i), "Player %d" % i))
 
 
 func _assign(position: int, id: StringName) -> void:
@@ -77,7 +77,7 @@ func test_it_gsetup_04_players_start_in_their_seats_with_their_roles() -> void:
 	GameManager.prepare()
 
 	var imp := GameManager.players[0]
-	assert_eq([imp.id, imp.seat_no, imp.peer_id], [&"id6", 0, 106])
+	assert_eq([imp.id, imp.seat_no], [&"id6", 0])
 	assert_eq(imp.role.id, Roles.IMP)
 	assert_eq(GameManager.players[1].role.id, Roles.CHEF)
 

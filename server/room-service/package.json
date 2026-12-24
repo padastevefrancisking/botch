@@ -1,0 +1,13 @@
+{
+	"name": "botch-room-service",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "node --test test/room.test.js",
+		"local": "node test/local_server.js",
+		"deploy": "wrangler deploy"
+	},
+	"devDependencies": {
+		"wrangler": "^4.177.0"
+	}
+}
