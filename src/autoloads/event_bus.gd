@@ -5,8 +5,13 @@ extends Node
 
 @warning_ignore_start("unused_signal")
 signal phase_changed(phase: StringName)
-## [param cause] is a [DeathCauses] id.
+## The phase's timer ran out. The phase doesn't change until the Storyteller moves on (RULE-13).
+signal time_up
+## Sent the moment they die, even at night, so abilities can react. Players only hear about night
+## deaths from [signal night_deaths_announced]. [param cause] is a [DeathCauses] id.
 signal player_died(player_id: StringName, cause: StringName)
+## Sent at dawn with everyone who died that night, without saying how (RULE-12). May be empty.
+signal night_deaths_announced(player_ids: Array[StringName])
 signal player_executed(player_id: StringName)
 signal player_nominated(player_id: StringName, nominator_id: StringName)
 ## They left the game, which isn't a death (RULE-40).

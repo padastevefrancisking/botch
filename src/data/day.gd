@@ -86,11 +86,16 @@ func end() -> void:
 		return
 
 	# Nobody else is executed if the Virgin already caused today's execution
-	if self.on_block != null and self.executed == null:
+	if _has_execution():
 		GameManager.set_phase(Phases.EXECUTION)
 		GameManager.execute(self.on_block)
 
 	GameManager.check_win(DayEndContext.new(self.executed != null))
+
+
+## Whether someone is still waiting to be executed. They may have left since the vote.
+func _has_execution() -> bool:
+	return self.on_block != null and not self.on_block.departed and self.executed == null
 
 
 ## Counts the hands that are up and spends the last vote of each dead voter.

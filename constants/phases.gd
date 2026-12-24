@@ -14,6 +14,18 @@ const VOTING := &"PHASE_VOTING"
 const EXECUTION := &"PHASE_EXECUTION"
 const GAME_OVER := &"PHASE_GAMEOVER"
 
+## How long each phase lasts unless the Storyteller changes it. Used by [PhaseTimer].
+const DEFAULT_SECONDS: Dictionary[StringName, float] = {
+	FIRST_NIGHT: 300.0,
+	NIGHT: 300.0,
+	DAWN: 30.0,
+	TALKS: 300.0,
+	DISCUSSION: 180.0,
+	NOMINATIONS: 60.0,
+	VOTING: 30.0,
+	EXECUTION: 30.0,
+}
+
 
 static func is_day(phase_id: StringName) -> bool:
 	var morning: Array[StringName] = [DAWN, TALKS, DISCUSSION, NOMINATIONS, VOTING, EXECUTION]

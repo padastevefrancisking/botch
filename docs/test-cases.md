@@ -17,7 +17,7 @@ is case UT-WIN-02 and backs RULE-40. Searching for either ID finds the case here
 `test/`. The **Req** column lists the requirement, or a section (§) for context only.
 
 **Layers:** `test/unit` is pure logic that doesn't touch the autoloads. `test/integration` goes
-through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game (none yet, §3).
+through the `GameManager` / `EventBus` autoloads. `test/e2e` drives a whole game (§3).
 
 Tests are role-agnostic where they can be: they build players from made-up fixture roles and
 fixture abilities that copy a documented role's pattern (`test/support/fixtures.gd`). Night order
@@ -666,16 +666,37 @@ The Storyteller seats the players and gives out roles before the game. Starts wi
 | IT-GSETUP-06 | RULE-05, LOB-06 | Random game | 30 games for each count from 1 to 16 | Can start only with 5–15 players, and then always | Pass |
 | IT-GSETUP-07 | RULE-05, LOB-06 | Shuffle | 6 roles for 7 players; shuffle 20 times | Same roles, one player still without | Pass |
 
+### 2.39 Moving between phases (`GameManager.next_phase`, `PhaseTimer`): `test/integration/test_phases.gd`
+
+Seats: 0 Imp, 1 Poisoner, 2 Virgin, 3 Saint, 4 Chef, 5 Monk, 6 Empath.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-PHASE-01 | RULE-10, RULE-11 | No execution | Move on from setup to the second dawn | Every phase in order; nominations go straight to night | Pass |
+| IT-PHASE-02 | RULE-26 | Execution | Someone is on the block; close the day | They're executed in their own phase; then night | Pass |
+| IT-PHASE-03 | ST-04, ST-08 | During a vote | Move on with a hand up | The vote is counted; nominations stay open | Pass |
+| IT-PHASE-04 | ST-04 | Someone is awake | End the night before the Poisoner picks | Too late: the pick does nothing | Pass |
+| IT-PHASE-05 | RULE-12 | Night deaths | Nobody dies; then an execution and a night kill | Announced at dawn; not the execution | Pass |
+| IT-PHASE-06 | RULE-11, Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Straight to night; the block isn't executed | Pass |
+| IT-PHASE-07 | RULE-40 | Block leaves | The player on the block leaves; close the day | Straight to night | Pass |
+| IT-PHASE-08 | RULE-14, Saint | Game ends by day | The Saint is executed; move on again | Evil wins; no night starts | Pass |
+| IT-PHASE-09 | RULE-41 | Ended by hand | End the game while the Imp is awake; the Imp picks; move on | Nobody dies; the game stays over; the timer stops | Pass |
+| IT-PHASE-10 | | Ready in time | Read the night and the day as the phase changes | They're the new ones | Pass |
+| IT-PHASE-11 | RULE-13, ST-03, ST-05 | Time runs out | Let the timer end; then extend it | "Time's up" once; same phase; counts down again | Pass |
+| IT-PHASE-12 | ST-05 | Paused | Pause and extend; move on | Still paused; the next phase's timer runs | Pass |
+| IT-PHASE-13 | ST-02 | New game | Reset with the timer running | The timer stops | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
 
-**One, pending** (`test_full_game.gd`). No game runs end to end, because
-there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were dropped. The first case to finish once the flow exists:
+Whole games through `GameSetup` and `GameManager.next_phase`, with the real role files.
+Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Undertaker, 4 Chef.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | Scripted 5-player game through `GameManager`: first night, day, execute the Demon | `game_over(GOOD)` emitted, phase is GAME_OVER | Pending |
+| E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | First night; day 1: execute the Imp | `game_over(GOOD)` emitted, phase is GAME_OVER | Pass |
+| E2E-GAME-02 | RULE-23, RULE-24, RULE-31 | Evil wins at night | Day 1: execute the Chef. Night 2: the poisoned Monk fails to save the Undertaker. Day 2: too few votes. Night 3: the Imp kills the Monk | `game_over(EVIL)` emitted, phase is GAME_OVER | Pass |
 
 ---
 
@@ -848,5 +869,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
-built yet in the rules has a pending test: E2E-GAME-01.
+Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). The
+game log (ST-10) isn't built yet either.

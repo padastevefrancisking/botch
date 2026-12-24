@@ -15,6 +15,7 @@ var day := Day.new()
 ## Every day so far, in order. The last one is [member day].
 var days: Array[Day] = []
 var winner: StringName = Winners.NONE
+var timer := PhaseTimer.new()
 
 ## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
@@ -29,6 +30,10 @@ func _init() -> void:
 	reset()
 
 
+func _ready() -> void:
+	add_child(timer)
+
+
 ## Clears the game. The Storyteller's answers go back to the defaults.
 func reset() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
@@ -38,6 +43,7 @@ func reset() -> void:
 	players.clear()
 	script_roles.clear()
 	phase = Phases.SETUP
+	timer.stop()
 	night_number = 0
 	night = Night.new()
 	day = Day.new()
@@ -58,7 +64,7 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 
 
 ## Starts the game the Storyteller put together, with the real players. Check
-## [method GameSetup.can_start] first, then set [member storyteller] and call [method prepare].
+## [method GameSetup.can_start] first, then set [member storyteller] and call [method next_phase].
 func start_from(game_setup: GameSetup) -> void:
 	reset()
 	script_roles = RoleDef.load_all()
@@ -68,8 +74,8 @@ func start_from(game_setup: GameSetup) -> void:
 		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role, seat.peer_id))
 
 
-## Lets each role make its choices before the first night, such as the red herring. Call it once,
-## after [method setup] and once [member storyteller] is set.
+## Lets each role make its choices before the first night, such as the red herring.
+## [method next_phase] calls it when setup ends.
 func prepare() -> void:
 	for p in players:
 		p.ability.prepare()
@@ -172,6 +178,8 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 
 	# Kill the target, let everyone know, then see if the game is over
 	target.alive = false
+	if Phases.is_night(phase):
+		night.deaths.append(target)
 	EventBus.player_died.emit(target.id, cause)
 	check_win(DeathContext.new(target, cause))
 
@@ -259,27 +267,63 @@ func set_phase(p_phase: StringName) -> void:
 	EventBus.phase_changed.emit(p_phase)
 
 
+## Moves the game on, whenever the Storyteller decides to (RULE-13). Closes the vote or the day if
+## one is open. Does nothing once the game is over.
+func next_phase() -> void:
+	match self.phase:
+		Phases.SETUP:
+			prepare()
+			start_night()
+		Phases.FIRST_NIGHT, Phases.NIGHT:
+			end_night()
+		Phases.DAWN:
+			set_phase(Phases.TALKS)
+		Phases.TALKS:
+			set_phase(Phases.DISCUSSION)
+		Phases.DISCUSSION:
+			set_phase(Phases.NOMINATIONS)
+		Phases.VOTING:
+			day.close_vote()
+		Phases.NOMINATIONS:
+			# An execution gets its own phase, or may end the game. Otherwise, go straight to night
+			day.end()
+			if self.phase == Phases.NOMINATIONS:
+				start_night()
+		Phases.EXECUTION:
+			start_night()
+
+
 ## Clears what lasts until nightfall, such as poison, and starts a new [Night]. On the first one,
-## evil learns each other. Doesn't change the phase.
+## evil learns each other.
 func start_night() -> void:
 	for p in players:
 		for status in Statuses.UNTIL_NIGHT:
 			remove_status(p, status)
 
 	night_number += 1
-	night = Night.new(night_number == 1)
-	if night_number == 1:
+	var is_first := night_number == 1
+	night = Night.new(is_first)
+
+	# The new night must be ready before anyone hears of it
+	set_phase(Phases.FIRST_NIGHT if is_first else Phases.NIGHT)
+	if is_first:
 		night.tell_evil()
 
 
-## Clears what lasts until dawn, the Monk's protection, and starts a new [Day]. Doesn't change
-## the phase.
+## Clears what lasts until dawn, the Monk's protection, starts a new [Day], and announces who died
+## (RULE-12).
 func end_night() -> void:
 	for p in players:
 		remove_status(p, Statuses.PROTECTED)
 
 	day = Day.new()
 	days.append(day)
+	set_phase(Phases.DAWN)
+
+	var dead: Array[StringName] = []
+	for p in night.deaths:
+		dead.append(p.id)
+	EventBus.night_deaths_announced.emit(dead)
 
 
 ## Ends the game with [param p_winner]. Only the first call counts.

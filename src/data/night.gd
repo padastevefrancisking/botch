@@ -9,6 +9,8 @@ const EVIL_INFO_PLAYERS := 7
 
 ## Who is awake right now, or null.
 var current: PlayerState
+## Who died tonight, in order.
+var deaths: Array[PlayerState] = []
 
 ## The roles that haven't had their turn yet, in order. Each is looked up when its turn comes, so
 ## whoever died tonight stays asleep, and a new Imp doesn't get a second turn.
@@ -32,7 +34,10 @@ func wake_next() -> void:
 ## Whether the player who is awake may pick [param targets]: the right number, all different, and
 ## all allowed by their ability.
 func can_pick(targets: Array[PlayerState]) -> bool:
-	if self.current == null or targets.size() != self.current.ability.target_count():
+	# The Storyteller may end the night, or the game, while someone is still awake
+	if self.current == null or not Phases.is_night(GameManager.phase):
+		return false
+	if targets.size() != self.current.ability.target_count():
 		return false
 
 	return targets.all(
