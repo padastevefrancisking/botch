@@ -13,6 +13,8 @@ var storyteller_id: StringName
 var members: Array[Member] = []
 ## The seats, in order. Only the host's copy has the roles.
 var game_setup := GameSetup.new()
+## How long each phase lasts, for every game in this room (ST-02).
+var phase_seconds: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplicate()
 ## Whether a game is going on. Nobody changes spots until it's over.
 var is_playing := false
 
@@ -171,6 +173,7 @@ func to_view() -> Dictionary:
 		"host": self.host_id,
 		"storyteller": self.storyteller_id,
 		"is_playing": self.is_playing,
+		"phase_seconds": self.phase_seconds,
 		"members": people,
 		"seats": self.game_setup.seats.map(func(s: Seat) -> StringName: return s.player_id),
 	}
@@ -182,6 +185,7 @@ func load_view(view: Dictionary) -> void:
 	self.host_id = view["host"]
 	self.storyteller_id = view["storyteller"]
 	self.is_playing = view["is_playing"]
+	self.phase_seconds.assign(view["phase_seconds"])
 
 	self.members.clear()
 	for entry: Dictionary in view["members"]:

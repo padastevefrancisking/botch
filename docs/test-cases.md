@@ -748,6 +748,8 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-10 | NET-07 | Roles are given out in the lobby | Nobody but the host's game has them | Pass |
 | IT-ROOM-11 | NET-05 | Join, sit, stand up or hand over the Storyteller role mid-game | A new person watches; the rest is refused | Pass |
 | IT-ROOM-12 | NET-07 | Clients look for each other | They only reach the host | Pass |
+| IT-ROOM-13 | ST-02 | Set a phase's length in the lobby, then play twice | Only the Storyteller may; both games use it, a new room doesn't | Pass |
+| IT-ROOM-14 | ST-02, NET-08 | The host leaves after lengths were set | The new host's game uses them | Pass |
 
 ### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
 
@@ -765,6 +767,8 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-10 | NET-04 | A hand raised as the vote closes | Whatever reaches the host first counts | Pass |
 | IT-REQ-11 | NET-04 | Someone the host never let in sends a request | Ignored | Pass |
 | IT-REQ-12 | ST-05 | Pause, extend and restart the timer | The timer follows | Pass |
+| IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
+| IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
 

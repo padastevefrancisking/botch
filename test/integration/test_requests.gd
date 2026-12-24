@@ -97,6 +97,7 @@ func test_it_req_04_net_04_players_cannot_do_the_storytellers_work() -> void:
 		RequestKinds.PAUSE_TIMER: {"is_paused": true},
 		RequestKinds.EXTEND_TIMER: {"seconds": 10},
 		RequestKinds.RESTART_TIMER: {},
+		RequestKinds.SET_PHASE_SECONDS: {"phase": Phases.DAWN, "seconds": 60},
 		RequestKinds.DECLARE_WINNER: {"winner": Winners.EVIL},
 		RequestKinds.START_GAME: {},
 		RequestKinds.ASSIGN_ROLE: {"member": _table.id(IMP), "role": Roles.CHEF},
@@ -106,6 +107,7 @@ func test_it_req_04_net_04_players_cannot_do_the_storytellers_work() -> void:
 	assert_eq(GameManager.phase, Phases.FIRST_NIGHT)
 	assert_eq(GameManager.winner, Winners.NONE)
 	assert_false(GameManager.timer.paused)
+	assert_eq(_table.host_room().phase_seconds, Phases.DEFAULT_SECONDS)
 
 
 func test_it_req_05_net_04_hosting_gives_no_extra_power() -> void:
@@ -218,3 +220,34 @@ func test_it_req_12_st_05_timer() -> void:
 	await _table.send(HOST, RequestKinds.RESTART_TIMER)
 	assert_false(GameManager.timer.paused)
 	assert_almost_eq(GameManager.timer.time_left, Phases.DEFAULT_SECONDS[GameManager.phase], 1.0)
+
+
+func test_it_req_13_st_02_phase_length_mid_game() -> void:
+	var before := GameManager.timer.time_left
+	var data := {"phase": GameManager.phase, "seconds": 20}
+	assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), OK)
+	assert_almost_eq(GameManager.timer.time_left, before, 1.0, "this phase goes on as it was")
+	await _table.send(HOST, RequestKinds.RESTART_TIMER)
+	assert_almost_eq(GameManager.timer.time_left, 20.0, 1.0)
+
+	# A phase that hasn't started yet
+	data = {"phase": Phases.DAWN, "seconds": 75.5}
+	await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_almost_eq(_table.view(MONK).time_left(), 75.5, 1.0)
+	assert_eq(_table.sides[MONK].room.phase_seconds[Phases.DAWN], 75.5, "everyone knows")
+
+
+func test_it_req_14_st_02_nonsense_phase_lengths() -> void:
+	var too_long := Phases.MAX_SECONDS + 1.0
+	for seconds: Variant in [null, "60", true, -5, 0, Phases.MIN_SECONDS - 1.0, too_long, NAN, INF]:
+		var data := {"phase": Phases.DAWN, "seconds": seconds}
+		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), BAD_REQUEST)
+	for phase: Variant in [null, 5, "", "PHASE_NAP", Phases.SETUP, Phases.GAME_OVER]:
+		var data := {"phase": phase, "seconds": 60}
+		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), BAD_REQUEST)
+	assert_eq(_table.host_room().phase_seconds, Phases.DEFAULT_SECONDS)
+
+	for seconds: float in [Phases.MIN_SECONDS, Phases.MAX_SECONDS]:
+		var data := {"phase": Phases.DAWN, "seconds": seconds}
+		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), OK)

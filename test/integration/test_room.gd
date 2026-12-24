@@ -171,3 +171,37 @@ func test_it_room_09_net_08_new_host_starts_a_game() -> void:
 	assert_eq(await _table.send(1, RequestKinds.START_GAME), RefuseReasons.NONE)
 	for side in range(2, 7):
 		assert_true(Roles.ALL.has(_table.view(side).role_id()))
+
+
+func test_it_room_13_st_02_phase_lengths_set_in_the_lobby() -> void:
+	await _table.open(5)
+	var data := {"phase": Phases.FIRST_NIGHT, "seconds": 90}
+	assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), RefuseReasons.NONE)
+	var other := await _table.send(1, RequestKinds.SET_PHASE_SECONDS, data)
+	assert_eq(other, RefuseReasons.NOT_ALLOWED)
+	assert_eq(_table.sides[1].room.phase_seconds[Phases.FIRST_NIGHT], 90.0)
+
+	# Every game in this room uses it, but not the next room
+	for i in 2:
+		await _table.send(HOST, RequestKinds.RANDOM_ROLES)
+		await _table.send(HOST, RequestKinds.START_GAME)
+		assert_almost_eq(GameManager.timer.time_left, 90.0, 1.0)
+		await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+		await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
+	assert_eq(GameManager.timer.durations, Phases.DEFAULT_SECONDS)
+	assert_eq(Room.new().phase_seconds, Phases.DEFAULT_SECONDS)
+
+
+func test_it_room_14_st_02_phase_lengths_survive_a_new_host() -> void:
+	var service := FakeService.new()
+	_table.new_transport = service.transport
+	await _table.open(6)
+	var data := {"phase": Phases.FIRST_NIGHT, "seconds": 90}
+	await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(1, [2, 3, 4, 5, 6])
+
+	await _table.send(1, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
+	await _table.send(1, RequestKinds.RANDOM_ROLES)
+	await _table.send(1, RequestKinds.START_GAME)
+	assert_almost_eq(_table.view(2).time_left(), 90.0, 1.0)

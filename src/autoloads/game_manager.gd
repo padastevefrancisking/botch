@@ -36,7 +36,7 @@ func _ready() -> void:
 	add_child(game_log)
 
 
-## Clears the game. The Storyteller's answers go back to the defaults.
+## Clears the game. The Storyteller's answers and the phase lengths go back to the defaults.
 func reset() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
@@ -46,6 +46,7 @@ func reset() -> void:
 	script_roles.clear()
 	phase = Phases.SETUP
 	timer.stop()
+	timer.durations = Phases.DEFAULT_SECONDS.duplicate()
 	game_log.clear()
 	night_number = 0
 	night = Night.new()

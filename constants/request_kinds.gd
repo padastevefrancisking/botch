@@ -18,6 +18,9 @@ const SHUFFLE_ROLES := &"REQUEST_SHUFFLE_ROLES"
 const RANDOM_ROLES := &"REQUEST_RANDOM_ROLES"
 const START_GAME := &"REQUEST_START_GAME"
 
+# In the lobby and in the game: the Storyteller
+const SET_PHASE_SECONDS := &"REQUEST_SET_PHASE_SECONDS"
+
 # In the game: players
 const NOMINATE := &"REQUEST_NOMINATE"
 const RAISE_HAND := &"REQUEST_RAISE_HAND"

@@ -25,6 +25,9 @@ const DEFAULT_SECONDS: Dictionary[StringName, float] = {
 	VOTING: 30.0,
 	EXECUTION: 30.0,
 }
+## The shortest and longest the Storyteller may make a phase (ST-02).
+const MIN_SECONDS := 5.0
+const MAX_SECONDS := 3600.0
 
 
 static func is_day(phase_id: StringName) -> bool:

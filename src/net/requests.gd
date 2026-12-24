@@ -10,13 +10,15 @@ const MAX_EXTRA_SECONDS := 600.0
 class Rule:
 	## Called with the sender, says whether they may ever send this.
 	var may_send: Callable
-	## Whether it's for the game or for the lobby.
+	## When it makes sense. At least one of them.
+	var in_lobby: bool
 	var in_game: bool
 	## Called with the sender and the data, returns a [RefuseReasons] id.
 	var run: Callable
 
-	func _init(p_may_send: Callable, p_in_game: bool, p_run: Callable) -> void:
+	func _init(p_may_send: Callable, p_in_lobby: bool, p_in_game: bool, p_run: Callable) -> void:
 		self.may_send = p_may_send
+		self.in_lobby = p_in_lobby
 		self.in_game = p_in_game
 		self.run = p_run
 
@@ -37,6 +39,8 @@ func _init(room: Room) -> void:
 	_in_lobby(RequestKinds.SHUFFLE_ROLES, _is_storyteller, _shuffle_roles)
 	_in_lobby(RequestKinds.RANDOM_ROLES, _is_storyteller, _random_roles)
 	_in_lobby(RequestKinds.START_GAME, _is_storyteller, _start_game)
+
+	_any_time(RequestKinds.SET_PHASE_SECONDS, _is_storyteller, _set_phase_seconds)
 
 	_in_game(RequestKinds.NOMINATE, _is_player, _nominate)
 	_in_game(RequestKinds.RAISE_HAND, _is_player, _raise_hand)
@@ -66,7 +70,7 @@ func handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 		return RefuseReasons.BAD_REQUEST
 	if not rule.may_send.call(sender):
 		return RefuseReasons.NOT_ALLOWED
-	if rule.in_game != _room.is_playing:
+	if not (rule.in_game if _room.is_playing else rule.in_lobby):
 		return RefuseReasons.NOT_NOW
 
 	# Without the Storyteller, all that can happen is that the host ends the game (NET-13)
@@ -83,11 +87,15 @@ func leave(member: Member) -> void:
 
 
 func _in_lobby(kind: StringName, may_send: Callable, run: Callable) -> void:
-	_rules[kind] = Rule.new(may_send, false, run)
+	_rules[kind] = Rule.new(may_send, true, false, run)
 
 
 func _in_game(kind: StringName, may_send: Callable, run: Callable) -> void:
-	_rules[kind] = Rule.new(may_send, true, run)
+	_rules[kind] = Rule.new(may_send, false, true, run)
+
+
+func _any_time(kind: StringName, may_send: Callable, run: Callable) -> void:
+	_rules[kind] = Rule.new(may_send, true, true, run)
 
 
 # Who may send it
@@ -181,7 +189,27 @@ func _start_game(_sender: Member, _data: Dictionary) -> StringName:
 
 	_room.is_playing = true
 	GameManager.start_from(_room.game_setup)
+	# The same dictionary, so the timer follows whatever the Storyteller changes mid-game
+	GameManager.timer.durations = _room.phase_seconds
 	GameManager.next_phase()
+	return RefuseReasons.NONE
+
+
+# In the lobby and in the game
+
+
+## Needs "phase", one that has a timer, and "seconds". The current phase keeps its time until its
+## timer is restarted.
+func _set_phase_seconds(_sender: Member, data: Dictionary) -> StringName:
+	var phase := _id(data, "phase")
+	var seconds: Variant = data.get("seconds")
+	if not Phases.DEFAULT_SECONDS.has(phase) or not (seconds is float or seconds is int):
+		return RefuseReasons.BAD_REQUEST
+	# Written this way round so that NAN is refused too
+	if not (seconds >= Phases.MIN_SECONDS and seconds <= Phases.MAX_SECONDS):
+		return RefuseReasons.BAD_REQUEST
+
+	_room.phase_seconds[phase] = float(seconds)
 	return RefuseReasons.NONE
 
 
