@@ -4,6 +4,8 @@ extends RefCounted
 ## Who is in the room, and where: the Storyteller, the seats, and everyone else watching. The host
 ## has the real one, and everyone else a copy made with [method load_view].
 
+## What others type to join.
+var code := ""
 var host_id: StringName
 ## Empty when nobody is the Storyteller.
 var storyteller_id: StringName
@@ -59,7 +61,7 @@ func can_sit() -> bool:
 ## Gives [param member] the last seat. Check [method can_sit] first.
 func sit(member: Member) -> void:
 	stand_up(member)
-	self.game_setup.add_seat(Seat.new(member.id, member.display_name, member.peer_id))
+	self.game_setup.add_seat(Seat.new(member.id, member.display_name))
 
 
 ## [param member] gives up their seat, or being the Storyteller, and watches instead.
@@ -123,6 +125,7 @@ func spectators() -> Array[Member]:
 func to_view() -> Dictionary:
 	var people := self.members.map(func(m: Member) -> Dictionary: return m.to_view())
 	return {
+		"code": self.code,
 		"host": self.host_id,
 		"storyteller": self.storyteller_id,
 		"is_playing": self.is_playing,
@@ -133,6 +136,7 @@ func to_view() -> Dictionary:
 
 ## Becomes a copy of the host's room, from its [method to_view].
 func load_view(view: Dictionary) -> void:
+	self.code = view["code"]
 	self.host_id = view["host"]
 	self.storyteller_id = view["storyteller"]
 	self.is_playing = view["is_playing"]
@@ -145,7 +149,7 @@ func load_view(view: Dictionary) -> void:
 
 	self.game_setup = GameSetup.new()
 	for id: StringName in view["seats"]:
-		self.game_setup.add_seat(Seat.new(id, member_by_id(id).display_name, 0))
+		self.game_setup.add_seat(Seat.new(id, member_by_id(id).display_name))
 
 
 ## [param wanted], or "Ana (2)" if there is already an Ana (NET-12).

@@ -15,7 +15,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	_table.close()
+	await _table.close()
 
 
 func test_it_conn_01_net_06_player_drops() -> void:

@@ -5,6 +5,10 @@ extends RefCounted
 
 ## Not refused.
 const NONE := &""
+## No open room has that code.
+const ROOM_NOT_FOUND := &"REFUSED_ROOM_NOT_FOUND"
+## The [Transport] couldn't open a room or reach it.
+const CONNECTION_FAILED := &"REFUSED_CONNECTION_FAILED"
 const NAME_EMPTY := &"REFUSED_NAME_EMPTY"
 const ROOM_FULL := &"REFUSED_ROOM_FULL"
 ## This person may never do that, such as a spectator voting.

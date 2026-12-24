@@ -46,6 +46,7 @@ given/when/then so they can become tests directly.
 order and introduces people to the host. It never sees names, roles or anything about the game. Most
 people then connect directly to the host. If a router blocks that, their traffic goes through a relay
 (TURN). This works on Windows and in the web build.
+The game only knows the `Transport` class, so another method can replace this one.
 
 **Known limit:** the host's computer knows every role, so a host who also plays could read them with a
 modified game. Only a server that isn't a player's computer would prevent that. The lobby warns

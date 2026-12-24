@@ -805,6 +805,17 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-CONN-16 | NET-14 | The room service drops mid-game | The game goes on | Not run |
 | IT-CONN-17 | NET-08 | Host and next host drop together mid-game | One new host, one lobby | Not run |
 
+### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LINK-01 | NET-03 | Play over another method (WebSocket) that takes a moment to open | Same game, same result | Pass |
+| IT-LINK-02 | NET-01 | Room is open | Everyone in it has the code | Pass |
+| IT-LINK-03 | NET-01 | Empty, nonsense and impossible codes, then the right one | "Room not found"; joins | Pass |
+| IT-LINK-04 | NET-03 | The method can't open or join a room | Refused with the reason; not in a room | Pass |
+| IT-LINK-05 | NET-12 | Host a room without a name | Refused; nothing left open | Pass |
+| IT-LINK-06 | NET-03 | Leave before the room has opened | It never opens | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -999,5 +1010,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Networking cases marked "Not run" (§1.8, §2.41 to §2.44 and §3.1) get their tests with the code. The
+Networking cases marked "Not run" (§1.8, §2.41 to §2.45 and §3.1) get their tests with the code. The
 lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.

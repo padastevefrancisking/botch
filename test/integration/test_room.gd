@@ -11,7 +11,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	_table.close()
+	await _table.close()
 
 
 func _member(side: int) -> Member:

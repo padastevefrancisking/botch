@@ -25,7 +25,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	_table.close()
+	await _table.close()
 
 
 func _target(side: int) -> Dictionary:
@@ -110,7 +110,7 @@ func test_it_req_04_net_04_players_cannot_do_the_storytellers_work() -> void:
 
 func test_it_req_05_net_04_hosting_gives_no_extra_power() -> void:
 	# P5 becomes the Storyteller of a new room, and the host plays
-	_table.close()
+	await _table.close()
 	_table.queue_free()
 	_table = add_child_autofree(OnlineTable.new())
 	await _table.open(5)

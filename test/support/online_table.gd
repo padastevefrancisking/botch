@@ -41,19 +41,17 @@ var refusals := []
 ## message.
 var seen: Array[Array] = []
 
-var _port := 0
+## Makes the [Transport] each side uses.
+var new_transport := func() -> Transport: return LocalTransport.new()
+
 var _echoes: Array[Echo] = []
 var _round := 0
 
 
 ## Opens a room hosted by "P0", then lets "P1", "P2"... join one at a time.
 func open(clients: int) -> void:
-	var peer := ENetMultiplayerPeer.new()
-	peer.set_bind_ip("127.0.0.1")
-	# Port 0 lets the system pick a free one, so test runs side by side don't clash
-	peer.create_server(0, 32)
-	_port = peer.host.get_local_port()
-	_add_side().host_room(peer, "P0")
+	_add_side().host_room(new_transport.call(), "P0")
+	await until(func() -> bool: return host_room().code != "")
 
 	for i in clients:
 		await join("P%d" % (i + 1))
@@ -63,11 +61,8 @@ func open(clients: int) -> void:
 func join(display_name: String) -> int:
 	var side := sides.size()
 	var network := _add_side()
-	var peer := ENetMultiplayerPeer.new()
-	peer.create_client("127.0.0.1", _port)
-	network.join_room(peer, display_name)
-
 	var before := refusals.size()
+	network.join_room(new_transport.call(), host_room().code, display_name)
 	await until(func() -> bool: return network.my_id != &"" or refusals.size() > before)
 	await settle()
 	return side
@@ -165,6 +160,8 @@ func close() -> void:
 		side.leave_room()
 		get_tree().set_multiplayer(null, side.get_parent().get_path())
 	GameManager.reset()
+	# What they left behind is freed at the end of the frame
+	await get_tree().process_frame
 
 
 func _add_side() -> NetworkScript:

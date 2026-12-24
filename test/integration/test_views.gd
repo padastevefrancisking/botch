@@ -29,7 +29,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	_table.close()
+	await _table.close()
 
 
 func _start(role_ids := ROLE_IDS) -> void:

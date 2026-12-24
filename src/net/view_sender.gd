@@ -12,7 +12,7 @@ class Sent:
 	var timer_version := 0
 
 
-## Long logs are sent in parts, to stay well within the size of one WebRTC message.
+## Long logs are sent in parts, to stay well within what one message may hold.
 const LOG_PART := 30
 
 var _room: Room

@@ -16,7 +16,7 @@ func before_each() -> void:
 	var game_setup := GameSetup.new()
 	var ids := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.CHEF]
 	for i in ids.size():
-		var seat := Seat.new(StringName("p%d" % i), "P%d" % i, i + 2)
+		var seat := Seat.new(StringName("p%d" % i), "P%d" % i)
 		game_setup.add_seat(seat)
 		game_setup.assign(seat, RoleDef.load_by_id(ids[i]))
 

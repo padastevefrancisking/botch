@@ -22,6 +22,7 @@ var view := GameView.new()
 var my_id: StringName
 
 var _name := ""
+var _transport: Transport
 # Only for the host
 var _requests: Requests
 var _views: ViewSender
@@ -34,34 +35,42 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 
-## Opens a room with us as the host. [param peer] must already be listening. Returns a
-## [RefuseReasons] id.
-func host_room(peer: MultiplayerPeer, display_name: String) -> StringName:
+## Opens a room with us as the host. Wait for [signal room_changed] or [signal refused]. The code
+## to share is then in [member room].
+func host_room(transport: Transport, display_name: String) -> void:
 	leave_room()
 
 	var me := Member.new(_new_id(), display_name, HOST_PEER)
 	var reason := room.join(me)
 	if reason != RefuseReasons.NONE:
-		return reason
+		transport.free()
+		_on_transport_failed(reason)
+		return
 
 	my_id = me.id
 	_requests = Requests.new(room)
 	_views = ViewSender.new(room)
-	_connect(peer)
-	room_changed.emit()
-	return RefuseReasons.NONE
+	_use(transport)
+	transport.host()
 
 
-## Asks the host behind [param peer] to let us in. Wait for [signal room_changed] or
+## Asks the host of the room called [param code] to let us in. Wait for [signal room_changed] or
 ## [signal refused].
-func join_room(peer: MultiplayerPeer, display_name: String) -> void:
+func join_room(transport: Transport, code: String, display_name: String) -> void:
 	leave_room()
 	_name = display_name
-	_connect(peer)
+	_use(transport)
+	transport.join(code)
 
 
 ## Closes our connection. Does nothing if we aren't in a room.
 func leave_room() -> void:
+	if _transport != null:
+		# Out of the tree at once, so it can't open anything after we left
+		remove_child(_transport)
+		_transport.queue_free()
+		_transport = null
+
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -83,10 +92,11 @@ func request(kind: StringName, data := {}) -> void:
 		_receive_request.rpc_id(HOST_PEER, kind, data)
 
 
-func _connect(peer: MultiplayerPeer) -> void:
-	# Off, so people can't list or message each other through the host. Must be set before connecting
-	(multiplayer as SceneMultiplayer).server_relay = false
-	multiplayer.multiplayer_peer = peer
+func _use(transport: Transport) -> void:
+	_transport = transport
+	add_child(transport)
+	transport.opened.connect(_on_transport_opened)
+	transport.failed.connect(_on_transport_failed)
 
 
 func _forget_room() -> void:
@@ -183,6 +193,21 @@ func _receive_news(news: Dictionary) -> void:
 @rpc("authority", "reliable")
 func _receive_refusal(kind: StringName, reason: StringName) -> void:
 	refused.emit(kind, reason)
+
+
+func _on_transport_opened(peer: MultiplayerPeer) -> void:
+	# Off, so people can't list or message each other through the host. Must be set before connecting
+	(multiplayer as SceneMultiplayer).server_relay = false
+	multiplayer.multiplayer_peer = peer
+
+	if is_host():
+		room.code = _transport.code
+		room_changed.emit()
+
+
+func _on_transport_failed(reason: StringName) -> void:
+	leave_room()
+	refused.emit(&"", reason)
 
 
 func _on_connected_to_server() -> void:

@@ -63,7 +63,7 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 	script_roles = p_script_roles if not p_script_roles.is_empty() else RoleDef.load_all()
 
 	for i in roles.size():
-		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i], i + 2))
+		add_player(PlayerState.new(StringName("p%d" % i), "P%d" % i, i, roles[i]))
 
 
 ## Starts the game the Storyteller put together, with the real players. Check
@@ -74,7 +74,7 @@ func start_from(game_setup: GameSetup) -> void:
 
 	for i in game_setup.seats.size():
 		var seat := game_setup.seats[i]
-		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role, seat.peer_id))
+		add_player(PlayerState.new(seat.player_id, seat.display_name, i, seat.role))
 
 
 ## Lets each role make its choices before the first night, such as the red herring.
@@ -112,13 +112,6 @@ func _give_ability(player: PlayerState) -> void:
 func player_by_id(p_id: StringName) -> PlayerState:
 	for p in players:
 		if p.id == p_id:
-			return p
-	return null
-
-
-func player_by_peer(peer_id: int) -> PlayerState:
-	for p in players:
-		if p.peer_id == peer_id:
 			return p
 	return null
 
