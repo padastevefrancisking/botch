@@ -1,5 +1,5 @@
 class_name YesNoInfo
-extends Info
+extends RevealInfo
 
 ## "Is any of [member among] the [member reveal]?" Built by [YesNoForm].
 

@@ -1,5 +1,5 @@
 class_name OneOfInfo
-extends Info
+extends RevealInfo
 
 ## "One of [member among] is the [member reveal]." Built by [OneOfForm].
 

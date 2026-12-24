@@ -1,5 +1,5 @@
 class_name PairInfo
-extends Info
+extends RevealInfo
 
 ## "There are [member count] pairs of neighbours who are both [member reveal]." Built by [PairForm].
 

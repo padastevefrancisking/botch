@@ -4,12 +4,10 @@ extends RefCounted
 ## A finished message for one player. An [InfoForm] decides what it says.
 
 var receiver: PlayerState
-var reveal: Reveal
 
 
-func _init(p_receiver: PlayerState, p_reveal: Reveal) -> void:
+func _init(p_receiver: PlayerState) -> void:
 	self.receiver = p_receiver
-	self.reveal = p_reveal
 
 
 @abstract func kind() -> StringName
@@ -17,12 +15,7 @@ func _init(p_receiver: PlayerState, p_reveal: Reveal) -> void:
 
 ## What the receiver's machine gets: ids and numbers only. Shapes add their own.
 func to_view() -> Dictionary:
-	return {
-		"kind": self.kind(),
-		"receiver": self.receiver.id,
-		"reveal_kind": self.reveal.kind(),
-		"reveal_id": self.reveal.id()
-	}
+	return {"kind": self.kind(), "receiver": self.receiver.id}
 
 
 static func _player_ids(among: Array[PlayerState]) -> Array[StringName]:

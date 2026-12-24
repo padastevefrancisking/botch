@@ -1,5 +1,5 @@
 class_name IdentityInfo
-extends Info
+extends RevealInfo
 
 ## "[member subject] is the [member reveal]." Built by [IdentityForm].
 

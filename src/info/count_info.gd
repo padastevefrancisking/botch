@@ -1,5 +1,5 @@
 class_name CountInfo
-extends Info
+extends RevealInfo
 ## "N of these players are <reveal>". An empty [member among] means everyone in play.
 
 var count: int
