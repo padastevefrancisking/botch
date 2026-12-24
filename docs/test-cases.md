@@ -617,12 +617,17 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves; no Scarlet Woman | Good wins at once | Pending |
-| IT-DEPART-02 | Poisoner | Poison ends | The Poisoner leaves | Their target is healthy | Pending |
-| IT-DEPART-03 | RULE-40 | Not a death | A player leaves | Undertaker, Ravenkeeper and Saint don't react | Pending |
-| IT-DEPART-04 | RULE-40, Scarlet Woman | Takes over | 5 alive with the Scarlet Woman and another Minion; the Imp leaves | Scarlet Woman is the Imp; the game goes on | Pending |
-| IT-DEPART-05 | RULE-40, Scarlet Woman | Too few alive | 4 alive; the Imp leaves | Good wins | Pending |
-| IT-DEPART-06 | RULE-30, RULE-40 | Other Minions don't | 5 alive with a Poisoner, no Scarlet Woman; the Imp leaves | Good wins; the Poisoner stays | Pending |
+| IT-DEPART-01 | RULE-40 | Demon leaves | The Imp leaves; no Scarlet Woman | Good wins at once | Pass |
+| IT-DEPART-02 | Poisoner | Poison ends | The Poisoner leaves | Their target is healthy | Pass |
+| IT-DEPART-03 | RULE-40 | Not a death | A player leaves | Undertaker, Ravenkeeper and Saint don't react | Pass |
+| IT-DEPART-04 | RULE-40, Scarlet Woman | Takes over | 5 alive with the Scarlet Woman and another Minion; the Imp leaves | Scarlet Woman is the Imp; the game goes on | Pass |
+| IT-DEPART-05 | RULE-40, Scarlet Woman | Too few alive | 4 alive; the Imp leaves | Good wins | Pass |
+| IT-DEPART-06 | RULE-30, RULE-40 | Other Minions don't | 5 alive with a Poisoner, no Scarlet Woman; the Imp leaves | Good wins; the Poisoner stays | Pass |
+| IT-DEPART-07 | RULE-40 | Dead Imp leaves | The Imp kills themselves and the Poisoner takes over; the old Imp leaves | No second Imp | Pass |
+| IT-DEPART-08 | RULE-31, RULE-40 | Evil wins | 3 alive; someone other than the Imp leaves | Evil wins | Pass |
+| IT-DEPART-09 | RULE-40 | After the game | Evil has won; the Imp leaves | Evil still wins; nobody is told they're the Imp | Pass |
+| IT-DEPART-10 | RULE-40 | On the block | The Saint is on the block and leaves; the day ends | Nobody is executed; the game goes on | Pass |
+| IT-DEPART-11 | RULE-40 | Awake at night | The Poisoner leaves while awake, then picks | No poison; the next player wakes | Pass |
 
 ### 2.36 Role files (`src/data/roles`): `test/integration/test_role_files.gd`
 
@@ -844,4 +849,4 @@ what isn't built, same setup.
 ### Not covered yet
 
 Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
-built yet in the rules has pending tests: §2.35 and E2E-GAME-01.
+built yet in the rules has a pending test: E2E-GAME-01.

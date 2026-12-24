@@ -188,6 +188,22 @@ func execute(player: PlayerState) -> void:
 	self.kill(player, null, DeathCauses.EXECUTION)
 
 
+## [param player] leaves the game for good, such as by disconnecting. It isn't a death, so abilities
+## that react to deaths don't notice (RULE-40).
+func depart(player: PlayerState) -> void:
+	# People leaving after the game don't change how it ended
+	if player.departed or self.winner != Winners.NONE:
+		return
+
+	# The Scarlet Woman may take over here, before the win check
+	player.departed = true
+	EventBus.player_departed.emit(player.id)
+
+	# Ends what their ability was still doing, such as the Poisoner's poison
+	player.ability.stop_listening()
+	check_win()
+
+
 ## [param player] publicly claims to use a day ability on [param target], such as the Slayer's
 ## shot. Anyone may claim it, so everyone hears about it whether or not it's a bluff.
 func claim_day_ability(player: PlayerState, target: PlayerState) -> void:

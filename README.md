@@ -13,8 +13,8 @@ In development, and not playable yet.
 | Part | State |
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
-| Setup, nights, nominations, voting, information and win rules | Done |
-| Players leaving, moving between phases | Not built (pending tests) |
+| Setup, nights, nominations, voting, information, players leaving and win rules | Done |
+| Moving between phases | Not built (pending test) |
 | Lobby, networking, movement, voice, screens | Not built |
 
 ## Docs
