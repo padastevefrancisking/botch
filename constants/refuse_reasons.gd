@@ -9,6 +9,8 @@ const NONE := &""
 const ROOM_NOT_FOUND := &"REFUSED_ROOM_NOT_FOUND"
 ## The [Transport] couldn't open a room or reach it.
 const CONNECTION_FAILED := &"REFUSED_CONNECTION_FAILED"
+## Our game is older or newer than theirs (NET-10).
+const WRONG_VERSION := &"REFUSED_WRONG_VERSION"
 const NAME_EMPTY := &"REFUSED_NAME_EMPTY"
 const ROOM_FULL := &"REFUSED_ROOM_FULL"
 ## This person may never do that, such as a spectator voting.

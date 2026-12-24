@@ -45,7 +45,7 @@ given/when/then so they can become tests directly.
 **How people connect:** a small **room service** on Cloudflare maps a code to a room, keeps the join
 order and introduces people to the host. It never sees names, roles or anything about the game. Most
 people then connect directly to the host. If a router blocks that, their traffic goes through a relay
-(TURN). This works on Windows and in the web build.
+(TURN). It's made for Windows, Linux and the web build.
 The game only knows the `Transport` class, so another method can replace this one.
 
 **Known limit:** the host's computer knows every role, so a host who also plays could read them with a

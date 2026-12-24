@@ -121,26 +121,30 @@ BotC Baron: two extra Outsiders at setup, each replacing a Townsfolk. Nothing de
 
 ### 1.8 Room service (`server/room-service/room.js`): `server/room-service/test/`
 
-Run with Node's own test runner, not GUT.
+Run with Node's own test runner, not GUT: `npm test` in `server/room-service`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| UT-ROOM-01 | NET-02 | Make 1,000 codes | 6 characters, no `0 O 1 I L` | Not run |
-| UT-ROOM-02 | NET-02 | The new code is already in use | Another is made | Not run |
-| UT-ROOM-03 | NET-01 | Join with lowercase letters and spaces | Joins | Not run |
-| UT-ROOM-04 | NET-01 | Unknown or closed code | "Room not found" | Not run |
-| UT-ROOM-05 | NET-09 | 27th person | "Room is full" | Not run |
-| UT-ROOM-06 | NET-10 | Different version | Refused with the reason | Not run |
-| UT-ROOM-07 | NET-08 | Host presses Leave | Next in join order is host at once, same code | Not run |
-| UT-ROOM-08 | NET-08 | Host drops, back within 20 s | Still host | Not run |
-| UT-ROOM-09 | NET-08 | Host drops for longer | Next in join order is host; the old host returns as an ordinary member | Not run |
-| UT-ROOM-10 | NET-08 | The next person has dropped too | Skipped | Not run |
-| UT-ROOM-11 | NET-08 | Two hosts leave one after the other | The third person is host | Not run |
-| UT-ROOM-12 | NET-08 | Someone leaves and joins again | They go to the back of the order | Not run |
-| UT-ROOM-13 | NET-11 | Return with the right secret, and a wrong one | Same person; refused | Not run |
-| UT-ROOM-14 | NET-11 | Return while the old connection still looks open | The new one replaces it, one person | Not run |
-| UT-ROOM-15 | NET-07 | An introduction to someone in another room, or claiming another sender | Not delivered; the real sender is used | Not run |
-| UT-ROOM-16 | NET-15 | Everyone gone for a minute, and someone back just before | Closed; stays open | Not run |
+| UT-ROOM-01 | NET-02 | Make 1,000 codes | 6 characters, no `0 O 1 I L` | Pass |
+| UT-ROOM-02 | NET-02 | The new code is already in use | Another is made | Pass |
+| UT-ROOM-03 | NET-01 | Join with lowercase letters and spaces | Joins | Pass |
+| UT-ROOM-04 | NET-01 | Unknown or closed code | "Room not found" | Pass |
+| UT-ROOM-05 | NET-09 | 27th person | "Room is full" | Pass |
+| UT-ROOM-06 | NET-10 | Different version | Refused with the reason | Pass |
+| UT-ROOM-07 | NET-08 | Host presses Leave | Next in join order is host at once, same code | Pass |
+| UT-ROOM-08 | NET-08 | Host drops, back within 20 s | Still host | Pass |
+| UT-ROOM-09 | NET-08 | Host drops for longer | Next in join order is host; the old host returns as an ordinary member | Pass |
+| UT-ROOM-10 | NET-08 | The next person has dropped too | Skipped | Pass |
+| UT-ROOM-11 | NET-08 | Two hosts leave one after the other | The third person is host | Pass |
+| UT-ROOM-12 | NET-08 | Someone leaves and joins again | They go to the back of the order | Pass |
+| UT-ROOM-13 | NET-11 | Return with the right identity, and a wrong one | Same person and place in line; a new person | Pass |
+| UT-ROOM-14 | NET-11 | Return while the old connection still looks open | The new one replaces it, one person | Pass |
+| UT-ROOM-15 | NET-07 | An introduction to someone in another room, or claiming another sender | Not delivered; the real sender is used | Pass |
+| UT-ROOM-16 | NET-15 | Everyone gone for a minute, and someone back just before | Closed; stays open | Pass |
+| UT-ROOM-17 | NET-08 | The host's computer loses power, so their connection still looks open | A new host 20 s after they were last heard | Pass |
+| UT-ROOM-18 | NET-08 | The host restarts their game, with others there and alone | The next person hosts; alone, they host again | Pass |
+| UT-ROOM-19 | NET-14 | The service was down, and the host is the last to be back | Still host, and the game goes on | Pass |
+| UT-ROOM-20 | NET-07 | Broken, empty and huge messages | Ignored | Pass |
 
 ---
 
@@ -835,13 +839,20 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Undertaker, 4 Chef.
 | E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | First night; day 1: execute the Imp | `game_over(GOOD)` emitted, phase is GAME_OVER | Pass |
 | E2E-GAME-02 | RULE-23, RULE-24, RULE-31 | Evil wins at night | Day 1: execute the Chef. Night 2: the poisoned Monk fails to save the Undertaker. Day 2: too few votes. Night 3: the Imp kills the Monk | `game_over(EVIL)` emitted, phase is GAME_OVER | Pass |
 
-### 3.1 Online games: `test/e2e/test_network_game.gd`
+### 3.1 Online games: `test/e2e/test_network_game.gd`, `test_webrtc.gd`
+
+E2E-NET-03 to 07 use real WebRTC and the real room service, which the test starts on this computer.
+They need Node.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
 | E2E-NET-01 | NET-04, NET-07 | A game with 5 clients and a Storyteller, using only requests | Ends with the right winner in every view | Pass |
 | E2E-NET-02 | NET-08 | The host leaves mid-game, then a second game is played | The second game finishes | Pass |
-| E2E-NET-03 | NET-03 | Two connections over real WebRTC on one computer | They connect and exchange a request and a view | Not run |
+| E2E-NET-03 | NET-03 | A game with 5 clients over real WebRTC on one computer | Ends with the right winner in every view | Pass |
+| E2E-NET-04 | NET-08 | The host leaves over WebRTC, then someone new joins | The next person hosts, same code | Pass |
+| E2E-NET-05 | NET-11 | A player drops and returns over WebRTC | Same seat and role | Pass |
+| E2E-NET-06 | NET-14 | The room service stops mid-game, then someone new tries to join | The game goes on; the new person is refused | Pass |
+| E2E-NET-07 | NET-01, NET-10 | Wrong codes, and an older version of the game | Refused, each with its reason | Pass |
 
 By hand: two computers on different networks, one with the direct route blocked so it uses the
 relay; and the web build together with the Windows build.
@@ -1017,5 +1028,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Networking cases marked "Not run" (§1.8 and §3.1) get their tests with the code. The
+The checks by hand in §3.1 need the room service online. The
 lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.

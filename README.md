@@ -14,7 +14,7 @@ In development, and not playable yet.
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
-| Networking | In progress: games, returning and changing host work over a local connection, not online yet |
+| Networking | In progress: works on one computer over real WebRTC. The room service still has to be put online, see [its steps](server/room-service/README.md) |
 | Lobby, movement, voice, screens | Not built |
 
 ## Docs
@@ -39,6 +39,7 @@ In development, and not playable yet.
 | `src/queries/` | Questions abilities can change the answer to, such as who may vote |
 | `src/info/` | What players are told, and the forms the Storyteller fills in (`forms/`) |
 | `src/reveals/` | What an ability sees about a player: role, team or alignment |
+| `server/room-service/` | The small online service that turns room codes into rooms |
 | `scenes/`, `assets/` | Maps, art and sound |
 | `test/unit/` | Rules on their own, without the autoloads |
 | `test/integration/` | Abilities and rules through `GameManager` and `EventBus` |
@@ -57,6 +58,9 @@ godot --headless -s addons/gut/gut_cmdln.gd
 To run one layer, add `-gdir=res://test/unit`. After adding a new `class_name`, run
 `godot --headless --import` first.
 
+The online e2e tests also need [Node](https://nodejs.org) 18 or newer. The room service has its own
+tests: run `npm test` in `server/room-service`.
+
 A pending test is for something that isn't built yet. It's reported without failing.
 
 CI also checks the code style:
@@ -72,7 +76,7 @@ gdformat --check src test constants
 1. Open an issue. Its acceptance criteria become your tests.
 2. Branch from `develop`: `feat/short-name`, `fix/short-name` or `docs/short-name`.
 3. Red: write a failing test named after its case and rule. Green: make it pass. Refactor. Commit.
-4. Open a PR into `develop`. CI runs the lint checks and all three test layers.
+4. Open a PR into `develop`. CI runs the lint checks and all three test layers, and the room service's tests.
 5. Merge when it's green.
 
 ## Releases

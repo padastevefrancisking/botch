@@ -156,6 +156,7 @@ func _start_as(display_name: String, secret: String) -> void:
 
 func _use(transport: Transport) -> void:
 	_transport = transport
+	transport.identity = ("room service:" + _secret).sha256_text()
 	add_child(transport)
 	transport.opened.connect(_on_transport_opened)
 	transport.failed.connect(_on_transport_failed)

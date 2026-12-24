@@ -15,6 +15,9 @@ signal opened(peer: MultiplayerPeer, is_host: bool)
 ## It didn't work, and won't by itself. [param reason] is a [RefuseReasons] id.
 signal failed(reason: StringName)
 
+## Shows a room service that we're the same person after our connection dropped. It isn't the secret
+## the host knows us by, so the service can't pretend to be us. [code]Network[/code] sets it.
+var identity := ""
 ## What others type to join. Set it before the host's [signal opened].
 var code := ""
 
