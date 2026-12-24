@@ -1,6 +1,6 @@
 # Botch: System Requirements
 
-Status: **v0.2**. Covers everything outside the game rules: networking, the lobby,
+Status: **v0.3**. Covers everything outside the game rules: networking, the lobby,
 the Storyteller's tools, movement and proximity voice. The game rules are in [rules.md](rules.md).
 
 Each requirement has an ID. Reference it in issues, branch names and test names
@@ -14,27 +14,42 @@ given/when/then so they can become tests directly.
 | ID | Requirement |
 | --- | --- |
 | NET-01 | One player **hosts** a room. Everyone else joins it with a **room code**. |
-| NET-02 | A room code is short (6 characters, letters and digits, no look-alikes such as `0/O` or `1/I`) and unique among open rooms. |
-| NET-03 | Connections are **peer-to-peer**, with the host's game acting as the authority for game state (host-authoritative). |
-| NET-04 | The host's copy of the game decides every rules outcome. Clients send requests (move, nominate, vote, use ability), and the host accepts or rejects them. |
-| NET-05 | A player who joins a room **after the game has started** joins as a **spectator**. |
-| NET-06 | When a player **disconnects mid-game**, they become Departed and win conditions are re-checked immediately (`RULE-40`). |
-| NET-07 | A client only ever receives information that player is allowed to know. Other players' roles, night actions and Grimoire notes are never sent to them, unless an ability shows it (e.g. the Spy sees the Grimoire). |
-| NET-08 | If the **host** disconnects, the game ends for everyone and players are told why. (Host migration is out of scope for v1.) |
-| NET-09 | Room size: up to 15 players + 1 Storyteller + spectators (spectator limit: 10, adjustable). |
+| NET-02 | A room code is short (6 characters, letters and digits, no look-alikes: `0/O` or `1/I/L`) and unique among open rooms. |
+| NET-03 | Connections are **peer-to-peer** over WebRTC. Everyone connects to the host's game, which is the authority for game state (host-authoritative). |
+| NET-04 | The host's copy of the game decides every rules outcome. Clients send requests (move, nominate, vote, use ability), and the host accepts or refuses them. The host knows who sent a request from the connection it came through, never from what the request says. |
+| NET-05 | A person who joins a room **after the game has started** joins as a **spectator**. Spectators only receive what everyone may know. |
+| NET-06 | When a player's **connection drops mid-game**, their seat is held and everyone sees that they are reconnecting. They become Departed when the Storyteller marks them as gone, or at once if they choose to leave (`RULE-40`). |
+| NET-07 | A client only ever receives information that player is allowed to know. Other players' roles, night actions and Grimoire notes are never sent to them, unless an ability shows it (e.g. the Spy sees the Grimoire). Only the Storyteller receives everything. |
+| NET-08 | The **room outlives its host**. When the host leaves, or their connection has been gone for **20 seconds**, the earliest person to have joined who is still connected becomes the host, and the code stays the same. In the lobby everyone keeps their spot, but roles already given out are cleared. A game in progress **ends with no winner**, and everyone returns to the lobby and is told why. If the old host comes back, they join as an ordinary person. |
+| NET-09 | Room size: up to 15 players + 1 Storyteller + spectators (spectator limit: 10, adjustable). When every seat is taken, the next person joins as a spectator. |
+| NET-10 | Everyone in a room runs the **same version** of the game. Anyone else is refused, with the reason. |
+| NET-11 | A person whose connection dropped can **return as themselves**, even after restarting the game, using a secret saved on their computer. They get back what they already knew: their role, their private info and the public log. A player marked as gone returns as a spectator. |
+| NET-12 | Everyone has a **name**. An empty one is refused, and a second "Ana" becomes "Ana (2)". |
+| NET-13 | If the **Storyteller's connection drops** while the host is still there, the game pauses: the timer stops and requests are refused. The host can wait, or end the game with no winner. |
+| NET-14 | If the **room service** goes down, a game in progress goes on. Nobody can join or return until it's back. |
+| NET-15 | A room closes **one minute** after the last person is gone. |
 
 **Acceptance**
 - Given a room is open, when a player enters its code, then they join the lobby.
 - Given an invalid or closed code, when a player enters it, then they see "Room not found" and stay on the join screen.
+- Given a full room, when another person joins, then they see "Room is full".
+- Given the host leaves the lobby, then the next person in join order is the host and the code still works.
+- Given the host leaves mid-game, then everyone is in the lobby with a new host and knows why.
 - Given a game in progress, when a new player joins, then they are a spectator and are not seated.
-- Given a game in progress, when a seated player disconnects, then they are marked Departed and win conditions are checked.
-- Given the Demon disconnects while the Scarlet Woman can take over, then they become the Demon and the game goes on (`RULE-40`).
-- Given any client, when it receives game state, then it contains no role of any other living player (except evil players learning each other, `RULE-10`, and what an ability shows, such as the Spy's).
+- Given a game in progress, when a player's connection drops, then they are still in the game and their seat is held.
+- Given a player's connection dropped, when they return, then they have the same seat, role and private info.
+- Given a player's connection dropped, when the Storyteller marks them as gone, then they are Departed and win conditions are checked.
+- Given the Demon leaves while the Scarlet Woman can take over, then the Scarlet Woman becomes the Demon and the game goes on (`RULE-40`).
+- Given any client except the Storyteller's, when it receives game state, then it contains no role of any other living player (except evil players learning each other, `RULE-10`, and what an ability shows, such as the Spy's).
 
-**Constraint to plan for:** across the internet, direct peer-to-peer usually needs help getting
-through home routers (NAT). Room codes also need a small service that maps a code to the host.
-Choosing that service (e.g. a WebRTC signalling server, or a relay) is a design decision for later.
-It affects whether the web build on GitHub Pages can join games.
+**How people connect:** a small **room service** on Cloudflare maps a code to a room, keeps the join
+order and introduces people to the host. It never sees names, roles or anything about the game. Most
+people then connect directly to the host. If a router blocks that, their traffic goes through a relay
+(TURN). This works on Windows and in the web build.
+
+**Known limit:** the host's computer knows every role, so a host who also plays could read them with a
+modified game. Only a server that isn't a player's computer would prevent that. The lobby warns
+everyone instead (`LOB-02`).
 
 ---
 
@@ -43,7 +58,7 @@ It affects whether the web build on GitHub Pages can join games.
 | ID | Requirement |
 | --- | --- |
 | LOB-01 | The lobby shows the room code, seated players, the Storyteller and spectators. |
-| LOB-02 | The host is the **Storyteller** by default and can hand the role to another person in the lobby. The Storyteller is not a player. |
+| LOB-02 | The person who creates the room is the **host** and the **Storyteller**. The host can hand the Storyteller role to another person in the lobby and stays the host, and can then take a seat: everyone is warned that the host's computer knows every role. The Storyteller is not a player. If the Storyteller leaves the lobby, or the host who was the Storyteller does, the spot is empty and the game can't start until the host gives it to someone. |
 | LOB-03 | The Start button is disabled while there are fewer than **5** or more than **15** players, with a message saying why (`RULE-01`). |
 | LOB-04 | The Storyteller seats the players and gives each one a role. The UI shows the required team counts for the current player count (`RULE-03`). They update at once when a player joins or leaves, or when a setup modifier such as the Baron is given out or taken back (`RULE-07`). The game can't start until they match. |
 | LOB-05 | No two players can have the same role (`RULE-04`). Giving a player a role that someone else has swaps the two. |
@@ -139,7 +154,8 @@ It affects whether the web build on GitHub Pages can join games.
 
 ## 6. Out of scope for v1
 
-- Host migration when the host leaves (`NET-08`).
+- Continuing a game after its host leaves (`NET-08`). The room stays, the game doesn't.
+- Room passwords.
 - Text chat (could come later for accessibility).
 - Custom role scripts or role editors.
 - Matchmaking with strangers. v1 is room codes only.

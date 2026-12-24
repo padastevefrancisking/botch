@@ -119,6 +119,29 @@ BotC Baron: two extra Outsiders at setup, each replacing a Townsfolk. Nothing de
 | UT-BARON-01 | RULE-07 | Asked at setup | Ask the Baron without an owner; ask the Imp | 2; 0 | Pass |
 | UT-BARON-02 | RULE-07 | Enough Townsfolk | Take 2 Townsfolk from every row of the table | At least 1 left | Pass |
 
+### 1.8 Room service (`server/room-service/room.js`): `server/room-service/test/`
+
+Run with Node's own test runner, not GUT.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| UT-ROOM-01 | NET-02 | Make 1,000 codes | 6 characters, no `0 O 1 I L` | Not run |
+| UT-ROOM-02 | NET-02 | The new code is already in use | Another is made | Not run |
+| UT-ROOM-03 | NET-01 | Join with lowercase letters and spaces | Joins | Not run |
+| UT-ROOM-04 | NET-01 | Unknown or closed code | "Room not found" | Not run |
+| UT-ROOM-05 | NET-09 | 27th person | "Room is full" | Not run |
+| UT-ROOM-06 | NET-10 | Different version | Refused with the reason | Not run |
+| UT-ROOM-07 | NET-08 | Host presses Leave | Next in join order is host at once, same code | Not run |
+| UT-ROOM-08 | NET-08 | Host drops, back within 20 s | Still host | Not run |
+| UT-ROOM-09 | NET-08 | Host drops for longer | Next in join order is host; the old host returns as an ordinary member | Not run |
+| UT-ROOM-10 | NET-08 | The next person has dropped too | Skipped | Not run |
+| UT-ROOM-11 | NET-08 | Two hosts leave one after the other | The third person is host | Not run |
+| UT-ROOM-12 | NET-08 | Someone leaves and joins again | They go to the back of the order | Not run |
+| UT-ROOM-13 | NET-11 | Return with the right secret, and a wrong one | Same person; refused | Not run |
+| UT-ROOM-14 | NET-11 | Return while the old connection still looks open | The new one replaces it, one person | Not run |
+| UT-ROOM-15 | NET-07 | An introduction to someone in another room, or claiming another sender | Not delivered; the real sender is used | Not run |
+| UT-ROOM-16 | NET-15 | Everyone gone for a minute, and someone back just before | Closed; stays open | Not run |
+
 ---
 
 ## 2. Integration tests (`test/integration`)
@@ -702,6 +725,78 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Slayer, 4 Chef, 5 Recluse, 6 Saint, 7 Drunk.
 | IT-LOG-08 | RULE-41 | Ended by hand | Declare good, then evil | Good wins; logged once | Pass |
 | IT-LOG-09 | ST-10 | New game | Reset | An empty log; the last one is still readable | Pass |
 
+### 2.41 People and spots in a room (`Room`): `test/integration/test_room.gd`
+
+A host and several clients run in one test process, connected over localhost. Only the host uses
+`GameManager`.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-ROOM-01 | LOB-02 | Room is created | The creator is host and Storyteller | Not run |
+| IT-ROOM-02 | NET-09 | 16th player | Joins as a spectator | Not run |
+| IT-ROOM-03 | NET-12 | Same name, and an empty name | "Name (2)"; refused | Not run |
+| IT-ROOM-04 | LOB-02 | Hand over the Storyteller role, then the host takes a seat | Host stays host; everyone gets the warning | Not run |
+| IT-ROOM-05 | LOB-02 | Someone other than the host hands over the role | Refused | Not run |
+| IT-ROOM-06 | LOB-02 | The Storyteller leaves the lobby | Spot empty, can't start | Not run |
+| IT-ROOM-07 | NET-08 | Host leaves the lobby | Same people, spots and seat order; roles cleared | Not run |
+| IT-ROOM-08 | LOB-04 | A player leaves during setup | Seat removed, needed counts change | Not run |
+| IT-ROOM-09 | NET-08 | The new host starts a game | Works, and everyone gets their role | Not run |
+
+### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-REQ-01 | NET-04 | Nominate, vote, pick and claim, each allowed | Happens on the host | Not run |
+| IT-REQ-02 | NET-04 | The same, in the wrong phase | Refused with a reason; nothing changes | Not run |
+| IT-REQ-03 | NET-04 | A client pretends to be another player | The real sender is used | Not run |
+| IT-REQ-04 | NET-04 | A player sends a Storyteller request (next phase, end game) | Refused | Not run |
+| IT-REQ-05 | NET-04 | A host who is a player, not the Storyteller, sends one | Refused | Not run |
+| IT-REQ-06 | NET-05 | A spectator nominates or votes | Refused | Not run |
+| IT-REQ-07 | NET-07 | A sleeping player sends a night pick | Refused, without saying who is awake | Not run |
+| IT-REQ-08 | NET-04 | Unknown id, wrong type, missing or huge data | Refused, no errors | Not run |
+| IT-REQ-09 | NET-04 | The same nomination sent twice | Counts once | Not run |
+| IT-REQ-10 | NET-04 | A hand raised as the vote closes | Whatever reaches the host first counts | Not run |
+
+### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-VIEW-01 | NET-07 | Search everything sent to each player in a full game | No other player's role, status or night action before the end | Not run |
+| IT-VIEW-02 | RULE-08 | The Drunk | Sees the shown role; "Drunk" is never sent | Not run |
+| IT-VIEW-03 | RULE-12 | Death at night | Not sent to players until dawn, even to the victim; the Storyteller sees it | Not run |
+| IT-VIEW-04 | NET-07 | Private info | Reaches only its receiver and the Storyteller | Not run |
+| IT-VIEW-05 | NET-07 | False info while poisoned | Nothing sent says it may be false | Not run |
+| IT-VIEW-06 | RULE-10 | Evil learns each other | Good players receive nothing at all | Not run |
+| IT-VIEW-07 | NET-07 | The Spy | Receives the Grimoire; nobody else does | Not run |
+| IT-VIEW-08 | NET-07 | A saved player, a failed Slayer shot, a poisoned Slayer | Players see nothing, and no difference between the shots | Not run |
+| IT-VIEW-09 | NET-05 | Join mid-game | Spectator with the public log only | Not run |
+| IT-VIEW-10 | ST-10 | Game over | Everyone receives the full log | Not run |
+| IT-VIEW-11 | RULE-12 | The game ends at night | The deaths are shown | Not run |
+| IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Not run |
+| IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Not run |
+
+### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-CONN-01 | NET-06, RULE-40 | A player drops | Seat held, not Departed, everyone sees "reconnecting" | Not run |
+| IT-CONN-02 | RULE-40 | The Demon drops | The game goes on | Not run |
+| IT-CONN-03 | NET-06, RULE-40 | The Storyteller marks them as gone | Departed; the Scarlet Woman or the win check applies | Not run |
+| IT-CONN-04 | RULE-40 | Marking someone who is connected | Refused | Not run |
+| IT-CONN-05 | NET-06, RULE-40 | A player presses Leave | Departed at once | Not run |
+| IT-CONN-06 | NET-11 | They return | Same seat and role, plus their private info and the public log | Not run |
+| IT-CONN-07 | NET-11 | They return after being marked as gone | Spectator | Not run |
+| IT-CONN-08 | NET-11 | They return while awake at night | They are asked to pick again | Not run |
+| IT-CONN-09 | RULE-23 | They drop with their hand up, then the vote closes | The hand counts | Not run |
+| IT-CONN-10 | NET-13 | The Storyteller drops | Timer paused, requests refused | Not run |
+| IT-CONN-11 | NET-13 | The Storyteller returns | Same time left, Grimoire sent again | Not run |
+| IT-CONN-12 | NET-13 | The host ends the game while waiting | Lobby, no winner | Not run |
+| IT-CONN-13 | NET-08 | The host leaves mid-game | Clients drop their view, see why, and are in the lobby with the new host | Not run |
+| IT-CONN-14 | NET-08 | The old host returns after that | Their old game is cleared | Not run |
+| IT-CONN-15 | NET-05 | A spectator drops | Nothing changes in the game | Not run |
+| IT-CONN-16 | NET-14 | The room service drops mid-game | The game goes on | Not run |
+| IT-CONN-17 | NET-08 | Host and next host drop together mid-game | One new host, one lobby | Not run |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -713,6 +808,17 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Undertaker, 4 Chef.
 | --- | --- | --- | --- | --- | --- |
 | E2E-GAME-01 | RULE-26, RULE-30 | Good wins by execution | First night; day 1: execute the Imp | `game_over(GOOD)` emitted, phase is GAME_OVER | Pass |
 | E2E-GAME-02 | RULE-23, RULE-24, RULE-31 | Evil wins at night | Day 1: execute the Chef. Night 2: the poisoned Monk fails to save the Undertaker. Day 2: too few votes. Night 3: the Imp kills the Monk | `game_over(EVIL)` emitted, phase is GAME_OVER | Pass |
+
+### 3.1 Online games: `test/e2e/test_network_game.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| E2E-NET-01 | NET-04, NET-07 | A game with 5 clients and a Storyteller, using only requests | Ends with the right winner in every view | Not run |
+| E2E-NET-02 | NET-08 | The host leaves mid-game, then a second game is played | The second game finishes | Not run |
+| E2E-NET-03 | NET-03 | Two connections over real WebRTC on one computer | They connect and exchange a request and a view | Not run |
+
+By hand: two computers on different networks, one with the direct route blocked so it uses the
+relay; and the web build together with the Windows build.
 
 ---
 
@@ -885,4 +991,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Everything in requirements.md that isn't game rules (lobby, networking, movement, voice).
+Networking has cases (§1.8, §2.41 to §2.44 and §3.1) but no tests yet: they come with the code. The
+lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.
