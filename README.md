@@ -14,7 +14,7 @@ In development, and not playable yet.
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
-| Networking | In progress: rooms and requests to the host work locally, not online yet |
+| Networking | In progress: whole games work over a local connection, not online yet |
 | Lobby, movement, voice, screens | Not built |
 
 ## Docs
@@ -34,7 +34,7 @@ In development, and not playable yet.
 | `src/abilities/` | The `Ability` base class, and one script per role in `roles/` |
 | `src/components/` | Reusable nodes: the phase timer and the game log |
 | `src/data/` | What a role, a player, a vote and a room are made of |
-| `src/net/` | What the host does with the requests people send it |
+| `src/net/` | What the host does with the requests people send it, and what it shows each of them |
 | `src/rules/` | Rules with no state: night order, seating, vote counts, win checks |
 | `src/queries/` | Questions abilities can change the answer to, such as who may vote |
 | `src/info/` | What players are told, and the forms the Storyteller fills in (`forms/`) |

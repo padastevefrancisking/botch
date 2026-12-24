@@ -264,7 +264,7 @@ func _pause_timer(_sender: Member, data: Dictionary) -> StringName:
 	if not data.get("is_paused") is bool:
 		return RefuseReasons.BAD_REQUEST
 
-	GameManager.timer.paused = data["is_paused"]
+	GameManager.timer.pause(data["is_paused"])
 	return RefuseReasons.NONE
 
 

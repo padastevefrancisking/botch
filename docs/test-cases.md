@@ -766,19 +766,22 @@ A host and several clients run in one test process, connected over localhost. On
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-VIEW-01 | NET-07 | Search everything sent to each player in a full game | No other player's role, status or night action before the end | Not run |
-| IT-VIEW-02 | RULE-08 | The Drunk | Sees the shown role; "Drunk" is never sent | Not run |
-| IT-VIEW-03 | RULE-12 | Death at night | Not sent to players until dawn, even to the victim; the Storyteller sees it | Not run |
-| IT-VIEW-04 | NET-07 | Private info | Reaches only its receiver and the Storyteller | Not run |
-| IT-VIEW-05 | NET-07 | False info while poisoned | Nothing sent says it may be false | Not run |
-| IT-VIEW-06 | RULE-10 | Evil learns each other | Good players receive nothing at all | Not run |
-| IT-VIEW-07 | NET-07 | The Spy | Receives the Grimoire; nobody else does | Not run |
-| IT-VIEW-08 | NET-07 | A saved player, a failed Slayer shot, a poisoned Slayer | Players see nothing, and no difference between the shots | Not run |
-| IT-VIEW-09 | NET-05 | Join mid-game | Spectator with the public log only | Not run |
-| IT-VIEW-10 | ST-10 | Game over | Everyone receives the full log | Not run |
-| IT-VIEW-11 | RULE-12 | The game ends at night | The deaths are shown | Not run |
-| IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Not run |
-| IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Not run |
+| IT-VIEW-01 | NET-07 | Search everything sent to each player in a full game | No other player's role, status or night action before the end | Pass |
+| IT-VIEW-02 | RULE-08 | The Drunk | Sees the shown role; "Drunk" is never sent | Pass |
+| IT-VIEW-03 | RULE-12 | Death at night | Not sent to players until dawn, even to the victim; the Storyteller sees it | Pass |
+| IT-VIEW-04 | NET-07 | Private info | Reaches only its receiver and the Storyteller | Pass |
+| IT-VIEW-05 | NET-07 | False info while poisoned | Nothing sent says it may be false | Pass |
+| IT-VIEW-06 | RULE-10 | Evil learns each other | Good players receive nothing at all | Pass |
+| IT-VIEW-07 | NET-07 | The Spy | Receives the Grimoire; nobody else does | Pass |
+| IT-VIEW-08 | NET-07 | A saved player, a failed Slayer shot, a poisoned Slayer | Players see nothing, and no difference between the shots | Pass |
+| IT-VIEW-09 | NET-05 | Join mid-game | Spectator with the public log only | Pass |
+| IT-VIEW-10 | ST-10 | Game over | Everyone receives the full log | Pass |
+| IT-VIEW-11 | RULE-12 | The game ends at night | The deaths are shown | Pass |
+| IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Pass |
+| IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Pass |
+| IT-VIEW-14 | NET-07 | Someone is awake | Only they and the Storyteller know; they see who they may pick | Pass |
+| IT-VIEW-15 | ST-02, ST-05 | The timer is extended or paused | Everyone's countdown follows | Pass |
+| IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 
 ### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`
 
@@ -818,7 +821,7 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Undertaker, 4 Chef.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| E2E-NET-01 | NET-04, NET-07 | A game with 5 clients and a Storyteller, using only requests | Ends with the right winner in every view | Not run |
+| E2E-NET-01 | NET-04, NET-07 | A game with 5 clients and a Storyteller, using only requests | Ends with the right winner in every view | Pass |
 | E2E-NET-02 | NET-08 | The host leaves mid-game, then a second game is played | The second game finishes | Not run |
 | E2E-NET-03 | NET-03 | Two connections over real WebRTC on one computer | They connect and exchange a request and a view | Not run |
 

@@ -37,6 +37,10 @@ var sides: Array[NetworkScript] = []
 ## Every refusal so far, as [side, kind, reason].
 var refusals := []
 
+## Everything each side was sent about the game, by side: one [method GameView] state and log per
+## message.
+var seen: Array[Array] = []
+
 var _port := 0
 var _echoes: Array[Echo] = []
 var _round := 0
@@ -116,11 +120,44 @@ func host_room() -> Room:
 	return sides[HOST].room
 
 
+func view(side: int) -> GameView:
+	return sides[side].view
+
+
 ## Gives [param role_ids] to sides 1, 2... and starts the game. The host is the Storyteller.
 func start_game(role_ids: Array) -> void:
 	for i in role_ids.size():
 		await send(HOST, RequestKinds.ASSIGN_ROLE, {"member": id(i + 1), "role": role_ids[i]})
 	await send(HOST, RequestKinds.START_GAME)
+
+
+func next_phase(until_phase: StringName) -> void:
+	while view(HOST).phase() != until_phase and view(HOST).winner() == Winners.NONE:
+		await send(HOST, RequestKinds.NEXT_PHASE)
+
+
+## Plays the night using only requests. [param picks] is who each side picks, by side.
+func play_night(picks: Dictionary) -> void:
+	await send(HOST, RequestKinds.WAKE_NEXT)
+	while not view(HOST).awake().is_empty():
+		for side in sides.size():
+			if side == HOST or view(side).awake().is_empty():
+				continue
+			if view(side).awake()["pick_count"] == 0:
+				await send(HOST, RequestKinds.GIVE_INFO)
+			else:
+				var targets: Array = picks[side].map(id)
+				await send(side, RequestKinds.PICK, {"targets": targets})
+		await send(HOST, RequestKinds.WAKE_NEXT)
+
+
+## Nominates and votes, starting anywhere in the day. Leaves the vote closed.
+func vote(nominator: int, nominee: int, voters: Array) -> void:
+	await next_phase(Phases.NOMINATIONS)
+	await send(nominator, RequestKinds.NOMINATE, {"target": id(nominee)})
+	for side: int in voters:
+		await send(side, RequestKinds.RAISE_HAND)
+	await send(HOST, RequestKinds.NEXT_PHASE)
 
 
 func close() -> void:
@@ -146,6 +183,14 @@ func _add_side() -> NetworkScript:
 	_echoes.append(echo)
 	network.refused.connect(
 		func(kind: StringName, reason: StringName) -> void: refusals.append([number, kind, reason])
+	)
+	seen.append([])
+	network.view_changed.connect(
+		func() -> void:
+			var entries := network.view.log_entries.map(
+				func(e: LogEntry) -> Dictionary: return e.to_view()
+			)
+			seen[number].append({"state": network.view._state, "log": entries})
 	)
 	sides.append(network)
 	return network

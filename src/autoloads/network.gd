@@ -5,6 +5,8 @@ extends Node
 
 ## Someone joined, left or changed spots.
 signal room_changed
+## We learned something new about the game. See [member view].
+signal view_changed
 ## The host refused to let us in, or refused our request. [param reason] is a [RefuseReasons] id.
 ## [param kind] is a [RequestKinds] id, or empty if it was about joining.
 signal refused(kind: StringName, reason: StringName)
@@ -14,11 +16,15 @@ signal connection_lost
 const HOST_PEER := 1
 
 var room := Room.new()
+## What we know about the game.
+var view := GameView.new()
 ## Who we are in [member room]. Empty until the host lets us in.
 var my_id: StringName
 
 var _name := ""
+# Only for the host
 var _requests: Requests
+var _views: ViewSender
 
 
 func _ready() -> void:
@@ -40,6 +46,7 @@ func host_room(peer: MultiplayerPeer, display_name: String) -> StringName:
 
 	my_id = me.id
 	_requests = Requests.new(room)
+	_views = ViewSender.new(room)
 	_connect(peer)
 	room_changed.emit()
 	return RefuseReasons.NONE
@@ -85,7 +92,9 @@ func _connect(peer: MultiplayerPeer) -> void:
 func _forget_room() -> void:
 	room = Room.new()
 	my_id = &""
+	view = GameView.new()
 	_requests = null
+	_views = null
 
 
 func _new_id() -> StringName:
@@ -95,16 +104,36 @@ func _new_id() -> StringName:
 func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 	var reason := _requests.handle(sender, kind, data)
 	if reason == RefuseReasons.NONE:
-		_send_room()
+		_update_everyone()
 	return reason
 
 
-## Host side: shows everyone the room as it is now.
-func _send_room() -> void:
-	for m in room.members:
-		if m.is_online and m.peer_id != HOST_PEER:
-			_receive_room.rpc_id(m.peer_id, m.id, room.to_view())
+## Host side: shows everyone the room, and what they may know about the game, as it is now. Every
+## change comes from a request or from someone coming or going, so it's only called after those.
+func _update_everyone() -> void:
 	room_changed.emit()
+	for m in room.members:
+		if not m.is_online:
+			_views.forget(m)
+		elif m.peer_id == HOST_PEER:
+			_views.news_for(m).map(_take_news)
+		else:
+			_receive_room.rpc_id(m.peer_id, m.id, room.to_view())
+			for news in _views.news_for(m):
+				_receive_news.rpc_id(m.peer_id, news)
+
+
+func _take_news(news: Dictionary) -> void:
+	var known := view.log_entries.size()
+	view.apply(news)
+	view_changed.emit()
+
+	# At the end, everyone's info is shown at once, which isn't news about us
+	if view.winner() != Winners.NONE:
+		return
+	for entry in view.log_entries.slice(known):
+		if entry.kind == LogKinds.TOLD and entry.data["info"]["receiver"] == my_id:
+			EventBus.info_received.emit(entry.data["info"])
 
 
 # From the others to the host. The types are Variant, because anyone could send anything
@@ -120,7 +149,7 @@ func _receive_join(display_name: Variant) -> void:
 	if reason != RefuseReasons.NONE:
 		_receive_refusal.rpc_id(peer_id, &"", reason)
 		return
-	_send_room()
+	_update_everyone()
 
 
 @rpc("any_peer", "reliable")
@@ -147,6 +176,11 @@ func _receive_room(member_id: StringName, view: Dictionary) -> void:
 
 
 @rpc("authority", "reliable")
+func _receive_news(news: Dictionary) -> void:
+	_take_news(news)
+
+
+@rpc("authority", "reliable")
 func _receive_refusal(kind: StringName, reason: StringName) -> void:
 	refused.emit(kind, reason)
 
@@ -164,4 +198,4 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	var member := room.member_by_peer(peer_id)
 	if is_host() and member != null:
 		room.drop(member)
-		_send_room()
+		_update_everyone()

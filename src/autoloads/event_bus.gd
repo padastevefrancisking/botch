@@ -35,5 +35,5 @@ signal attack_blocked(player_id: StringName)
 signal storyteller_chose(reason: StringName, choice_id: StringName)
 ## Server side: the full info, as told to its receiver.
 signal info_told(info: Info)
-## Client side: only what the receiver may see, from [method Info.to_view].
+## Client side: we were just told something, from [method Info.to_view].
 signal info_received(view: Dictionary)
