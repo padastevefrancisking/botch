@@ -7,6 +7,6 @@ Closes #
 ## Checklist
 
 - [ ] Wrote the failing test first (red), then the code (green)
-- [ ] Unit tests for new logic in `src/logic/`
+- [ ] Unit tests for new logic in `src/rules/`
 - [ ] Integration/E2E test if a scene or player flow changed
 - [ ] CI is green

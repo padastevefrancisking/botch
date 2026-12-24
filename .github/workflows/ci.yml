@@ -20,9 +20,9 @@ jobs:
           python-version: "3.12"
       - run: pip install "gdtoolkit==4.*"
       - name: gdlint
-        run: gdlint src test
+        run: gdlint src test constants
       - name: gdformat
-        run: gdformat --check src test
+        run: gdformat --check src test constants
 
   test:
     runs-on: ubuntu-latest
