@@ -61,7 +61,8 @@ func lower_hand(voter: PlayerState) -> void:
 ## Ends the vote: counts the hands, spends the last vote of each dead voter, and updates who is on
 ## the block.
 func close_vote() -> void:
-	if self.current == null:
+	# Not during a vote, or the game ended in the middle of one
+	if GameManager.phase != Phases.VOTING:
 		return
 
 	var best := _best_count()

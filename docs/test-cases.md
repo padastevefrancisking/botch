@@ -624,6 +624,20 @@ Other tests build their roles in code, so only these notice a missing or wrong f
 | IT-ROLEFILE-01 | §7 | Every role has its file | Load all 22 | Right id, name, team and ability | Pass |
 | IT-ROLEFILE-02 | | Two players, one file | Two Slayers from the same file | Separate abilities; the file's own is untouched | Pass |
 
+### 2.37 Claiming the Slayer's shot (`GameManager.claim_day_ability`): `test/integration/test_day_claims.gd`
+
+Anyone may claim to be the Slayer, so a claim alone proves nothing. What the shot itself does is
+covered by IT-SLAYER.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-CLAIM-01 | Slayer | Shoots the Imp | Slayer claims on the Imp | Announced; the Imp dies; good wins | Pass |
+| IT-CLAIM-02 | Slayer | Misses and bluffs look the same | Slayer at the Chef; Monk and Drunk "Slayer" at the Imp | 3 claims; nobody dies; the Monk protects nobody | Pass |
+| IT-CLAIM-03 | Slayer | Already used | Slayer at the Chef, then the Imp | Both announced; the Imp lives | Pass |
+| IT-CLAIM-04 | Slayer | Refused claims | At night; at someone who left; by a dead player | Not announced; the shot is kept | Pass |
+| IT-CLAIM-05 | Slayer, RULE-30 | Wins during a vote | Imp shot while a vote is open; the vote closes | The game stays over | Pass |
+| IT-CLAIM-06 | Slayer, RULE-62 | Poisoned | Poisoned Slayer at the Imp; cured; again | The Imp lives; the shot was spent | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)

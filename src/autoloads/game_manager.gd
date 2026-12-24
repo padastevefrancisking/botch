@@ -166,6 +166,20 @@ func execute(player: PlayerState) -> void:
 	self.kill(player, null, DeathCauses.EXECUTION)
 
 
+## [param player] publicly claims to use a day ability on [param target], such as the Slayer's
+## shot. Anyone may claim it, so everyone hears about it whether or not it's a bluff.
+func claim_day_ability(player: PlayerState, target: PlayerState) -> void:
+	if not Phases.is_day(phase) or not player.is_in_play() or target.departed:
+		return
+
+	# Announce it before anything happens, so a failed shot looks the same as a bluff
+	EventBus.day_ability_claimed.emit(player.id, target.id)
+
+	# Other roles are bluffing. Their own ability, such as the Monk's, must not be used
+	if player.ability.acts_by_day():
+		player.ability.act([target] as Array[PlayerState])
+
+
 ## Puts a [Statuses] id on [param player].
 func add_status(player: PlayerState, status: StringName) -> void:
 	player.statuses[status] = true

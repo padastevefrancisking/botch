@@ -36,6 +36,12 @@ func extra_outsiders() -> int:
 	return 0
 
 
+## True if the ability is used by day, through [method GameManager.claim_day_ability], as the
+## Slayer's is.
+func acts_by_day() -> bool:
+	return false
+
+
 ## True for abilities that only learn things. A poisoned info ability still acts,
 ## but what it learns may be false. Any other poisoned ability fails.
 func gives_info() -> bool:
