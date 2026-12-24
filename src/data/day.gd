@@ -75,6 +75,9 @@ func close_vote() -> void:
 	elif count == best:
 		self.on_block = null
 
+	EventBus.vote_closed.emit(
+		self.current.nominee.id, PlayerState.ids(self.current.hands), self.current.final_count
+	)
 	self.current = null
 	GameManager.set_phase(Phases.NOMINATIONS)
 
@@ -101,10 +104,11 @@ func _has_execution() -> bool:
 ## Counts the hands that are up and spends the last vote of each dead voter.
 func _count_hands() -> int:
 	var total := 0
-	for voter in self.current.hands:
+	for voter: PlayerState in self.current.hands.duplicate():
 		# Ask again: they may have left since raising their hand
 		var vote := _ask_vote(voter)
 		if not vote.allowed:
+			lower_hand(voter)
 			continue
 
 		total += vote.weight

@@ -16,6 +16,7 @@ var day := Day.new()
 var days: Array[Day] = []
 var winner: StringName = Winners.NONE
 var timer := PhaseTimer.new()
+var game_log := GameLog.new()
 
 ## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
@@ -32,6 +33,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_child(timer)
+	add_child(game_log)
 
 
 ## Clears the game. The Storyteller's answers go back to the defaults.
@@ -44,6 +46,7 @@ func reset() -> void:
 	script_roles.clear()
 	phase = Phases.SETUP
 	timer.stop()
+	game_log.clear()
 	night_number = 0
 	night = Night.new()
 	day = Day.new()
@@ -166,10 +169,12 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 	# A Demon's kill fails if the target is protected or the attack is prevented
 	if cause == DeathCauses.DEMON:
 		if target.has_status(Statuses.PROTECTED):
+			EventBus.attack_blocked.emit(target.id)
 			return
 
 		var attack := ask(AttackQuery.new(target, attacker)) as AttackQuery
 		if attack.prevented:
+			EventBus.attack_blocked.emit(target.id)
 			return
 		if attack.redirected_to != null:
 			self.kill(attack.redirected_to, attacker, cause)
@@ -259,7 +264,10 @@ func announce(kind: StringName) -> void:
 
 ## Asks the Storyteller to pick one of [param options]. [param reason] is a [ChoiceReasons] id.
 func choose(options: Array, reason: StringName) -> Variant:
-	return storyteller.call(options, reason)
+	var choice: Variant = storyteller.call(options, reason)
+	if choice != null:
+		EventBus.storyteller_chose.emit(reason, choice.id)
+	return choice
 
 
 func set_phase(p_phase: StringName) -> void:
@@ -319,11 +327,7 @@ func end_night() -> void:
 	day = Day.new()
 	days.append(day)
 	set_phase(Phases.DAWN)
-
-	var dead: Array[StringName] = []
-	for p in night.deaths:
-		dead.append(p.id)
-	EventBus.night_deaths_announced.emit(dead)
+	EventBus.night_deaths_announced.emit(PlayerState.ids(night.deaths))
 
 
 ## Ends the game with [param p_winner]. Only the first call counts.
@@ -334,6 +338,15 @@ func end_game(p_winner: StringName) -> void:
 	self.winner = p_winner
 	set_phase(Phases.GAME_OVER)
 	EventBus.game_over.emit(p_winner)
+
+
+## The Storyteller ends the game early and picks who won (RULE-41).
+func declare_winner(p_winner: StringName) -> void:
+	if p_winner == Winners.NONE or self.winner != Winners.NONE:
+		return
+
+	EventBus.winner_declared.emit(p_winner)
+	end_game(p_winner)
 
 
 ## Ends the game if a side has won. [param context] says what just happened, such as a

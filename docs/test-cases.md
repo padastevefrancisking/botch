@@ -686,6 +686,22 @@ Seats: 0 Imp, 1 Poisoner, 2 Virgin, 3 Saint, 4 Chef, 5 Monk, 6 Empath.
 | IT-PHASE-12 | ST-05 | Paused | Pause and extend; move on | Still paused; the next phase's timer runs | Pass |
 | IT-PHASE-13 | ST-02 | New game | Reset with the timer running | The timer stops | Pass |
 
+### 2.40 Game log (`GameLog`): `test/integration/test_game_log.gd`
+
+Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Slayer, 4 Chef, 5 Recluse, 6 Saint, 7 Drunk.
+
+| Test ID | Req | Title | Steps | Expected behaviour | Result |
+| --- | --- | --- | --- | --- | --- |
+| IT-LOG-01 | RULE-12 | Night death | The Imp kills the Chef; dawn | Players see nothing until dawn, and never how | Pass |
+| IT-LOG-02 | ST-10 | Secrets | Play two nights; end the game | Only phases and dawn deaths; then everything | Pass |
+| IT-LOG-03 | RULE-27, RULE-40 | Votes | 3 hands up; one of them leaves | The 2 that counted | Pass |
+| IT-LOG-04 | Slayer | Failed shot | The Slayer shoots the Recluse; the Chef bluffs | Players can't tell them apart | Pass |
+| IT-LOG-05 | Poisoner | Poisoned pick | The poisoned Monk protects the Chef; the Imp attacks | The pick is logged; no blocked attack | Pass |
+| IT-LOG-06 | RULE-08, Drunk | Starting roles | The Drunk believes they're the Empath | Both roles are logged | Pass |
+| IT-LOG-07 | Saint | Game-ending execution | Execute the Saint | Executed, died, then game over | Pass |
+| IT-LOG-08 | RULE-41 | Ended by hand | Declare good, then evil | Good wins; logged once | Pass |
+| IT-LOG-09 | ST-10 | New game | Reset | An empty log; the last one is still readable | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -869,5 +885,4 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). The
-game log (ST-10) isn't built yet either.
+Everything in requirements.md that isn't game rules (lobby, networking, movement, voice).

@@ -29,6 +29,6 @@ func kind() -> StringName:
 func to_view() -> Dictionary:
 	var view := super()
 	view["demon"] = self.demon.id
-	view["minions"] = _player_ids(self.minions)
+	view["minions"] = PlayerState.ids(self.minions)
 	view["bluffs"] = self.bluffs.map(func(r: RoleDef) -> StringName: return r.id)
 	return view

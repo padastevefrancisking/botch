@@ -18,5 +18,5 @@ func kind() -> StringName:
 
 func to_view() -> Dictionary:
 	var view := super()
-	view["among"] = _player_ids(among)
+	view["among"] = PlayerState.ids(among)
 	return view

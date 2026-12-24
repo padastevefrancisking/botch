@@ -14,14 +14,25 @@ signal player_died(player_id: StringName, cause: StringName)
 signal night_deaths_announced(player_ids: Array[StringName])
 signal player_executed(player_id: StringName)
 signal player_nominated(player_id: StringName, nominator_id: StringName)
+## [param voter_ids] are the hands that counted (RULE-27).
+signal vote_closed(player_id: StringName, voter_ids: Array[StringName], count: int)
 ## They left the game, which isn't a death (RULE-40).
 signal player_departed(player_id: StringName)
 ## Someone claimed to use a day ability, such as the Slayer's shot. It may be a bluff.
 signal day_ability_claimed(player_id: StringName, target_id: StringName)
 signal announced(kind: StringName)
+## The Storyteller ended the game early (RULE-41). Sent just before [signal game_over].
+signal winner_declared(winner: StringName)
 ## [param winner] is a [Winners] id.
 signal game_over(winner: StringName)
 
+## Server side: someone picked players at night. Sent even if they're poisoned.
+signal player_picked(player_id: StringName, target_ids: Array[StringName])
+## Server side: the Demon attacked them, but they're protected or can't be killed.
+signal attack_blocked(player_id: StringName)
+## Server side: the Storyteller answered [method GameManager.choose]. [param choice_id] is a player
+## or a role.
+signal storyteller_chose(reason: StringName, choice_id: StringName)
 ## Server side: the full info, as told to its receiver.
 signal info_told(info: Info)
 ## Client side: only what the receiver may see, from [method Info.to_view].

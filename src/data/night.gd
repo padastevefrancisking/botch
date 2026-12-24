@@ -55,6 +55,8 @@ func act(targets: Array[PlayerState] = []) -> void:
 	# Asleep first, so nobody acts twice
 	var player := self.current
 	self.current = null
+	if not targets.is_empty():
+		EventBus.player_picked.emit(player.id, PlayerState.ids(targets))
 
 	# A poisoned Monk still woke and picked, so they can't tell, but nothing happens
 	if GameManager.can_act(player):
