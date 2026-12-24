@@ -37,7 +37,7 @@ class RegisterAs:
 class WakesWhenDead:
 	extends Ability
 
-	func wakes_when_dead() -> bool:
+	func wakes() -> bool:
 		return true
 
 

@@ -567,18 +567,25 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 
 ### 2.32 Running a night: `test/integration/test_night.gd`
 
-`GameManager.run_night` is a stub. Only IT-NIGHT-01 has something to check today.
+The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 Monk, 1 Empath,
+2 Poisoner, 3 Imp, 4 Chef, 5 Fortune Teller, 6 Ravenkeeper.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-NIGHT-01 | Spy | Dead Spy | Spy dead; other night | Doesn't wake | Pass |
-| IT-NIGHT-02 | Poisoned | Wakes without effect | Poisoned Monk picks; Imp attacks | Picks; the player dies | Pending |
-| IT-NIGHT-03 | Poisoned | Poisoned Imp | Imp picks a player | Nobody dies | Pending |
-| IT-NIGHT-04 |  | First night | Imp and Monk in play | Neither wakes | Pending |
-| IT-NIGHT-05 | Empath | Killed tonight | Imp kills the Empath | Empath learns nothing | Pending |
-| IT-NIGHT-06 | Imp | New Imp | Imp kills themselves | The new Imp doesn't attack tonight | Pending |
-| IT-NIGHT-07 | Fortune Teller, Monk | Illegal picks | Too few, a repeat, themselves | Refused | Pending |
-| IT-NIGHT-08 |  | Evil info | First night | Imp learns the Minions and 3 good roles not in play | Pending |
+| IT-NIGHT-02 | Poisoned | Wakes without effect | Poisoned Monk picks; Imp attacks | Picks; the player dies | Pass |
+| IT-NIGHT-03 | Poisoned | Poisoned Imp | Imp picks a player | Nobody dies | Pass |
+| IT-NIGHT-04 |  | First night | Imp and Monk in play | Neither wakes | Pass |
+| IT-NIGHT-05 | Empath | Killed tonight | Imp kills the Empath | Empath learns nothing | Pass |
+| IT-NIGHT-06 | Imp | New Imp | Imp kills themselves | The new Imp doesn't attack tonight | Pass |
+| IT-NIGHT-07 | Fortune Teller, Monk | Illegal picks | Too few, a repeat, themselves | Refused | Pass |
+| IT-NIGHT-08 |  | Evil info | First night | Imp learns the Minions and 3 good roles not in play | Pass |
+| IT-NIGHT-09 | RULE-15 | Small game | First night with 6 players | Evil learns nothing | Pass |
+| IT-NIGHT-10 | Ravenkeeper | Killed tonight | Imp kills the Ravenkeeper | Wakes and learns a role; other nights they stay asleep | Pass |
+| IT-NIGHT-11 | Imp | New Imp is told | The Imp dies; a poisoned Minion takes over | Told the truth; the Storyteller isn't asked | Pass |
+| IT-NIGHT-12 | RULE-31 | Game ends at night | The Imp leaves 2 alive | Nobody else wakes | Pass |
+| IT-NIGHT-13 | RULE-10 | Illegal bluffs | A repeat; in play; evil | Refused | Pass |
+| IT-NIGHT-14 | Undertaker | Nothing to learn | No execution; then one | Asleep; wakes | Pass |
 
 ### 2.33 Nominations and executions: `test/integration/test_nominations.gd`
 
@@ -658,7 +665,7 @@ The Storyteller seats the players and gives out roles before the game. Starts wi
 
 ## 3. End-to-end tests (`test/e2e`)
 
-**One, pending** (`test_full_game.gd`). No game runs end to end: `run_night` is a stub and
+**One, pending** (`test_full_game.gd`). No game runs end to end, because
 there's no phase loop. The v0.1 "main scene boots" cases only tested Godot, so they were dropped. The first case to finish once the flow exists:
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
@@ -809,7 +816,7 @@ what isn't built, same setup.
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
 | D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
-| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Poison gating stays in `run_night` (`can_act`). | UT-NIGHT-05 |
+| D-2 | `NightOrder.wake_list` | Resolved: dead players now wake when their real ability works when dead (§8); departed players never wake. Poison gating is in `Night.act` (`can_act`). | UT-NIGHT-05 |
 | D-3 | `FortuneTellerAbility.modify` | Resolved: the guard is `seen != null or ...`, so every `ApparentRoleQuery` returns before the red herring is applied. Any other query (an `AttackQuery`) is null there, so `seen.viewer` is read on null: a Demon kill with a Fortune Teller in play errors. Should be `seen == null or ...`. | IT-FT-02, IT-FT-03 |
 | D-4 | `YesNoInfo` | Resolved: didn't keep the picked players, so the message can't say who "yes" is about. Add `among`, like `CountInfo`, and pass it from `YesNoForm.to_info`. | IT-FT-07 |
 | D-5 | `RavenkeeperAbility.act` | Resolved: doesn't check `_died_tonight`, so a living Ravenkeeper learns a character, and doesn't clear it, so they wake every night after dying. Return when it's false; set it false after telling. | IT-RAVEN-03, IT-RAVEN-04 |
@@ -817,7 +824,9 @@ what isn't built, same setup.
 | D-7 | `SoldierAbility.modify` | Resolved: `attack != null or attack.target == self.me` should use `and`. With `or`, every Demon attack on anyone is prevented, and any other query (all info) reads `.target` on null and errors. | IT-SOLDIER-02, IT-SOLDIER-05 |
 | D-8 | `FortuneTellerAbility.modify`, `RecluseAbility.modify` | Resolved: abilities answer in seat order, so a Recluse sitting after the Fortune Teller replaced the red herring's "Demon" with their own answer. The red herring now uses `ApparentRoleQuery.lock_team`. | IT-REG-10 |
 | D-9 | `PairForm` | Resolved: each player was asked once how they register, so a Recluse between two evil players counted for both pairs or neither. `PairForm` now asks for each pair. | IT-REG-11 |
-| D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own `wakes_when_dead()`, true for a Ravenkeeper who died tonight. | IT-NIGHT-01, IT-ACT-02 |
+| D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own function, `wakes()`. | IT-NIGHT-01, IT-ACT-02 |
+| D-11 | `NightOrder.wake_list` | Resolved: a living Ravenkeeper woke every night, because every living player with a place in the night order did. `wakes()` now lets a role stay asleep. | IT-NIGHT-05, IT-NIGHT-10 |
+| D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
 
 ### Observations
 
@@ -835,4 +844,4 @@ what isn't built, same setup.
 ### Not covered yet
 
 Everything in requirements.md that isn't game rules (lobby, networking, movement, voice). What isn't
-built yet in the rules has pending tests: §2.32, §2.35 and E2E-GAME-01.
+built yet in the rules has pending tests: §2.35 and E2E-GAME-01.

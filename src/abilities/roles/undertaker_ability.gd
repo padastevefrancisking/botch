@@ -12,6 +12,11 @@ func gives_info() -> bool:
 	return true
 
 
+## They only wake when there's something to learn.
+func wakes() -> bool:
+	return super() and self.executed != null
+
+
 func act(_target: Array[PlayerState]) -> void:
 	if executed == null:
 		return

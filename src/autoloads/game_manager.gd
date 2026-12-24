@@ -8,6 +8,8 @@ extends Node
 var players: Array[PlayerState] = []
 var phase: StringName = Phases.SETUP
 var night_number := 0
+## Tonight, or the night that just ended while it's day.
+var night := Night.new()
 ## Today, or the day that just ended while it's night.
 var day := Day.new()
 ## Every day so far, in order. The last one is [member day].
@@ -37,6 +39,7 @@ func reset() -> void:
 	script_roles.clear()
 	phase = Phases.SETUP
 	night_number = 0
+	night = Night.new()
 	day = Day.new()
 	days.clear()
 	winner = Winners.NONE
@@ -77,7 +80,7 @@ func add_player(player: PlayerState) -> void:
 	players.append(player)
 
 
-## Makes [param player] become [param role] during the game, with a fresh ability.
+## Makes [param player] become [param role] during the game, with a fresh ability, and tells them.
 func change_role(player: PlayerState, role: RoleDef) -> void:
 	# The old ability must stop reacting before it's replaced
 	player.ability.stop_listening()
@@ -85,6 +88,9 @@ func change_role(player: PlayerState, role: RoleDef) -> void:
 	player.role = role
 	player.shown_role = role
 	_give_ability(player)
+
+	# Always the truth, even if they're poisoned, so there's no form for the Storyteller to fill in
+	_send(IdentityInfo.new(player, RoleReveal.new(role.id), player))
 
 
 ## Each player gets their own copy, so two players never share an ability's state.
@@ -120,9 +126,7 @@ func is_working(player: PlayerState) -> bool:
 ## still acts ([method tell] may make what it learns false); any other poisoned ability doesn't.
 ## Not the same as [method is_working], which says whether an ability affects queries.
 func can_act(player: PlayerState) -> bool:
-	if player.departed:
-		return false
-	if not (player.alive or player.ability.wakes_when_dead()):
+	if player.departed or not player.ability.wakes():
 		return false
 	if player.has_status(Statuses.POISONED):
 		return player.ability.gives_info()
@@ -239,12 +243,17 @@ func set_phase(p_phase: StringName) -> void:
 	EventBus.phase_changed.emit(p_phase)
 
 
-## Clears what lasts until nightfall, such as poison. Doesn't change the phase.
+## Clears what lasts until nightfall, such as poison, and starts a new [Night]. On the first one,
+## evil learns each other. Doesn't change the phase.
 func start_night() -> void:
 	for p in players:
 		for status in Statuses.UNTIL_NIGHT:
 			remove_status(p, status)
+
 	night_number += 1
+	night = Night.new(night_number == 1)
+	if night_number == 1:
+		night.tell_evil()
 
 
 ## Clears what lasts until dawn, the Monk's protection, and starts a new [Day]. Doesn't change
@@ -255,11 +264,6 @@ func end_night() -> void:
 
 	day = Day.new()
 	days.append(day)
-
-
-## Wakes players in night order. Gate each one with [method can_act], not [method is_working].
-func run_night(_choices: Dictionary) -> void:
-	pass
 
 
 ## Ends the game with [param p_winner]. Only the first call counts.

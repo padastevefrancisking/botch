@@ -186,7 +186,7 @@ Lobby → Setup → First Night → Day → Night → Day → … → Game Over
 
 | Role | Ability |
 | --- | --- |
-| **Imp** | Each night\*, choose a player: they die. If you kill yourself this way, a living Minion becomes the Imp. The Scarlet Woman comes first if their ability applies; otherwise the Storyteller picks. The new Imp doesn't attack until the next night. |
+| **Imp** | Each night\*, choose a player: they die. If you kill yourself this way, a living Minion becomes the Imp. The Scarlet Woman comes first if their ability applies; otherwise the Storyteller picks. The new Imp is told right away, but doesn't attack until the next night. |
 
 ---
 
@@ -198,7 +198,7 @@ role. The order in code is `src/rules/night_order.gd`.
 
 **First night:** Minions learn the Demon → Demon learns the Minions and 3 bluffs → Poisoner → Spy → Washerwoman → Librarian → Investigator → Chef → Empath → Fortune Teller → Butler
 
-**Other nights:** Poisoner → Monk → Spy → Scarlet Woman (if they became the Demon) → Imp → Ravenkeeper (if they died tonight) → Undertaker → Empath → Fortune Teller → Butler
+**Other nights:** Poisoner → Monk → Spy → Imp → Ravenkeeper (if they died tonight) → Undertaker → Empath → Fortune Teller → Butler
 
 ---
 

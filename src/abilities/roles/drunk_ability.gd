@@ -49,8 +49,8 @@ func may_learn_false() -> bool:
 	return true
 
 
-func wakes_when_dead() -> bool:
-	return self._believed.wakes_when_dead()
+func wakes() -> bool:
+	return self._believed.wakes()
 
 
 func act(_target: Array[PlayerState]) -> void:
