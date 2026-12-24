@@ -61,8 +61,8 @@ CI also checks the code style:
 
 ```bash
 pip install "gdtoolkit==4.*"
-gdlint src test
-gdformat --check src test
+gdlint src test constants
+gdformat --check src test constants
 ```
 
 ## Workflow

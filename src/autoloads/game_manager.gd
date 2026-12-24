@@ -179,7 +179,6 @@ func kill(target: PlayerState, attacker: PlayerState, cause: StringName) -> void
 		if attack.redirected_to != null:
 			self.kill(attack.redirected_to, attacker, cause)
 			return
-		# TODO: Include the test-case where the Demon kills themself
 
 	# Kill the target, let everyone know, then see if the game is over
 	target.alive = false
