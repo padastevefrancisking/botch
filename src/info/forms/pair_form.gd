@@ -20,7 +20,12 @@ func _init(p_receiver: PlayerState, p_reveal: Reveal) -> void:
 
 	# Ask again for each pair: a Recluse between two evil players may look evil in only one
 	for pair in pairs:
-		if pair.all(func(p: PlayerState) -> bool: return self.reveal.matches(p, self.receiver)):
+		var first: PlayerState = pair[0]
+		var second: PlayerState = pair[1]
+		if (
+			self.reveal.matches(first, self.receiver, second)
+			and self.reveal.matches(second, self.receiver, first)
+		):
 			self.truth += 1
 
 	self.pick_default()
@@ -40,6 +45,19 @@ func pick_default() -> void:
 
 func is_true() -> bool:
 	return self.picked == self.truth
+
+
+func options_view() -> Dictionary:
+	return {"highest": self.highest}
+
+
+## An answer is a number.
+func take(answer: Variant) -> bool:
+	if not answer is int:
+		return false
+
+	pick(answer)
+	return true
 
 
 func to_info() -> Info:

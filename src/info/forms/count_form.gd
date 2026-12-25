@@ -45,6 +45,19 @@ func is_true() -> bool:
 	return self.picked == self.truth
 
 
+func options_view() -> Dictionary:
+	return {"highest": self.highest}
+
+
+## An answer is a number.
+func take(answer: Variant) -> bool:
+	if not answer is int:
+		return false
+
+	pick(answer)
+	return true
+
+
 func to_info() -> Info:
 	return CountInfo.new(self.receiver, self.reveal, self.picked, self.among)
 

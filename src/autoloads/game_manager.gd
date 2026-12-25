@@ -15,12 +15,17 @@ var day := Day.new()
 ## Every day so far, in order. The last one is [member day].
 var days: Array[Day] = []
 var winner: StringName = Winners.NONE
+## Whose role everyone knows, once the game is over (ST-15).
+var revealed: Array[PlayerState] = []
 var timer := PhaseTimer.new()
 var game_log := GameLog.new()
 
 ## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
 
+## The Storyteller's answers while [History] runs an action. Null otherwise, and then
+## [member storyteller] and [member form_filler] answer instead.
+var answers: Answers
 ## Answers [method choose]. Called with the options and a [ChoiceReasons] id, returns one option.
 var storyteller: Callable
 ## Answers [method tell]. Called with the [InfoForm] and changes its picks.
@@ -38,6 +43,13 @@ func _ready() -> void:
 
 ## Clears the game. The Storyteller's answers and the phase lengths go back to the defaults.
 func reset() -> void:
+	_clear()
+	timer.stop()
+	timer.durations = Phases.DEFAULT_SECONDS.duplicate()
+
+
+## Everything except the timer, which runs in real time.
+func _clear() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
 		p.ability.stop_listening()
@@ -45,14 +57,13 @@ func reset() -> void:
 	players.clear()
 	script_roles.clear()
 	phase = Phases.SETUP
-	timer.stop()
-	timer.durations = Phases.DEFAULT_SECONDS.duplicate()
 	game_log.clear()
 	night_number = 0
 	night = Night.new()
 	day = Day.new()
 	days.clear()
 	winner = Winners.NONE
+	revealed.clear()
 	storyteller = _first_option
 	form_filler = _keep_default
 
@@ -71,6 +82,16 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 ## [method GameSetup.can_start] first, then set [member storyteller] and call [method next_phase].
 func start_from(game_setup: GameSetup) -> void:
 	reset()
+	_seat_players(game_setup)
+
+
+## Back to the start of the same game, for [History] to play it again. The timer keeps running.
+func start_again_from(game_setup: GameSetup) -> void:
+	_clear()
+	_seat_players(game_setup)
+
+
+func _seat_players(game_setup: GameSetup) -> void:
 	script_roles = RoleDef.load_all()
 
 	for i in game_setup.seats.size():
@@ -238,13 +259,16 @@ func remove_status(player: PlayerState, status: StringName) -> void:
 		player.statuses[status] = false
 
 
-## Tells a player what [param form] says. The Storyteller fills it in first if there is a choice.
+## Tells a player what [param form] says, once the Storyteller has filled it in or confirmed it.
 func tell(form: InfoForm) -> void:
 	# A new form starts on a valid answer, so if it has none there is nothing to tell
 	if not form.is_valid():
 		return
 
-	if form.needs_storyteller():
+	if answers != null:
+		if form.needs_confirming():
+			answers.give_to(InfoQuestion.new(form))
+	elif form.needs_storyteller():
 		form_filler.call(form)
 
 	# The Storyteller may have picked something that isn't allowed
@@ -260,8 +284,19 @@ func announce(kind: StringName) -> void:
 
 
 ## Asks the Storyteller to pick one of [param options]. [param reason] is a [ChoiceReasons] id.
-func choose(options: Array, reason: StringName) -> Variant:
-	var choice: Variant = storyteller.call(options, reason)
+## [param context] tells them who it's about: "about" is whose role causes the question, see also
+## [method ApparentRoleQuery.to_view].
+func choose(options: Array, reason: StringName, context := {}) -> Variant:
+	var choice: Variant
+	if answers == null:
+		choice = storyteller.call(options, reason)
+	elif not options.is_empty():
+		var question := ChoiceQuestion.new(options, reason, context)
+		# With a single option, there is nothing to ask
+		if options.size() > 1:
+			answers.give_to(question)
+		choice = question.picked
+
 	if choice != null:
 		EventBus.storyteller_chose.emit(reason, choice.id)
 	return choice
@@ -290,11 +325,13 @@ func next_phase() -> void:
 		Phases.VOTING:
 			day.close_vote()
 		Phases.NOMINATIONS:
-			# An execution gets its own phase, or may end the game. Otherwise, go straight to night
+			# An execution gets its own phase, or may end the game. Otherwise, go straight to dusk
 			day.end()
 			if self.phase == Phases.NOMINATIONS:
-				start_night()
+				set_phase(Phases.DUSK)
 		Phases.EXECUTION:
+			set_phase(Phases.DUSK)
+		Phases.DUSK:
 			start_night()
 
 
@@ -344,6 +381,20 @@ func declare_winner(p_winner: StringName) -> void:
 
 	EventBus.winner_declared.emit(p_winner)
 	end_game(p_winner)
+
+
+## Shows everyone the role of [param player]. Only once the game is over.
+func reveal_role(player: PlayerState) -> void:
+	if self.winner == Winners.NONE or self.revealed.has(player):
+		return
+
+	self.revealed.append(player)
+	EventBus.role_revealed.emit(player.id, player.role.id)
+
+
+## Whether the game is over and nothing is secret anymore.
+func is_all_revealed() -> bool:
+	return self.winner != Winners.NONE and self.revealed.size() == self.players.size()
 
 
 ## Ends the game if a side has won. [param context] says what just happened, such as a

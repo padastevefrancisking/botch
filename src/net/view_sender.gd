@@ -16,13 +16,15 @@ class Sent:
 const LOG_PART := 30
 
 var _room: Room
+var _history: History
 var _sent: Dictionary[StringName, Sent] = {}
 ## Goes up whenever the timer is changed, but not as it counts down.
 var _timer_version := 1
 
 
-func _init(room: Room) -> void:
+func _init(room: Room, history: History) -> void:
 	_room = room
+	_history = history
 	GameManager.timer.changed.connect(_on_timer_changed)
 
 
@@ -62,14 +64,20 @@ func state_for(member: Member) -> Dictionary:
 		"players": GameManager.players.map(_player_view.bind(_sees_everything(member))),
 		"on_block": _on_block(),
 		"vote": _vote(),
+		"waiting": _waiting_for(member),
 	}
 	if _sees_everything(member):
 		state["grimoire"] = GameManager.players.map(
 			func(p: PlayerState) -> Dictionary: return GrimoireEntry.new(p).to_view()
 		)
 
+	if _is_storyteller(member):
+		state["undo"] = _history.next_undo()
+		state["question"] = _history.question()
+
 	var player := GameManager.player_by_id(member.id)
-	if player != null:
+	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk
+	if player != null and GameManager.phase != Phases.SETUP:
 		state["role"] = player.shown_role.id
 
 	# Only for whoever is awake and the Storyteller. The others don't learn that someone is
@@ -94,9 +102,9 @@ func _is_storyteller(member: Member) -> bool:
 	return member.id == _room.storyteller_id
 
 
-## The Storyteller always does, and everyone else once the game is over (ST-10).
+## The Storyteller always does, and everyone else once every role is revealed (ST-10).
 func _sees_everything(member: Member) -> bool:
-	return _is_storyteller(member) or GameManager.winner != Winners.NONE
+	return _is_storyteller(member) or GameManager.is_all_revealed()
 
 
 ## Before the game, only the Storyteller has anything to see: the roles given out so far.
@@ -112,15 +120,20 @@ func _setup_for(member: Member) -> Dictionary:
 
 
 func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
-	# Night deaths are announced at dawn. Until then they still look alive, even to themselves
-	var died_tonight := Phases.is_night(GameManager.phase) and GameManager.night.deaths.has(player)
 	return {
 		"id": player.id,
 		"name": player.display_name,
-		"alive": player.alive or (died_tonight and not sees_everything),
+		"alive": player.alive if sees_everything else _looks_alive(player),
 		"departed": player.departed,
 		"has_ghost_vote": player.has_ghost_vote,
+		"role": player.role.id if GameManager.revealed.has(player) else &"",
 	}
+
+
+## Night deaths are announced at dawn. Until then they still look alive, even to themselves.
+func _looks_alive(player: PlayerState) -> bool:
+	var is_night := Phases.is_night(GameManager.phase)
+	return player.alive or (is_night and GameManager.night.deaths.has(player))
 
 
 func _on_block() -> StringName:
@@ -141,17 +154,28 @@ func _vote() -> Dictionary:
 	}
 
 
+## The player's action that waits for the Storyteller. Others may only see it by day (ST-12).
+func _waiting_for(member: Member) -> Dictionary:
+	var waiting := _history.waiting()
+	if waiting.is_empty() or Phases.is_day(GameManager.phase):
+		return waiting
+	return waiting if waiting["player"] == member.id or _is_storyteller(member) else {}
+
+
 func _awake() -> PlayerState:
 	return GameManager.night.current if Phases.is_night(GameManager.phase) else null
 
 
 func _awake_view(player: PlayerState) -> Dictionary:
+	# The living first. Whoever died tonight is still among them, or the list would give it away
 	var allowed := GameManager.players.filter(player.ability.can_target)
+	var living := allowed.filter(_looks_alive)
+	living.append_array(allowed.filter(func(p: PlayerState) -> bool: return not _looks_alive(p)))
 	var count := player.ability.target_count()
 	return {
 		"player": player.id,
 		"pick_count": count,
-		"targets": PlayerState.ids(allowed) if count > 0 else ([] as Array[StringName]),
+		"targets": PlayerState.ids(living) if count > 0 else ([] as Array[StringName]),
 	}
 
 
@@ -171,13 +195,15 @@ func _sent_to(member: Member) -> Sent:
 	return _sent[member.id]
 
 
-## The entries that are new since [param sent], in parts. Starts over if older ones have changed,
-## as when the game ends and the secret ones appear in between.
+## The entries that are new since [param sent], in parts. Goes back to the first one that is
+## different, as when a step is undone, or when the secret ones appear in between at the end.
 func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
-	var start := sent.entries.size()
-	if entries.slice(0, start) != sent.entries:
-		start = 0
-	elif entries.size() == start:
+	var start := 0
+	while start < mini(entries.size(), sent.entries.size()):
+		if not entries[start].equals(sent.entries[start]):
+			break
+		start += 1
+	if start == entries.size() and start == sent.entries.size():
 		return []
 
 	sent.entries = entries

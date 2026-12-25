@@ -699,13 +699,13 @@ Seats: 0 Imp, 1 Poisoner, 2 Virgin, 3 Saint, 4 Chef, 5 Monk, 6 Empath.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-PHASE-01 | RULE-10, RULE-11 | No execution | Move on from setup to the second dawn | Every phase in order; nominations go straight to night | Pass |
-| IT-PHASE-02 | RULE-26 | Execution | Someone is on the block; close the day | They're executed in their own phase; then night | Pass |
+| IT-PHASE-01 | RULE-10, RULE-11 | No execution | Move on from setup to the second dawn | Every phase in order; nominations go straight to dusk | Pass |
+| IT-PHASE-02 | RULE-26 | Execution | Someone is on the block; close the day | They're executed in their own phase; then dusk | Pass |
 | IT-PHASE-03 | ST-04, ST-08 | During a vote | Move on with a hand up | The vote is counted; nominations stay open | Pass |
 | IT-PHASE-04 | ST-04 | Someone is awake | End the night before the Poisoner picks | Too late: the pick does nothing | Pass |
 | IT-PHASE-05 | RULE-12 | Night deaths | Nobody dies; then an execution and a night kill | Announced at dawn; not the execution | Pass |
-| IT-PHASE-06 | RULE-11, Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Straight to night; the block isn't executed | Pass |
-| IT-PHASE-07 | RULE-40 | Block leaves | The player on the block leaves; close the day | Straight to night | Pass |
+| IT-PHASE-06 | RULE-11, Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Straight to dusk; the block isn't executed | Pass |
+| IT-PHASE-07 | RULE-40 | Block leaves | The player on the block leaves; close the day | Straight to dusk | Pass |
 | IT-PHASE-08 | RULE-14, Saint | Game ends by day | The Saint is executed; move on again | Evil wins; no night starts | Pass |
 | IT-PHASE-09 | RULE-41 | Ended by hand | End the game while the Imp is awake; the Imp picks; move on | Nobody dies; the game stays over; the timer stops | Pass |
 | IT-PHASE-10 | | Ready in time | Read the night and the day as the phase changes | They're the new ones | Pass |
@@ -720,7 +720,7 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Slayer, 4 Chef, 5 Recluse, 6 Saint, 7 Drunk.
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-LOG-01 | RULE-12 | Night death | The Imp kills the Chef; dawn | Players see nothing until dawn, and never how | Pass |
-| IT-LOG-02 | ST-10 | Secrets | Play two nights; end the game | Only phases and dawn deaths; then everything | Pass |
+| IT-LOG-02 | ST-10 | Secrets | Play two nights; end the game; reveal one role at a time | Only phases and dawn deaths until the last role; then everything | Pass |
 | IT-LOG-03 | RULE-27, RULE-40 | Votes | 3 hands up; one of them leaves | The 2 that counted | Pass |
 | IT-LOG-04 | Slayer | Failed shot | The Slayer shoots the Recluse; the Chef bluffs | Players can't tell them apart | Pass |
 | IT-LOG-05 | Poisoner | Poisoned pick | The poisoned Monk protects the Chef; the Imp attacks | The pick is logged; no blocked attack | Pass |
@@ -757,7 +757,7 @@ A host and several clients run in one test process, connected over localhost. On
 | --- | --- | --- | --- | --- |
 | IT-REQ-01 | NET-04 | Nominate, vote, pick and claim, each allowed | Happens on the host | Pass |
 | IT-REQ-02 | NET-04 | The same, in the wrong phase | Refused with a reason; nothing changes | Pass |
-| IT-REQ-03 | NET-04 | A client pretends to be another player | The real sender is used | Pass |
+| IT-REQ-03 | NET-04 | A client's request says it comes from someone else | The real sender is used | Pass |
 | IT-REQ-04 | NET-04 | A player sends a Storyteller request (next phase, end game) | Refused | Pass |
 | IT-REQ-05 | NET-04 | A host who is a player, not the Storyteller, sends one | Refused | Pass |
 | IT-REQ-06 | NET-05 | A spectator nominates or votes | Refused | Pass |
@@ -783,7 +783,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-07 | NET-07 | The Spy | Receives the Grimoire; nobody else does | Pass |
 | IT-VIEW-08 | NET-07 | A saved player, a failed Slayer shot, a poisoned Slayer | Players see nothing, and no difference between the shots | Pass |
 | IT-VIEW-09 | NET-05 | Join mid-game | Spectator with the public log only | Pass |
-| IT-VIEW-10 | ST-10 | Game over | Everyone receives the full log | Pass |
+| IT-VIEW-10 | ST-10 | Game over, and every role revealed | Everyone receives the full log | Pass |
 | IT-VIEW-11 | RULE-12 | The game ends at night | The deaths are shown | Pass |
 | IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Pass |
 | IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Pass |
@@ -831,6 +831,103 @@ IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
 | IT-LINK-05 | NET-12 | Host a room without a name | Refused; nothing left open | Pass |
 | IT-LINK-06 | NET-03 | Leave before the room has opened | It never opens | Pass |
 
+### 2.46 Undo (`History`): `test/integration/test_undo.gd`
+
+Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer,
+6 Virgin and 7 Empath, unless a case says otherwise.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-UNDO-01 | ST-13 | Undo the Poisoner's pick | Poison gone; they pick again | Pass |
+| IT-UNDO-02 | ST-13 | Undo an Imp's kill of themselves | Old Imp back; the Minion has their old role | Pass |
+| IT-UNDO-03 | ST-13 | Undo a closed vote | Hands back; last votes returned | Pass |
+| IT-UNDO-04 | ST-13 | Undo a Slayer's shot, a Virgin's execution | Can be used again | Pass |
+| IT-UNDO-05 | ST-13 | Undo a phase change | Old phase with its time left | Pass |
+| IT-UNDO-06 | ST-13 | Undo dawn at once, and after an action | Works; refused, even after undoing that action | Pass |
+| IT-UNDO-07 | ST-13 | Undo after someone left | They stay gone | Pass |
+| IT-UNDO-08 | ST-13 | Undo sent info, then send other info | Only the new info remains; the log keeps both | Pass |
+| IT-UNDO-09 | ST-13 | Undo at night | Uninvolved players receive nothing | Pass |
+| IT-UNDO-10 | ST-13 | Nothing to undo, or after a role was revealed | Refused | Pass |
+| IT-UNDO-11 | ST-13 | Undo everything in a night and repeat it | Exactly the same game | Pass |
+| IT-UNDO-12 | ST-13 | Undo the action that ended the game, before any reveal | The game goes on | Pass |
+| IT-UNDO-13 | ST-13 | Read what undo would take back | Only the Storyteller sees it, with a warning if people saw the result | Pass |
+| IT-UNDO-14 | ST-13, NET-04 | A player asks to undo | Refused; nothing changes | Pass |
+| IT-UNDO-15 | ST-13 | Undo by day | Everyone is told; nobody learns what was undone | Pass |
+| IT-UNDO-16 | ST-13 | Undo a nomination whose vote has hands up | No nomination, no hands; both may nominate again | Pass |
+| IT-UNDO-17 | ST-13 | Undo while the timer is paused, or after time ran out | The current phase keeps its time | Pass |
+| IT-UNDO-18 | ST-13 | Undo a claim made during a vote, after more hands went up and down | The hands stay as they are | Pass |
+| IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
+| IT-UNDO-20 | ST-13 | Undo a winner declared at night | The night goes on; everyone is told, since they saw the end | Pass |
+
+### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
+
+Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer,
+6 Virgin and 7 Empath, unless a case says otherwise. IT-ASK-24 is in `test_answers.gd`. What
+players do, and doing it for them, is in `test_confirming.gd`.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-ASK-01 | ST-11 | Healthy Empath | The Storyteller must confirm the true answer; nothing sent before | Pass |
+| IT-ASK-02 | ST-11 | Poisoned Empath and the Drunk | True answer first; a false one is allowed | Pass |
+| IT-ASK-03 | ST-11 | Healthy player, false answer | Refused; still waiting | Pass |
+| IT-ASK-04 | ST-11 | Compare the messages for a healthy and a poisoned player | Same messages in the same order | Pass |
+| IT-ASK-05 | ST-12 | Imp attacks the Mayor, and an ordinary player | The Imp sees the same thing both times | Pass |
+| IT-ASK-06 | ST-12 | Slayer shoots the Recluse, someone else, and a bluffer shoots | Everyone sees the same wait | Pass |
+| IT-ASK-07 | ST-12, RULE-63 | Spy nominates the Virgin | Asked how they look; execution or a vote | Pass |
+| IT-ASK-08 | ST-11, RULE-63 | Chef next to a Recluse with two evil neighbours | Asked for each pair, naming both players | Pass |
+| IT-ASK-09 | ST-11 | Start with a Drunk, a Fortune Teller and 7 players | Every choice is made before the first night | Pass |
+| IT-ASK-10 | ST-12 | A pick is sent back | They pick again; nothing happened | Pass |
+| IT-ASK-11 | ST-12 | Someone other than the Storyteller answers, confirms or undoes | Refused | Pass |
+| IT-ASK-12 | ST-12 | Unknown option, wrong type, answer when nothing is asked | Refused, no errors | Pass |
+| IT-ASK-13 | ST-12 | Second nomination while one waits; hands during a claim | Told to wait; hands still work | Pass |
+| IT-ASK-14 | ST-12 | The nominator leaves while it waits | The nomination is dropped | Pass |
+| IT-ASK-15 | ST-12 | The Storyteller drops and returns | Same question | Pass |
+| IT-ASK-16 | ST-12 | An execution would end the game | Told who would win; nobody else learns it before confirming | Pass |
+| IT-ASK-17 | ST-06, RULE-12 | Pick list after a death tonight | Living first; the victim still among them | Pass |
+| IT-ASK-18 | ST-16 | The Storyteller picks for the Monk who is awake | Same effect; the Monk sees who was picked, nobody else does | Pass |
+| IT-ASK-19 | ST-16 | The Storyteller picks someone not allowed, when nobody is awake, or while the player's pick waits | Refused; nothing changes | Pass |
+| IT-ASK-20 | NET-07 | Another player picks for whoever is awake | Refused, without saying who is awake | Pass |
+| IT-ASK-21 | ST-16 | The Storyteller nominates, claims and raises a hand for a player | Same rules and limits as for the player; marked as done by the Storyteller | Pass |
+| IT-ASK-22 | ST-16 | The Storyteller nominates for a dead player, or one who already nominated | Refused | Pass |
+| IT-ASK-23 | NET-04 | A player nominates in someone else's name | Refused | Pass |
+| IT-ASK-24 | ST-11 | Every kind of form: a good answer, then wrong and nonsense ones | Taken; refused, and back to the default | Pass |
+| IT-ASK-25 | ST-12 | Confirm the same question twice | The next question stays open | Pass |
+| IT-ASK-26 | ST-12, ST-13 | Undo after the first of several questions, and again | Back one question; then the action never happened | Pass |
+| IT-ASK-27 | ST-12, NET-07 | Other steps, and a sleeping player's pick, while a question waits | Refused; the sleeper gets the usual answer | Pass |
+| IT-ASK-28 | ST-12, RULE-40 | The question is about someone who then leaves | Asked again without them | Pass |
+| IT-ASK-29 | ST-12, RULE-40 | The player who would be told leaves | No question; the game goes on | Pass |
+| IT-ASK-30 | ST-12 | Send back the start of the game, an older question, or nonsense; or not as the Storyteller | Refused; the question stays | Pass |
+| IT-ASK-31 | NET-07 | Someone asleep sends requests before and while a pick waits | Same answers both times, and no messages | Pass |
+| IT-ASK-32 | ST-12, ST-13 | The Recluse registering as the Imp would end the game | Told who would win; can go back and choose again | Pass |
+| IT-ASK-33 | ST-12, RULE-40 | The Imp leaves while a pick waits | Good wins; nothing waits anymore | Pass |
+| IT-ASK-34 | ST-12, NET-11 | Someone whose pick waits drops and returns | Still waiting | Pass |
+
+### 2.48 Dusk: `test/integration/test_dusk.gd`
+
+IT-DUSK-06 is in `test_views.gd`.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-DUSK-01 | RULE-16 | A day with an execution, and one without | Dusk after both, then night | Pass |
+| IT-DUSK-02 | RULE-16 | The execution ends the game, or the Mayor wins | No dusk | Pass |
+| IT-DUSK-03 | RULE-16 | Nominate, vote and claim at dusk | Refused | Pass |
+| IT-DUSK-04 | RULE-16 | Poisoned during the day | Still poisoned at dusk, cured when the night starts | Pass |
+| IT-DUSK-05 | RULE-16 | The Demon leaves at dusk | Good wins, or the Scarlet Woman takes over | Pass |
+| IT-DUSK-06 | RULE-16 | The Virgin's ability took the execution while someone was on the block | Nobody is shown on the block at dusk | Pass |
+
+### 2.49 Revealing the roles: `test/integration/test_reveal_roles.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-END-01 | ST-15 | The game ends | Players know the winner; no role, secret entry or status is sent | Pass |
+| IT-END-02 | ST-15 | Reveal one role | Everyone sees that role only | Pass |
+| IT-END-03 | ST-15 | Reveal the Drunk, and a Scarlet Woman who became the Imp | Their real, current roles | Pass |
+| IT-END-04 | ST-15 | Reveal the rest | Full Grimoire and log | Pass |
+| IT-END-05 | ST-15 | Reveal before the end, or by someone else | Refused | Pass |
+| IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pass |
+| IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
+| IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -857,6 +954,7 @@ They need Node.
 | E2E-NET-05 | NET-11 | A player drops and returns over WebRTC | Same seat and role | Pass |
 | E2E-NET-06 | NET-14 | The room service stops mid-game, then someone new tries to join | The game goes on; the new person is refused | Pass |
 | E2E-NET-07 | NET-01, NET-10 | Wrong codes, and an older version of the game | Refused, each with its reason | Pass |
+| E2E-ASK-01 | ST-12, ST-13, ST-16 | A whole online game with wrong steps sent back or undone | Same winner and deaths as without the mistakes | Pass |
 
 By hand: two computers on different networks, one with the direct route blocked so it uses the
 relay; and the web build together with the Windows build.

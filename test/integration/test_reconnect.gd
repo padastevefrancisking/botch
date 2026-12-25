@@ -123,7 +123,7 @@ func test_it_conn_06_net_11_player_returns() -> void:
 
 	# And they can play on
 	await _table.next_phase(Phases.NOMINATIONS)
-	assert_eq(await _table.send(3, RequestKinds.NOMINATE, {"target": _table.id(IMP)}), OK)
+	assert_eq(await _table.act(3, RequestKinds.NOMINATE, {"target": _table.id(IMP)}), OK)
 
 
 func test_it_conn_07_net_11_returning_too_late() -> void:
@@ -136,7 +136,7 @@ func test_it_conn_07_net_11_returning_too_late() -> void:
 	var room := _table.sides[MONK].room
 	assert_eq(room.spectators().map(func(m: Member) -> StringName: return m.id), [monk["member"]])
 	await _table.next_phase(Phases.NOMINATIONS)
-	var answer := await _table.send(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
+	var answer := await _table.act(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
 	assert_eq(answer, RefuseReasons.NOT_ALLOWED)
 
 
@@ -147,13 +147,13 @@ func test_it_conn_08_net_11_returning_while_awake() -> void:
 	await _table.bring_back(POISONER)
 	assert_eq(_table.view(POISONER).awake()["pick_count"], 1)
 	var targets := {"targets": [_table.id(MONK)]}
-	assert_eq(await _table.send(POISONER, RequestKinds.PICK, targets), OK)
+	assert_eq(await _table.act(POISONER, RequestKinds.PICK, targets), OK)
 
 
 func test_it_conn_09_rule_23_dropping_with_a_raised_hand() -> void:
 	await _start()
 	await _table.next_phase(Phases.NOMINATIONS)
-	await _table.send(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
+	await _table.act(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
 	await _table.send(MONK, RequestKinds.RAISE_HAND)
 	await _table.drop(MONK)
 	await _table.send(HOST, RequestKinds.NEXT_PHASE)
@@ -167,7 +167,7 @@ func test_it_conn_10_net_13_storyteller_drops() -> void:
 	assert_true(GameManager.timer.paused)
 	assert_true(_table.view(MONK).is_timer_paused())
 	assert_true(_table.sides[MONK].room.is_waiting())
-	assert_eq(await _table.send(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)}), NOT_NOW)
+	assert_eq(await _table.act(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)}), NOT_NOW)
 
 
 func test_it_conn_11_net_13_storyteller_returns() -> void:

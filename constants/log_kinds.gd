@@ -2,7 +2,8 @@ class_name LogKinds
 extends RefCounted
 
 ## What a [LogEntry] is about. Each one lists what its [member LogEntry.data] holds. Players and
-## roles are always ids.
+## roles are always ids. If the Storyteller nominated, claimed or picked for someone,
+## [code]is_by_storyteller[/code] is true.
 
 ## The game moved on. [code]phase[/code], [code]night[/code] (day 1 comes after night 1).
 const PHASE := &"LOG_PHASE"
@@ -24,8 +25,12 @@ const DEPARTED := &"LOG_DEPARTED"
 const ANNOUNCED := &"LOG_ANNOUNCED"
 ## The Storyteller ended the game early. [code]winner[/code].
 const WINNER_DECLARED := &"LOG_WINNER_DECLARED"
+## The Storyteller took back a step, without saying which.
+const WENT_BACK := &"LOG_WENT_BACK"
 ## [code]winner[/code].
 const GAME_OVER := &"LOG_GAME_OVER"
+## [code]player[/code], [code]role[/code]. After the game.
+const REVEALED := &"LOG_REVEALED"
 
 ## Secret: every role as the game starts. [code]entries[/code], from [GrimoireEntry].
 const GRIMOIRE := &"LOG_GRIMOIRE"
@@ -37,3 +42,6 @@ const ATTACK_BLOCKED := &"LOG_ATTACK_BLOCKED"
 const CHOSEN := &"LOG_CHOSEN"
 ## Secret: [code]info[/code], from [method Info.to_view].
 const TOLD := &"LOG_TOLD"
+## Secret: the step that was taken back. [code]kind[/code], a [RequestKinds] id,
+## [code]player[/code], and [code]entries[/code], what the log said about it.
+const UNDONE := &"LOG_UNDONE"

@@ -66,4 +66,4 @@ func _choose_minion() -> PlayerState:
 	var minions := GameManager.players.filter(
 		func(p: PlayerState) -> bool: return p.is_in_play() and p.role.team == Teams.Kind.MINION
 	)
-	return GameManager.choose(minions, ChoiceReasons.IMP_STARPASS)
+	return GameManager.choose(minions, ChoiceReasons.IMP_STARPASS, {"about": self.me.id})

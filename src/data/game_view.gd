@@ -43,7 +43,8 @@ func role_id() -> StringName:
 	return _state.get("role", &"")
 
 
-## In seat order: "id", "name", "alive", "departed" and "has_ghost_vote".
+## In seat order: "id", "name", "alive", "departed", "has_ghost_vote", and "role", which is empty
+## until the Storyteller reveals it after the game.
 func players() -> Array:
 	return _state.get("players", [])
 
@@ -72,9 +73,29 @@ func awake() -> Dictionary:
 	return _state.get("awake", {})
 
 
-## Every player's page, from [GrimoireEntry]. Only for the Storyteller until the game is over.
+## Every player's page, from [GrimoireEntry]. Only for the Storyteller until every
+## role is revealed.
 func grimoire() -> Array:
 	return _state.get("grimoire", [])
+
+
+## A player's action that waits for the Storyteller, from [method GameAction.to_view]. Everyone sees
+## a nomination or a claim, but only the picker and the Storyteller see a pick. Empty if there is
+## none. If it disappears and nothing happened, it was sent back.
+func waiting() -> Dictionary:
+	return _state.get("waiting", {})
+
+
+## What the Storyteller has to answer now, from [method Question.to_view] with its "number". Empty
+## if there is nothing, and for everyone else.
+func question() -> Dictionary:
+	return _state.get("question", {})
+
+
+## What the Storyteller's undo would take back, from [method History.next_undo]. Empty if there is
+## nothing, and for everyone else.
+func undo() -> Dictionary:
+	return _state.get("undo", {})
 
 
 ## Role ids by member id, while the Storyteller sets the game up. Empty for everyone else.

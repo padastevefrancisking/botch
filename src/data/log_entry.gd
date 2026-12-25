@@ -17,6 +17,10 @@ func _init(p_kind: StringName, p_data: Dictionary, p_is_public: bool) -> void:
 	self.is_public = p_is_public
 
 
+func equals(other: LogEntry) -> bool:
+	return kind == other.kind and data == other.data and is_public == other.is_public
+
+
 func to_view() -> Dictionary:
 	return {"kind": self.kind, "data": self.data, "is_public": self.is_public}
 

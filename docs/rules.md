@@ -89,17 +89,18 @@ the Baron's extra Outsiders: 13 Townsfolk (up to 9 needed), 4 Outsiders (up to 4
 ## 4. Game flow
 
 ```
-Lobby → Setup → First Night → Day → Night → Day → … → Game Over
+Lobby → Setup → First Night → Day → Dusk → Night → Day → … → Game Over
 ```
 
 | ID | Rule |
 | --- | --- |
 | RULE-10 | **First night.** With 7 or more players, the evil players learn each other: the Minions learn who the Demon and the other Minions are, and the Demon learns who the Minions are. The Demon also learns **3 good roles that are not in play**, to bluff as. First-night abilities then resolve in night order (section 8). The Demon does not kill on the first night. |
 | RULE-11 | **Day.** Players move around, talk and make nominations (section 5). There is at most **one execution** per day, and there may be none. |
-| RULE-12 | **Night.** Players cannot move or speak to each other. The Storyteller wakes roles one at a time in night order. Deaths caused at night are announced at dawn, without saying how or why. |
+| RULE-12 | **Night.** Each player is alone in their own house. They can move and talk inside it, but can't go out, and nobody hears them except a Storyteller who is there. The Storyteller wakes roles one at a time in night order. Deaths caused at night are announced at dawn, without saying how or why. |
 | RULE-13 | Every phase has a **timer**, but the timer never advances the phase by itself. When it runs out, everyone is told time is up, and the **Storyteller advances the phase** when ready. The Storyteller may also advance at any time before the timer ends. |
 | RULE-14 | Win conditions (section 6) are checked after every death, whenever a player departs and at the end of every day. The game ends as soon as one is met. |
 | RULE-15 | **Small games.** With 5 or 6 players, the Minion and the Demon do not learn each other, and the Demon gets no bluffs. |
+| RULE-16 | **Dusk.** When the day is over, players walk home. They can still talk, but not nominate, vote or claim a day ability. The night can't start while someone is outside; the Storyteller can bring everyone home at once. If the day ended the game, there is no dusk. |
 
 ---
 
@@ -113,7 +114,7 @@ Lobby → Setup → First Night → Day → Night → Day → … → Game Over
 | RULE-23 | Each dead player has **one last vote** for the rest of the game. It is spent when a vote is counted with their hand up. |
 | RULE-24 | A nominee is **on the block** (about to be executed) if their votes are at least **half the living players, rounded up**, *and* strictly more than any earlier nomination that day. |
 | RULE-25 | If a later nomination **ties** the one on the block, nobody is on the block. A later nomination must still beat that count. |
-| RULE-26 | When the Storyteller closes the day, the player on the block (if any) is **executed** and dies. Then the game moves to night. Executing a dead player is allowed: nobody dies, but it is still the day's execution. |
+| RULE-26 | When the Storyteller closes the day, the player on the block (if any) is **executed** and dies. Then the game moves to dusk (`RULE-16`). Executing a dead player is allowed: nobody dies, but it is still the day's execution. |
 | RULE-27 | Votes and their counts are public. |
 
 ---
@@ -221,8 +222,8 @@ Most of these exist because BotC is played around a table:
 - **The Storyteller may choose who gets each role** (`RULE-05`). In BotC, players draw a token without
   anyone choosing it. Dealing the chosen roles at random works the same way.
 - **Timers** (`RULE-13`).
-- **Movement and voice** ([requirements.md](requirements.md) §4–5), including being silent and still
-  at night (`RULE-12`).
+- **Movement and voice** ([requirements.md](requirements.md) §4–5), including walking
+  home at dusk (`RULE-16`) and staying there at night (`RULE-12`).
 - **Mayor's death passed to the Imp.** It counts as the Imp killing themselves, so a Minion takes
   over. The wiki doesn't settle this.
 

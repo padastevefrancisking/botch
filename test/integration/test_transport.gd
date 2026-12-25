@@ -32,7 +32,7 @@ func test_it_link_01_net_03_another_method_plays_the_same() -> void:
 	assert_true(_table.host_room().code.begins_with("WS"))
 	await _table.start_game([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER])
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(5, RequestKinds.CLAIM, {"target": _table.id(1)})
+	await _table.act(5, RequestKinds.CLAIM, {"target": _table.id(1)})
 	for side in _table.sides.size():
 		assert_eq(_table.view(side).winner(), Winners.GOOD)
 

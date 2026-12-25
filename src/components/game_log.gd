@@ -2,11 +2,11 @@ class_name GameLog
 extends Node
 
 ## Writes down what happens in the game, by listening to [EventBus]. Players see the public entries
-## during the game, and everything once it ends (ST-10).
+## during the game, and everything once every role is revealed (ST-10).
 
 signal added(entry: LogEntry)
 
-## Everything so far, in order. Only for the Storyteller until the game ends.
+## Everything so far, in order. Only for the Storyteller until every role is revealed.
 var entries: Array[LogEntry] = []
 
 
@@ -22,16 +22,18 @@ func _ready() -> void:
 	EventBus.announced.connect(_on_announced)
 	EventBus.winner_declared.connect(_on_winner_declared)
 	EventBus.game_over.connect(_on_game_over)
+	EventBus.role_revealed.connect(_on_role_revealed)
 
 	EventBus.player_picked.connect(_on_player_picked)
 	EventBus.attack_blocked.connect(_on_attack_blocked)
 	EventBus.storyteller_chose.connect(_on_storyteller_chose)
 	EventBus.info_told.connect(_on_info_told)
+	EventBus.step_undone.connect(_on_step_undone)
 
 
 ## What the players may see right now.
 func for_players() -> Array[LogEntry]:
-	if GameManager.winner != Winners.NONE:
+	if GameManager.is_all_revealed():
 		return self.entries
 	return self.entries.filter(func(e: LogEntry) -> bool: return e.is_public)
 
@@ -107,6 +109,10 @@ func _on_game_over(winner: StringName) -> void:
 	_add(LogKinds.GAME_OVER, {"winner": winner})
 
 
+func _on_role_revealed(p_id: StringName, role_id: StringName) -> void:
+	_add(LogKinds.REVEALED, {"player": p_id, "role": role_id})
+
+
 func _on_player_picked(p_id: StringName, targets: Array[StringName]) -> void:
 	_add_secret(LogKinds.PICKED, {"player": p_id, "targets": targets})
 
@@ -121,3 +127,11 @@ func _on_storyteller_chose(reason: StringName, choice: StringName) -> void:
 
 func _on_info_told(info: Info) -> void:
 	_add_secret(LogKinds.TOLD, {"info": info.to_view()})
+
+
+func _on_step_undone(
+	kind: StringName, p_id: StringName, undone: Array[Dictionary], is_public: bool
+) -> void:
+	if is_public:
+		_add(LogKinds.WENT_BACK, {})
+	_add_secret(LogKinds.UNDONE, {"kind": kind, "player": p_id, "entries": undone})

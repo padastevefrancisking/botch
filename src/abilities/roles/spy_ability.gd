@@ -28,5 +28,5 @@ func modify(_query: Query) -> void:
 		GameManager.script_roles.filter(func(r: RoleDef) -> bool: return not Teams.is_evil(r.team))
 	)
 
-	var chosen: RoleDef = GameManager.choose(options, ChoiceReasons.SPY_MISREGISTER)
+	var chosen: RoleDef = GameManager.choose(options, ChoiceReasons.SPY_MISREGISTER, seen.to_view())
 	seen.appear_as(chosen)

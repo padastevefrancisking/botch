@@ -102,6 +102,40 @@ func is_true() -> bool:
 	return matches(picked, picked_players).size() == 1
 
 
+## "seen" is the role each player looks like, so the Storyteller knows what's true.
+func options_view() -> Dictionary:
+	var seen_ids := {}
+	for p in players:
+		seen_ids[p.id] = _seen[p].role_id
+
+	return {
+		"reveals": reveals.map(func(r: Reveal) -> StringName: return r.id()),
+		"players": PlayerState.ids(players),
+		"seen": seen_ids,
+		"shown": shown,
+		"can_say_none": can_say_none(),
+	}
+
+
+## An answer has "reveal", its id, and "players", a list of ids. Or only "none", which is true.
+func take(answer: Variant) -> bool:
+	if not answer is Dictionary:
+		return false
+	if answer.get("none") is bool and answer["none"]:
+		pick_none()
+		return true
+
+	var ids: Variant = answer.get("players")
+	if not ids is Array:
+		return false
+
+	var chosen: Array[PlayerState] = []
+	for id: Variant in ids:
+		chosen.append(GameManager.player_by_id(StringName(id)) if Answers.is_text(id) else null)
+	pick(Answers.reveal(answer, "reveal", reveals), chosen)
+	return true
+
+
 func to_info() -> Info:
 	if picked_none:
 		# No players listed means everyone in play

@@ -73,7 +73,9 @@ func _assert_no_secrets(side: int) -> void:
 			else:
 				assert_eq([entry["kind"], entry["data"]["player"]], [LogKinds.PICKED, id])
 		if side != HOST:
-			assert_eq(role, _table.player(side).shown_role.id)
+			# Role cards only come once the Storyteller is done preparing
+			var is_preparing: bool = state["phase"] == Phases.SETUP
+			assert_eq(role, &"" if is_preparing else _table.player(side).shown_role.id)
 
 
 func test_it_view_01_net_07_full_game_leaks_nothing() -> void:
@@ -93,7 +95,7 @@ func test_it_view_01_net_07_full_game_leaks_nothing() -> void:
 	)
 	assert_eq(_told(RAVENKEEPER).size(), 1)
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	await _table.act(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
 	assert_eq(GameManager.winner, Winners.NONE)
 
 	for side in range(1, 8):
@@ -190,7 +192,7 @@ func test_it_view_08_net_07_failed_shots_and_saves_look_the_same() -> void:
 	var before: int = _table.view(MONK).log_entries.size()
 	for side: int in [SLAYER, EMPATH]:
 		var state: Dictionary = _table.view(MONK)._state
-		await _table.send(side, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+		await _table.act(side, RequestKinds.CLAIM, {"target": _table.id(IMP)})
 		assert_eq(_table.view(MONK)._state, state)
 	var news := _table.view(MONK).log_entries.slice(before)
 	assert_eq(
@@ -224,6 +226,7 @@ func test_it_view_10_st_10_everyone_reads_the_full_log_at_the_end() -> void:
 	await _table.next_phase(Phases.DAWN)
 	watch_signals(EventBus)
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES)
 
 	var expected := GameManager.game_log.entries.map(
 		func(e: LogEntry) -> Dictionary: return e.to_view()
@@ -264,7 +267,7 @@ func test_it_view_12_net_07_host_who_plays() -> void:
 
 	await _table.send(5, RequestKinds.START_GAME)
 	await _table.send(5, RequestKinds.WAKE_NEXT)
-	await _table.send(1, RequestKinds.PICK, {"targets": [_table.id(2)]})
+	await _table.act(1, RequestKinds.PICK, {"targets": [_table.id(2)]})
 	assert_eq(_table.view(HOST).role_id(), Roles.IMP)
 	assert_eq(_table.view(HOST).grimoire(), [])
 	assert_eq(_table.view(5).grimoire().size(), 5)
@@ -274,7 +277,7 @@ func test_it_view_12_net_07_host_who_plays() -> void:
 func test_it_view_13_net_07_scarlet_woman_takes_over() -> void:
 	await _start([Roles.IMP, Roles.SCARLET_WOMAN, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER])
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	await _table.act(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
 	assert_eq(_table.view(2).role_id(), Roles.IMP)
 	assert_eq(_told(2).size(), 1)
 	for side: int in [IMP, MONK, UNDERTAKER, SLAYER]:
@@ -313,3 +316,15 @@ func test_it_view_16_st_10_long_log_arrives_whole() -> void:
 	var heard := _log(MONK, LogKinds.ANNOUNCED)
 	assert_eq(heard.size(), 100)
 	assert_eq(heard.back().data["announcement"], &"NEWS_99")
+
+
+func test_it_dusk_06_rule_16_nobody_is_on_the_block() -> void:
+	# The Monk is on the block, but the Virgin's ability takes today's execution
+	await _start([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.VIRGIN, Roles.CHEF, Roles.SAINT])
+	await _table.vote(1, MONK, [1, 2, 3, 4])
+	assert_eq(_table.view(2).on_block(), _table.id(MONK))
+	await _table.act(5, RequestKinds.NOMINATE, {"target": _table.id(4)})
+	await _table.next_phase(Phases.DUSK)
+	assert_eq(_table.view(2).on_block(), &"")
+	assert_true(_is_alive(2, MONK))
+	assert_false(_is_alive(2, 5))

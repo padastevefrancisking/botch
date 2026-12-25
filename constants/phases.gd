@@ -12,6 +12,8 @@ const DISCUSSION := &"PHASE_DISCUSSION"
 const NOMINATIONS := &"PHASE_NOMINATIONS"
 const VOTING := &"PHASE_VOTING"
 const EXECUTION := &"PHASE_EXECUTION"
+## Players walk home (RULE-16).
+const DUSK := &"PHASE_DUSK"
 const GAME_OVER := &"PHASE_GAMEOVER"
 
 ## How long each phase lasts unless the Storyteller changes it. Used by [PhaseTimer].
@@ -24,15 +26,17 @@ const DEFAULT_SECONDS: Dictionary[StringName, float] = {
 	NOMINATIONS: 60.0,
 	VOTING: 30.0,
 	EXECUTION: 30.0,
+	DUSK: 60.0,
 }
 ## The shortest and longest the Storyteller may make a phase (ST-02).
 const MIN_SECONDS := 5.0
 const MAX_SECONDS := 3600.0
 
 
+## Dusk is neither day nor night: nominations and claims are over, but nobody sleeps yet.
 static func is_day(phase_id: StringName) -> bool:
-	var morning: Array[StringName] = [DAWN, TALKS, DISCUSSION, NOMINATIONS, VOTING, EXECUTION]
-	return phase_id in morning
+	var day: Array[StringName] = [DAWN, TALKS, DISCUSSION, NOMINATIONS, VOTING, EXECUTION]
+	return phase_id in day
 
 
 static func is_night(phase_id: StringName) -> bool:

@@ -13,8 +13,13 @@ class Rule:
 	## When it makes sense. At least one of them.
 	var in_lobby: bool
 	var in_game: bool
-	## Called with the sender and the data, returns a [RefuseReasons] id.
+	## Called with the data, returns a [RefuseReasons] id. The first argument is the sender, or for an
+	## action, their player.
 	var run: Callable
+	## Whether it's part of the game, so it goes through [History] and can be undone.
+	var is_action := false
+	## Whether it's something a player does, which the Storyteller can also do for them (ST-16).
+	var is_for_player := false
 
 	func _init(p_may_send: Callable, p_in_lobby: bool, p_in_game: bool, p_run: Callable) -> void:
 		self.may_send = p_may_send
@@ -23,12 +28,16 @@ class Rule:
 		self.run = p_run
 
 
+## Everything done in the game that is going on.
+var history: History
+
 var _room: Room
 var _rules: Dictionary[StringName, Rule] = {}
 
 
 func _init(room: Room) -> void:
 	_room = room
+	history = History.new(_run_action)
 
 	_in_lobby(RequestKinds.TAKE_SEAT, _is_anyone, _take_seat)
 	_in_lobby(RequestKinds.LEAVE_SEAT, _is_anyone, _leave_seat)
@@ -42,19 +51,23 @@ func _init(room: Room) -> void:
 
 	_any_time(RequestKinds.SET_PHASE_SECONDS, _is_storyteller, _set_phase_seconds)
 
-	_in_game(RequestKinds.NOMINATE, _is_player, _nominate)
-	_in_game(RequestKinds.RAISE_HAND, _is_player, _raise_hand)
-	_in_game(RequestKinds.LOWER_HAND, _is_player, _lower_hand)
-	_in_game(RequestKinds.CLAIM, _is_player, _claim)
-	_in_game(RequestKinds.PICK, _is_player, _pick)
+	_player_action(RequestKinds.NOMINATE, _nominate)
+	_player_action(RequestKinds.RAISE_HAND, _raise_hand)
+	_player_action(RequestKinds.LOWER_HAND, _lower_hand)
+	_player_action(RequestKinds.CLAIM, _claim)
+	_player_action(RequestKinds.PICK, _pick)
 
-	_in_game(RequestKinds.NEXT_PHASE, _is_storyteller, _next_phase)
-	_in_game(RequestKinds.WAKE_NEXT, _is_storyteller, _wake_next)
-	_in_game(RequestKinds.GIVE_INFO, _is_storyteller, _give_info)
+	_action(RequestKinds.NEXT_PHASE, _is_storyteller, _next_phase)
+	_action(RequestKinds.WAKE_NEXT, _is_storyteller, _wake_next)
+	_action(RequestKinds.GIVE_INFO, _is_storyteller, _give_info)
 	_in_game(RequestKinds.PAUSE_TIMER, _is_storyteller, _pause_timer)
 	_in_game(RequestKinds.EXTEND_TIMER, _is_storyteller, _extend_timer)
 	_in_game(RequestKinds.RESTART_TIMER, _is_storyteller, _restart_timer)
-	_in_game(RequestKinds.DECLARE_WINNER, _is_storyteller, _declare_winner)
+	_action(RequestKinds.DECLARE_WINNER, _is_storyteller, _declare_winner)
+	_in_game(RequestKinds.CONFIRM, _is_storyteller, _confirm)
+	_in_game(RequestKinds.SEND_BACK, _is_storyteller, _send_back)
+	_in_game(RequestKinds.UNDO, _is_storyteller, _undo)
+	_in_game(RequestKinds.REVEAL_ROLES, _is_storyteller, _reveal_roles)
 	_in_game(RequestKinds.MARK_GONE, _is_storyteller, _mark_gone)
 
 	_in_game(RequestKinds.BACK_TO_LOBBY, _is_host, _back_to_lobby)
@@ -76,13 +89,13 @@ func handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 	# Without the Storyteller, all that can happen is that the host ends the game (NET-13)
 	if _room.is_waiting() and StringName(kind) != RequestKinds.BACK_TO_LOBBY:
 		return RefuseReasons.NOT_NOW
-	return rule.run.call(sender, data)
+	return _do(rule, sender, StringName(kind), data)
 
 
 ## [param member] leaves the room for good. If they were playing, they are now Departed.
 func leave(member: Member) -> void:
 	if _room.is_playing and _room.seat_of(member) != null:
-		GameManager.depart(_player(member))
+		history.add(GameAction.new(GameAction.DEPART, member.id))
 	_room.leave(member)
 
 
@@ -92,6 +105,37 @@ func _in_lobby(kind: StringName, may_send: Callable, run: Callable) -> void:
 
 func _in_game(kind: StringName, may_send: Callable, run: Callable) -> void:
 	_rules[kind] = Rule.new(may_send, false, true, run)
+
+
+func _action(kind: StringName, may_send: Callable, run: Callable) -> void:
+	_in_game(kind, may_send, run)
+	_rules[kind].is_action = true
+
+
+func _player_action(kind: StringName, run: Callable) -> void:
+	_action(kind, _is_player_or_storyteller, run)
+	_rules[kind].is_for_player = true
+
+
+func _do(rule: Rule, sender: Member, kind: StringName, data: Dictionary) -> StringName:
+	if not rule.is_action:
+		return rule.run.call(sender, data)
+
+	if not rule.is_for_player:
+		return history.add(GameAction.new(kind, &"", data))
+
+	# Only the Storyteller may say who it's for
+	var is_storyteller := _is_storyteller(sender)
+	var player_id := _id(data, "player") if is_storyteller else sender.id
+	if data.has("player") and _id(data, "player") != player_id:
+		return RefuseReasons.NOT_ALLOWED
+	if GameManager.player_by_id(player_id) == null:
+		return RefuseReasons.BAD_REQUEST
+	return history.add(GameAction.new(kind, player_id, data, is_storyteller))
+
+
+func _run_action(action: GameAction) -> StringName:
+	return _rules[action.kind].run.call(GameManager.player_by_id(action.player_id), action.data)
 
 
 func _any_time(kind: StringName, may_send: Callable, run: Callable) -> void:
@@ -115,6 +159,10 @@ func _is_storyteller(sender: Member) -> bool:
 
 func _is_player(sender: Member) -> bool:
 	return _room.seat_of(sender) != null
+
+
+func _is_player_or_storyteller(sender: Member) -> bool:
+	return _is_player(sender) or _is_storyteller(sender)
 
 
 # In the lobby
@@ -188,10 +236,7 @@ func _start_game(_sender: Member, _data: Dictionary) -> StringName:
 		return RefuseReasons.NOT_NOW
 
 	_room.is_playing = true
-	GameManager.start_from(_room.game_setup)
-	# The same dictionary, so the timer follows whatever the Storyteller changes mid-game
-	GameManager.timer.durations = _room.phase_seconds
-	GameManager.next_phase()
+	history.start(_room.game_setup, _room.phase_seconds)
 	return RefuseReasons.NONE
 
 
@@ -213,53 +258,53 @@ func _set_phase_seconds(_sender: Member, data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
-# In the game: players
+# In the game: players. From the Storyteller, these also need "player", the id of who it's for
 
 
 ## Needs "target", a player's id.
-func _nominate(sender: Member, data: Dictionary) -> StringName:
+func _nominate(player: PlayerState, data: Dictionary) -> StringName:
 	var target := _target(data)
 	if target == null:
 		return RefuseReasons.BAD_REQUEST
-	if not GameManager.day.can_nominate(_player(sender), target):
+	if not GameManager.day.can_nominate(player, target):
 		return RefuseReasons.NOT_NOW
 
-	GameManager.day.nominate(_player(sender), target)
+	GameManager.day.nominate(player, target)
 	return RefuseReasons.NONE
 
 
-func _raise_hand(sender: Member, _data: Dictionary) -> StringName:
-	if not GameManager.day.can_vote(_player(sender)):
+func _raise_hand(player: PlayerState, _data: Dictionary) -> StringName:
+	if not GameManager.day.can_vote(player):
 		return RefuseReasons.NOT_NOW
 
-	GameManager.day.raise_hand(_player(sender))
+	GameManager.day.raise_hand(player)
 	return RefuseReasons.NONE
 
 
-func _lower_hand(sender: Member, _data: Dictionary) -> StringName:
+func _lower_hand(player: PlayerState, _data: Dictionary) -> StringName:
 	if GameManager.day.current == null:
 		return RefuseReasons.NOT_NOW
 
-	GameManager.day.lower_hand(_player(sender))
+	GameManager.day.lower_hand(player)
 	return RefuseReasons.NONE
 
 
 ## Needs "target", a player's id.
-func _claim(sender: Member, data: Dictionary) -> StringName:
+func _claim(player: PlayerState, data: Dictionary) -> StringName:
 	var target := _target(data)
 	if target == null:
 		return RefuseReasons.BAD_REQUEST
-	if not GameManager.can_claim_day_ability(_player(sender), target):
+	if not GameManager.can_claim_day_ability(player, target):
 		return RefuseReasons.NOT_NOW
 
-	GameManager.claim_day_ability(_player(sender), target)
+	GameManager.claim_day_ability(player, target)
 	return RefuseReasons.NONE
 
 
 ## Needs "targets", a list of player ids.
-func _pick(sender: Member, data: Dictionary) -> StringName:
+func _pick(player: PlayerState, data: Dictionary) -> StringName:
 	# Before looking at the targets, so someone asleep always gets the same answer
-	if GameManager.night.current != _player(sender):
+	if GameManager.night.current != player:
 		return RefuseReasons.NOT_NOW
 
 	var targets := _targets(data)
@@ -275,7 +320,32 @@ func _pick(sender: Member, data: Dictionary) -> StringName:
 # In the game: the Storyteller
 
 
-func _next_phase(_sender: Member, _data: Dictionary) -> StringName:
+## Needs "question", its number. Without an "answer", they agree with the default. The [Question]
+## says what an answer looks like.
+func _confirm(_sender: Member, data: Dictionary) -> StringName:
+	var number: Variant = data.get("question")
+	if not number is int:
+		return RefuseReasons.BAD_REQUEST
+	return history.answer(number, data.get("answer"))
+
+
+## Needs "question", its number. The player can then try again, or the Storyteller does it for them.
+func _send_back(_sender: Member, data: Dictionary) -> StringName:
+	var number: Variant = data.get("question")
+	if not number is int:
+		return RefuseReasons.BAD_REQUEST
+	return history.send_back(number)
+
+
+func _undo(_sender: Member, _data: Dictionary) -> StringName:
+	if not history.can_undo():
+		return RefuseReasons.NOT_NOW
+
+	history.undo()
+	return RefuseReasons.NONE
+
+
+func _next_phase(_player: PlayerState, _data: Dictionary) -> StringName:
 	if GameManager.winner != Winners.NONE:
 		return RefuseReasons.NOT_NOW
 
@@ -284,7 +354,7 @@ func _next_phase(_sender: Member, _data: Dictionary) -> StringName:
 
 
 ## Also skips whoever is awake without acting.
-func _wake_next(_sender: Member, _data: Dictionary) -> StringName:
+func _wake_next(_player: PlayerState, _data: Dictionary) -> StringName:
 	if not Phases.is_night(GameManager.phase):
 		return RefuseReasons.NOT_NOW
 
@@ -293,7 +363,7 @@ func _wake_next(_sender: Member, _data: Dictionary) -> StringName:
 
 
 ## Lets the player who is awake learn something. Roles that pick someone do it themselves.
-func _give_info(_sender: Member, _data: Dictionary) -> StringName:
+func _give_info(_player: PlayerState, _data: Dictionary) -> StringName:
 	if not GameManager.night.can_pick([]):
 		return RefuseReasons.NOT_NOW
 
@@ -331,7 +401,7 @@ func _restart_timer(_sender: Member, _data: Dictionary) -> StringName:
 
 
 ## Needs "winner", a [Winners] id.
-func _declare_winner(_sender: Member, data: Dictionary) -> StringName:
+func _declare_winner(_player: PlayerState, data: Dictionary) -> StringName:
 	var winner := _id(data, "winner")
 	if winner != Winners.GOOD and winner != Winners.EVIL:
 		return RefuseReasons.BAD_REQUEST
@@ -339,6 +409,23 @@ func _declare_winner(_sender: Member, data: Dictionary) -> StringName:
 		return RefuseReasons.NOT_NOW
 
 	GameManager.declare_winner(winner)
+	return RefuseReasons.NONE
+
+
+## Needs "player", whose role to show. Without it, everyone's.
+func _reveal_roles(_sender: Member, data: Dictionary) -> StringName:
+	var chosen: Array[PlayerState] = GameManager.players.duplicate()
+	if data.has("player"):
+		chosen = [GameManager.player_by_id(_id(data, "player"))]
+		if chosen[0] == null:
+			return RefuseReasons.BAD_REQUEST
+
+	chosen = chosen.filter(func(p: PlayerState) -> bool: return not GameManager.revealed.has(p))
+	if GameManager.winner == Winners.NONE or chosen.is_empty():
+		return RefuseReasons.NOT_NOW
+
+	for player in chosen:
+		GameManager.reveal_role(player)
 	return RefuseReasons.NONE
 
 
@@ -383,10 +470,6 @@ func _id(data: Dictionary, key: String) -> StringName:
 func _seat(data: Dictionary) -> Seat:
 	var member := _room.member_by_id(_id(data, "member"))
 	return _room.seat_of(member) if member != null else null
-
-
-func _player(sender: Member) -> PlayerState:
-	return GameManager.player_by_id(sender.id)
 
 
 func _target(data: Dictionary) -> PlayerState:

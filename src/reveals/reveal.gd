@@ -16,9 +16,12 @@ extends RefCounted
 
 
 ## Whether [param player] looks like this to [param viewer]. Asks again each time, and the
-## Storyteller may answer differently for the Recluse and Spy.
-func matches(player: PlayerState, viewer: PlayerState) -> bool:
-	var query := ApparentRoleQuery.new(player, viewer) as ApparentRoleQuery
+## Storyteller may answer differently for the Recluse and Spy. [param beside] is who they are looked
+## at together with, if anyone.
+func matches(player: PlayerState, viewer: PlayerState, beside: PlayerState = null) -> bool:
+	var query := ApparentRoleQuery.new(player, viewer)
+	query.reveal = self
+	query.beside = beside
 	return fits(GameManager.ask(query))
 
 
