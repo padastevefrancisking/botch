@@ -77,6 +77,12 @@ func grimoire() -> Array:
 	return _state.get("grimoire", [])
 
 
+## What the Storyteller's undo would take back, from [method History.next_undo]. Empty if there is
+## nothing, and for everyone else.
+func undo() -> Dictionary:
+	return _state.get("undo", {})
+
+
 ## Role ids by member id, while the Storyteller sets the game up. Empty for everyone else.
 func setup_roles() -> Dictionary:
 	return _state.get("setup_roles", {})

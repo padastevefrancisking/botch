@@ -27,6 +27,7 @@ func _ready() -> void:
 	EventBus.attack_blocked.connect(_on_attack_blocked)
 	EventBus.storyteller_chose.connect(_on_storyteller_chose)
 	EventBus.info_told.connect(_on_info_told)
+	EventBus.step_undone.connect(_on_step_undone)
 
 
 ## What the players may see right now.
@@ -121,3 +122,11 @@ func _on_storyteller_chose(reason: StringName, choice: StringName) -> void:
 
 func _on_info_told(info: Info) -> void:
 	_add_secret(LogKinds.TOLD, {"info": info.to_view()})
+
+
+func _on_step_undone(
+	kind: StringName, p_id: StringName, undone: Array[Dictionary], is_public: bool
+) -> void:
+	if is_public:
+		_add(LogKinds.WENT_BACK, {})
+	_add_secret(LogKinds.UNDONE, {"kind": kind, "player": p_id, "entries": undone})

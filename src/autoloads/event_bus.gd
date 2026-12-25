@@ -33,6 +33,11 @@ signal attack_blocked(player_id: StringName)
 ## Server side: the Storyteller answered [method GameManager.choose]. [param choice_id] is a player
 ## or a role.
 signal storyteller_chose(reason: StringName, choice_id: StringName)
+## Server side: the Storyteller took back a step. [param kind] is a [RequestKinds] id,
+## [param player_id] is whose it was, and [param entries] is what it had written in the log.
+signal step_undone(
+	kind: StringName, player_id: StringName, entries: Array[Dictionary], is_public: bool
+)
 ## Server side: the full info, as told to its receiver.
 signal info_told(info: Info)
 ## Client side: we were just told something, from [method Info.to_view].

@@ -1,0 +1,41 @@
+class_name GameAction
+extends RefCounted
+
+## One thing that was done in the game, kept by [History]. Holds ids and not the players themselves,
+## because playing the game again replaces those.
+
+## Someone left for good. Not something they can ask for, so it isn't in [RequestKinds].
+const DEPART := &"ACTION_DEPART"
+## The note that a step was taken back.
+const NOTE_UNDONE := &"ACTION_NOTE_UNDONE"
+
+## The Storyteller can't undo these, and they stay when an earlier step is undone. Players can take
+## their hand back themselves, and whoever left is really gone.
+const NOT_STEPS: Array[StringName] = [
+	RequestKinds.RAISE_HAND, RequestKinds.LOWER_HAND, DEPART, NOTE_UNDONE
+]
+
+## A [RequestKinds] id, or one of those above.
+var kind: StringName
+## Whose action it is. Empty for the Storyteller's own.
+var player_id: StringName
+var data: Dictionary
+
+## The timer just before, from [method PhaseTimer.to_view].
+var timer_before: Dictionary
+## What it wrote in the log, from [method LogEntry.to_view].
+var entries: Array[Dictionary] = []
+## Whether a night or a day began with it.
+var starts_half_day := false
+
+
+func _init(p_kind: StringName, p_player_id: StringName, p_data := {}) -> void:
+	self.kind = p_kind
+	self.player_id = p_player_id
+	# A copy, so it's still the same when the game is played again
+	self.data = p_data.duplicate(true)
+
+
+## Whether the Storyteller can undo it.
+func is_step() -> bool:
+	return self.kind not in NOT_STEPS

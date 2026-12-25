@@ -197,7 +197,7 @@ func _become_host() -> void:
 	GameManager.reset()
 	view = GameView.new()
 	_requests = Requests.new(room)
-	_views = ViewSender.new(room)
+	_views = ViewSender.new(room, _requests.history)
 	_is_waiting = false
 	_save_room()
 	_update_everyone()

@@ -38,6 +38,13 @@ func _ready() -> void:
 
 ## Clears the game. The Storyteller's answers and the phase lengths go back to the defaults.
 func reset() -> void:
+	_clear()
+	timer.stop()
+	timer.durations = Phases.DEFAULT_SECONDS.duplicate()
+
+
+## Everything except the timer, which runs in real time.
+func _clear() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
 		p.ability.stop_listening()
@@ -45,8 +52,6 @@ func reset() -> void:
 	players.clear()
 	script_roles.clear()
 	phase = Phases.SETUP
-	timer.stop()
-	timer.durations = Phases.DEFAULT_SECONDS.duplicate()
 	game_log.clear()
 	night_number = 0
 	night = Night.new()
@@ -71,6 +76,16 @@ func setup(roles: Array[RoleDef], p_script_roles: Array[RoleDef] = []) -> void:
 ## [method GameSetup.can_start] first, then set [member storyteller] and call [method next_phase].
 func start_from(game_setup: GameSetup) -> void:
 	reset()
+	_seat_players(game_setup)
+
+
+## Back to the start of the same game, for [History] to play it again. The timer keeps running.
+func start_again_from(game_setup: GameSetup) -> void:
+	_clear()
+	_seat_players(game_setup)
+
+
+func _seat_players(game_setup: GameSetup) -> void:
 	script_roles = RoleDef.load_all()
 
 	for i in game_setup.seats.size():

@@ -16,13 +16,15 @@ class Sent:
 const LOG_PART := 30
 
 var _room: Room
+var _history: History
 var _sent: Dictionary[StringName, Sent] = {}
 ## Goes up whenever the timer is changed, but not as it counts down.
 var _timer_version := 1
 
 
-func _init(room: Room) -> void:
+func _init(room: Room, history: History) -> void:
 	_room = room
+	_history = history
 	GameManager.timer.changed.connect(_on_timer_changed)
 
 
@@ -67,6 +69,9 @@ func state_for(member: Member) -> Dictionary:
 		state["grimoire"] = GameManager.players.map(
 			func(p: PlayerState) -> Dictionary: return GrimoireEntry.new(p).to_view()
 		)
+
+	if _is_storyteller(member):
+		state["undo"] = _history.next_undo()
 
 	var player := GameManager.player_by_id(member.id)
 	if player != null:
@@ -171,13 +176,15 @@ func _sent_to(member: Member) -> Sent:
 	return _sent[member.id]
 
 
-## The entries that are new since [param sent], in parts. Starts over if older ones have changed,
-## as when the game ends and the secret ones appear in between.
+## The entries that are new since [param sent], in parts. Goes back to the first one that is
+## different, as when a step is undone, or when the game ends and secret ones appear in between.
 func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
-	var start := sent.entries.size()
-	if entries.slice(0, start) != sent.entries:
-		start = 0
-	elif entries.size() == start:
+	var start := 0
+	while start < mini(entries.size(), sent.entries.size()):
+		if not entries[start].equals(sent.entries[start]):
+			break
+		start += 1
+	if start == entries.size() and start == sent.entries.size():
 		return []
 
 	sent.entries = entries

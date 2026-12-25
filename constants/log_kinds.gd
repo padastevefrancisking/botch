@@ -24,6 +24,8 @@ const DEPARTED := &"LOG_DEPARTED"
 const ANNOUNCED := &"LOG_ANNOUNCED"
 ## The Storyteller ended the game early. [code]winner[/code].
 const WINNER_DECLARED := &"LOG_WINNER_DECLARED"
+## The Storyteller took back a step, without saying which.
+const WENT_BACK := &"LOG_WENT_BACK"
 ## [code]winner[/code].
 const GAME_OVER := &"LOG_GAME_OVER"
 
@@ -37,3 +39,6 @@ const ATTACK_BLOCKED := &"LOG_ATTACK_BLOCKED"
 const CHOSEN := &"LOG_CHOSEN"
 ## Secret: [code]info[/code], from [method Info.to_view].
 const TOLD := &"LOG_TOLD"
+## Secret: the step that was taken back. [code]kind[/code], a [RequestKinds] id,
+## [code]player[/code], and [code]entries[/code], what the log said about it.
+const UNDONE := &"LOG_UNDONE"

@@ -11,11 +11,15 @@ signal changed
 ## listed has no timer.
 var durations: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplicate()
 
+## While true, a new phase doesn't touch the countdown. For [History], which goes through old phases
+## again in an instant.
+var is_held := false
+
 
 func _ready() -> void:
 	self.one_shot = true
 	self.timeout.connect(func() -> void: EventBus.time_up.emit())
-	EventBus.phase_changed.connect(restart)
+	EventBus.phase_changed.connect(_on_phase_changed)
 
 
 ## Starts the countdown for [param phase] from the top, even if it was paused.
@@ -39,9 +43,24 @@ func pause(is_paused: bool) -> void:
 	changed.emit()
 
 
+## Goes back to how it was in [param view], from [method to_view]. If time had run out, it stays
+## that way, without telling everyone again.
+func restore(view: Dictionary) -> void:
+	stop()
+	if view["time_left"] > 0:
+		start(view["time_left"])
+	self.paused = view["is_paused"]
+	changed.emit()
+
+
 func to_view() -> Dictionary:
 	return {
 		"has_timer": self.durations.has(GameManager.phase),
 		"time_left": self.time_left,
 		"is_paused": self.paused,
 	}
+
+
+func _on_phase_changed(phase: StringName) -> void:
+	if not self.is_held:
+		restart(phase)

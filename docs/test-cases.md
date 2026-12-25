@@ -831,6 +831,81 @@ IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
 | IT-LINK-05 | NET-12 | Host a room without a name | Refused; nothing left open | Pass |
 | IT-LINK-06 | NET-03 | Leave before the room has opened | It never opens | Pass |
 
+### 2.46 Undo (`History`): `test/integration/test_undo.gd`
+
+Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer,
+6 Virgin and 7 Empath, unless a case says otherwise.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-UNDO-01 | ST-13 | Undo the Poisoner's pick | Poison gone; they pick again | Pass |
+| IT-UNDO-02 | ST-13 | Undo an Imp's kill of themselves | Old Imp back; the Minion has their old role | Pass |
+| IT-UNDO-03 | ST-13 | Undo a closed vote | Hands back; last votes returned | Pass |
+| IT-UNDO-04 | ST-13 | Undo a Slayer's shot, a Virgin's execution | Can be used again | Pass |
+| IT-UNDO-05 | ST-13 | Undo a phase change | Old phase with its time left | Pass |
+| IT-UNDO-06 | ST-13 | Undo dawn at once, and after an action | Works; refused, even after undoing that action | Pass |
+| IT-UNDO-07 | ST-13 | Undo after someone left | They stay gone | Pass |
+| IT-UNDO-08 | ST-13 | Undo sent info, then send other info | Only the new info remains; the log keeps both | Pending |
+| IT-UNDO-09 | ST-13 | Undo at night | Uninvolved players receive nothing | Pass |
+| IT-UNDO-10 | ST-13 | Nothing to undo, or after a role was revealed | Refused | Pass |
+| IT-UNDO-11 | ST-13 | Undo everything in a night and repeat it | Exactly the same game | Pass |
+| IT-UNDO-12 | ST-13 | Undo the action that ended the game, before any reveal | The game goes on | Pending |
+| IT-UNDO-13 | ST-13 | Read what undo would take back | Only the Storyteller sees it, with a warning if people saw the result | Pass |
+| IT-UNDO-14 | ST-13, NET-04 | A player asks to undo | Refused; nothing changes | Pass |
+| IT-UNDO-15 | ST-13 | Undo by day | Everyone is told; nobody learns what was undone | Pass |
+| IT-UNDO-16 | ST-13 | Undo a nomination whose vote has hands up | No nomination, no hands; both may nominate again | Pass |
+| IT-UNDO-17 | ST-13 | Undo while the timer is paused, or after time ran out | The current phase keeps its time | Pass |
+| IT-UNDO-18 | ST-13 | Undo a claim made during a vote, after more hands went up and down | The hands stay as they are | Pass |
+
+### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-ASK-01 | ST-11 | Healthy Empath | The Storyteller must confirm the true answer; nothing sent before | Pending |
+| IT-ASK-02 | ST-11 | Poisoned Empath and the Drunk | True answer first; a false one is allowed | Pending |
+| IT-ASK-03 | ST-11 | Healthy player, false answer | Refused; still waiting | Pending |
+| IT-ASK-04 | ST-11 | Compare the messages for a healthy and a poisoned player | Same messages in the same order | Pending |
+| IT-ASK-05 | ST-12 | Imp attacks the Mayor, and an ordinary player | The Imp sees the same thing both times | Pending |
+| IT-ASK-06 | ST-12 | Slayer shoots the Recluse, someone else, and a bluffer shoots | Everyone sees the same wait | Pending |
+| IT-ASK-07 | ST-12, RULE-63 | Spy nominates the Virgin | Asked how they look; execution or a vote | Pending |
+| IT-ASK-08 | ST-11, RULE-63 | Chef next to a Recluse with two evil neighbours | Asked for each pair, naming both players | Pending |
+| IT-ASK-09 | ST-11 | Start with a Drunk, a Fortune Teller and 7 players | Every choice is made before the first night | Pending |
+| IT-ASK-10 | ST-12 | A pick is sent back | They pick again; nothing happened | Pending |
+| IT-ASK-11 | ST-12 | Someone other than the Storyteller answers, confirms or undoes | Refused | Pending |
+| IT-ASK-12 | ST-12 | Unknown option, wrong type, answer when nothing is asked | Refused, no errors | Pending |
+| IT-ASK-13 | ST-12 | Second nomination while one waits; hands during a claim | Told to wait; hands still work | Pending |
+| IT-ASK-14 | ST-12 | The nominator leaves while it waits | The nomination is dropped | Pending |
+| IT-ASK-15 | ST-12 | The Storyteller drops and returns | Same question | Pending |
+| IT-ASK-16 | ST-12 | An execution would end the game | Told who would win; nobody else learns it before confirming | Pending |
+| IT-ASK-17 | ST-06, RULE-12 | Pick list after a death tonight | Living first; the victim still among them | Pending |
+| IT-ASK-18 | ST-16 | The Storyteller picks for the Monk who is awake | Same effect; the Monk sees who was picked, nobody else does | Pending |
+| IT-ASK-19 | ST-16 | The Storyteller picks someone not allowed, when nobody is awake, or while the player's pick waits | Refused; nothing changes | Pending |
+| IT-ASK-20 | NET-07 | Another player picks for whoever is awake | Refused, without saying who is awake | Pending |
+| IT-ASK-21 | ST-16 | The Storyteller nominates, claims and raises a hand for a player | Same rules and limits as for the player; marked as done by the Storyteller | Pending |
+| IT-ASK-22 | ST-16 | The Storyteller nominates for a dead player, or one who already nominated | Refused | Pending |
+| IT-ASK-23 | NET-04 | A player nominates in someone else's name | Refused | Pending |
+
+### 2.48 Dusk: `test/integration/test_dusk.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-DUSK-01 | RULE-16 | A day with an execution, and one without | Dusk after both, then night | Pending |
+| IT-DUSK-02 | RULE-16 | The execution ends the game, or the Mayor wins | No dusk | Pending |
+| IT-DUSK-03 | RULE-16 | Nominate, vote and claim at dusk | Refused | Pending |
+| IT-DUSK-04 | RULE-16 | Poisoned during the day | Still poisoned at dusk, cured when the night starts | Pending |
+| IT-DUSK-05 | RULE-16 | The Demon leaves at dusk | Good wins, or the Scarlet Woman takes over | Pending |
+
+### 2.49 Revealing the roles: `test/integration/test_reveal_roles.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-END-01 | ST-15 | The game ends | Players know the winner; no role, secret entry or status is sent | Pending |
+| IT-END-02 | ST-15 | Reveal one role | Everyone sees that role only | Pending |
+| IT-END-03 | ST-15 | Reveal the Drunk, and a Scarlet Woman who became the Imp | Their real, current roles | Pending |
+| IT-END-04 | ST-15 | Reveal the rest | Full Grimoire and log | Pending |
+| IT-END-05 | ST-15 | Reveal before the end, or by someone else | Refused | Pending |
+| IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pending |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
