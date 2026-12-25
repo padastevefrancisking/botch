@@ -95,7 +95,7 @@ func test_it_view_01_net_07_full_game_leaks_nothing() -> void:
 	)
 	assert_eq(_told(RAVENKEEPER).size(), 1)
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	await _table.act(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
 	assert_eq(GameManager.winner, Winners.NONE)
 
 	for side in range(1, 8):
@@ -192,7 +192,7 @@ func test_it_view_08_net_07_failed_shots_and_saves_look_the_same() -> void:
 	var before: int = _table.view(MONK).log_entries.size()
 	for side: int in [SLAYER, EMPATH]:
 		var state: Dictionary = _table.view(MONK)._state
-		await _table.send(side, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+		await _table.act(side, RequestKinds.CLAIM, {"target": _table.id(IMP)})
 		assert_eq(_table.view(MONK)._state, state)
 	var news := _table.view(MONK).log_entries.slice(before)
 	assert_eq(
@@ -266,7 +266,7 @@ func test_it_view_12_net_07_host_who_plays() -> void:
 
 	await _table.send(5, RequestKinds.START_GAME)
 	await _table.send(5, RequestKinds.WAKE_NEXT)
-	await _table.send(1, RequestKinds.PICK, {"targets": [_table.id(2)]})
+	await _table.act(1, RequestKinds.PICK, {"targets": [_table.id(2)]})
 	assert_eq(_table.view(HOST).role_id(), Roles.IMP)
 	assert_eq(_table.view(HOST).grimoire(), [])
 	assert_eq(_table.view(5).grimoire().size(), 5)
@@ -276,7 +276,7 @@ func test_it_view_12_net_07_host_who_plays() -> void:
 func test_it_view_13_net_07_scarlet_woman_takes_over() -> void:
 	await _start([Roles.IMP, Roles.SCARLET_WOMAN, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER])
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	await _table.act(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
 	assert_eq(_table.view(2).role_id(), Roles.IMP)
 	assert_eq(_told(2).size(), 1)
 	for side: int in [IMP, MONK, UNDERTAKER, SLAYER]:

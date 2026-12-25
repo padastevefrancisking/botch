@@ -38,7 +38,7 @@ func test_e2e_net_03_net_03_game_over_web_rtc() -> void:
 	assert_eq(_table.view(MONK).role_id(), Roles.MONK)
 
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(SLAYER, RequestKinds.CLAIM, {"target": _table.id(1)})
+	await _table.act(SLAYER, RequestKinds.CLAIM, {"target": _table.id(1)})
 	for side in _table.sides.size():
 		assert_eq(_table.view(side).winner(), Winners.GOOD)
 	_ignore_closing_warnings()

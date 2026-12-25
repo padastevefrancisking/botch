@@ -64,7 +64,7 @@ func _wake(side: int, picks := {}) -> void:
 		for picker: int in picks:
 			if _table.view(HOST).awake()["player"] == _table.id(picker):
 				var data := {"targets": [_table.id(picks[picker])]}
-				await _table.send(picker, RequestKinds.PICK, data)
+				await _table.act(picker, RequestKinds.PICK, data)
 
 
 func _ask_to_give_info() -> void:

@@ -17,6 +17,9 @@ const EYE_CATCHING: Array[StringName] = [
 	LogKinds.GAME_OVER,
 ]
 
+## The entries that say so when the Storyteller did it for a player.
+const SAYS_WHO_DID_IT: Array[StringName] = [LogKinds.NOMINATED, LogKinds.CLAIMED, LogKinds.PICKED]
+
 ## Does an action that someone asked for. Called with the [GameAction], returns a
 ## [RefuseReasons] id.
 var _run_request: Callable
@@ -56,10 +59,8 @@ func start(game_setup: GameSetup, phase_seconds: Dictionary[StringName, float]) 
 ## Does [param action] and remembers it, unless it's refused or has to wait for an answer. Returns a
 ## [RefuseReasons] id.
 func add(action: GameAction) -> StringName:
-	if _waiting != null and action.is_step():
-		# A sleeping player must not find out that someone else is awake
-		var is_asleep := action.player_id != &"" and Phases.is_night(GameManager.phase)
-		return RefuseReasons.NOT_NOW if is_asleep else RefuseReasons.WAITING
+	if _waiting != null and action.is_step() and not _is_asleep(action.player_id):
+		return RefuseReasons.WAITING
 
 	var reason := _try(action)
 	if _waiting != null and action.kind == GameAction.DEPART:
@@ -76,6 +77,22 @@ func question() -> Dictionary:
 	return _question if _waiting != null else {}
 
 
+## The player's action that is waiting, from [method GameAction.to_view]. Empty if there is none.
+## The Storyteller's own steps aren't in here, because players may not know about those.
+func waiting() -> Dictionary:
+	return _waiting.to_view() if _waiting != null and _waiting.is_by_player() else {}
+
+
+## Drops the action that question [param number] is about, as if it had never been sent. Returns a
+## [RefuseReasons] id.
+func send_back(number: int) -> StringName:
+	if _waiting == null or number != _question_number or _waiting.kind == GameAction.START:
+		return RefuseReasons.NOT_NOW
+
+	_waiting = null
+	return RefuseReasons.NONE
+
+
 ## Answers question [param number]. Null agrees with the default. Returns a [RefuseReasons] id.
 func answer(number: int, p_answer: Variant) -> StringName:
 	if _waiting == null or number != _question_number:
@@ -85,12 +102,23 @@ func answer(number: int, p_answer: Variant) -> StringName:
 	return _try(_waiting)
 
 
+## Whether this is a player who sleeps right now. They get the same answer whether or not something
+## is waiting, so they can't find out that someone else is awake.
+func _is_asleep(player_id: StringName) -> bool:
+	if player_id == &"" or not Phases.is_night(GameManager.phase):
+		return false
+	var awake := GameManager.night.current
+	return awake == null or awake.id != player_id
+
+
 func _try(action: GameAction) -> StringName:
 	var phase := GameManager.phase
 	action.timer_before = GameManager.timer.to_view()
 	GameManager.timer.is_held = true
 	var answers := Answers.new(action.answers)
 	var reason := _run(action, answers)
+	if reason == RefuseReasons.NONE and _needs_confirming(action, answers):
+		answers.give_to(ConfirmQuestion.new(GameManager.winner))
 
 	# Without every answer, it doesn't count
 	var is_open := action.is_step() and not answers.open.is_empty()
@@ -108,6 +136,7 @@ func _try(action: GameAction) -> StringName:
 		_question_number += 1
 		_question = answers.open
 		_question["number"] = _question_number
+		_question["action"] = action.to_view()
 		return reason
 
 	if action == _waiting:
@@ -122,6 +151,18 @@ func _try(action: GameAction) -> StringName:
 
 	_actions.append(action)
 	return reason
+
+
+## Called with the game as it would be after [param action].
+func _needs_confirming(action: GameAction, answers: Answers) -> bool:
+	# Leaving can't be stopped, and when they declare the winner they already know who wins
+	if not action.is_step() or action.kind == RequestKinds.DECLARE_WINNER:
+		return false
+	if GameManager.winner != Winners.NONE:
+		return true
+
+	# If there was a question about it, answering that was enough
+	return action.is_by_player() and not answers.was_asked
 
 
 ## What [method undo] would take back: "kind", "player", "entries", and "was_seen" if players
@@ -222,6 +263,10 @@ func _run(action: GameAction, answers: Answers) -> StringName:
 			reason = _run_request.call(action)
 
 	GameManager.answers = null
+
+	for entry in GameManager.game_log.entries.slice(log_size):
+		if action.is_by_storyteller and entry.kind in SAYS_WHO_DID_IT:
+			entry.data["is_by_storyteller"] = true
 
 	action.entries.assign(
 		GameManager.game_log.entries.slice(log_size).map(

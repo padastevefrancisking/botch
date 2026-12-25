@@ -1,6 +1,6 @@
 extends GutTest
-## E2E-NET: whole online games. Side 0 is the host and the Storyteller, and the players are 1 Imp,
-## 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer.
+## E2E-NET, E2E-ASK: whole online games. Side 0 is the host and the Storyteller, and the players are
+## 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer.
 
 const HOST := OnlineTable.HOST
 const IMP := 1
@@ -59,6 +59,56 @@ func test_e2e_net_02_net_08_second_game_after_the_host_left() -> void:
 
 	await _table.play_night({3: [4]})
 	await _table.next_phase(Phases.DAWN)
-	await _table.send(6, RequestKinds.CLAIM, {"target": _table.id(2)})
+	await _table.act(6, RequestKinds.CLAIM, {"target": _table.id(2)})
 	for side in range(1, 7):
 		assert_eq(_table.view(side).winner(), Winners.GOOD)
+
+
+## The game of E2E-NET-01, but everything goes wrong once and is taken back.
+func test_e2e_ask_01_st_12_st_13_mistakes_taken_back() -> void:
+	await _table.open(5)
+	await _table.start_game([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER])
+
+	# Night 1: a wrong pick is sent back, and another is undone after it was confirmed
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	await _table.send(POISONER, RequestKinds.PICK, {"targets": [_table.id(IMP)]})
+	await _table.send_back()
+	await _table.act(POISONER, RequestKinds.PICK, {"targets": [_table.id(MONK)]})
+	await _table.send(HOST, RequestKinds.UNDO)
+	await _table.act(POISONER, RequestKinds.PICK, {"targets": [_table.id(SLAYER)]})
+
+	# Day 1: a wrong nomination, a bluff nobody meant, and a vote that was closed too soon
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(IMP, RequestKinds.NOMINATE, {"target": _table.id(MONK)})
+	await _table.send(HOST, RequestKinds.UNDO)
+	await _table.act(IMP, RequestKinds.NOMINATE, {"target": _table.id(SLAYER)})
+	await _table.send(MONK, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	await _table.send_back()
+	await _table.send(IMP, RequestKinds.RAISE_HAND)
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	await _table.send(HOST, RequestKinds.UNDO)
+	for side: int in [POISONER, MONK]:
+		await _table.send(side, RequestKinds.RAISE_HAND)
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	await _table.next_phase(Phases.NIGHT)
+	assert_false(_table.player(SLAYER).alive)
+
+	# Night 2: the Storyteller picks for the Monk
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	await _table.act(POISONER, RequestKinds.PICK, {"targets": [_table.id(MONK)]})
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	var pick := {"player": _table.id(MONK), "targets": [_table.id(UNDERTAKER)]}
+	await _table.send(HOST, RequestKinds.PICK, pick)
+	await _table.play_night({IMP: [UNDERTAKER]})
+
+	# Day 2: the Storyteller ends the game too early, and thinks again
+	await _table.vote(MONK, IMP, [MONK, SLAYER])
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	await _table.send_back()
+	assert_eq(_table.view(MONK).winner(), Winners.NONE)
+	await _table.next_phase(Phases.GAME_OVER)
+
+	for side in _table.sides.size():
+		assert_eq(_table.view(side).winner(), Winners.GOOD)
+		var alive := _table.view(side).players().map(func(p: Dictionary) -> bool: return p["alive"])
+		assert_eq(alive, [false, true, true, false, false], "as without the mistakes")

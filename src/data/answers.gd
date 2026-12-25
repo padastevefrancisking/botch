@@ -9,6 +9,8 @@ extends RefCounted
 var open := {}
 ## Whether one of the answers wasn't allowed.
 var has_bad_answer := false
+## Whether anything was asked at all.
+var was_asked := false
 
 var _left: Array
 
@@ -18,6 +20,7 @@ func _init(answers: Array) -> void:
 
 
 func give_to(question: Question) -> void:
+	self.was_asked = true
 	if _left.is_empty():
 		if self.open.is_empty():
 			self.open = question.to_view()

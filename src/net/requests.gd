@@ -18,6 +18,8 @@ class Rule:
 	var run: Callable
 	## Whether it's part of the game, so it goes through [History] and can be undone.
 	var is_action := false
+	## Whether it's something a player does, which the Storyteller can also do for them (ST-16).
+	var is_for_player := false
 
 	func _init(p_may_send: Callable, p_in_lobby: bool, p_in_game: bool, p_run: Callable) -> void:
 		self.may_send = p_may_send
@@ -49,11 +51,11 @@ func _init(room: Room) -> void:
 
 	_any_time(RequestKinds.SET_PHASE_SECONDS, _is_storyteller, _set_phase_seconds)
 
-	_action(RequestKinds.NOMINATE, _is_player, _nominate)
-	_action(RequestKinds.RAISE_HAND, _is_player, _raise_hand)
-	_action(RequestKinds.LOWER_HAND, _is_player, _lower_hand)
-	_action(RequestKinds.CLAIM, _is_player, _claim)
-	_action(RequestKinds.PICK, _is_player, _pick)
+	_player_action(RequestKinds.NOMINATE, _nominate)
+	_player_action(RequestKinds.RAISE_HAND, _raise_hand)
+	_player_action(RequestKinds.LOWER_HAND, _lower_hand)
+	_player_action(RequestKinds.CLAIM, _claim)
+	_player_action(RequestKinds.PICK, _pick)
 
 	_action(RequestKinds.NEXT_PHASE, _is_storyteller, _next_phase)
 	_action(RequestKinds.WAKE_NEXT, _is_storyteller, _wake_next)
@@ -63,6 +65,7 @@ func _init(room: Room) -> void:
 	_in_game(RequestKinds.RESTART_TIMER, _is_storyteller, _restart_timer)
 	_action(RequestKinds.DECLARE_WINNER, _is_storyteller, _declare_winner)
 	_in_game(RequestKinds.CONFIRM, _is_storyteller, _confirm)
+	_in_game(RequestKinds.SEND_BACK, _is_storyteller, _send_back)
 	_in_game(RequestKinds.UNDO, _is_storyteller, _undo)
 	_in_game(RequestKinds.MARK_GONE, _is_storyteller, _mark_gone)
 
@@ -108,12 +111,26 @@ func _action(kind: StringName, may_send: Callable, run: Callable) -> void:
 	_rules[kind].is_action = true
 
 
+func _player_action(kind: StringName, run: Callable) -> void:
+	_action(kind, _is_player_or_storyteller, run)
+	_rules[kind].is_for_player = true
+
+
 func _do(rule: Rule, sender: Member, kind: StringName, data: Dictionary) -> StringName:
 	if not rule.is_action:
 		return rule.run.call(sender, data)
 
-	var player_id := sender.id if _is_player(sender) else &""
-	return history.add(GameAction.new(kind, player_id, data))
+	if not rule.is_for_player:
+		return history.add(GameAction.new(kind, &"", data))
+
+	# Only the Storyteller may say who it's for
+	var is_storyteller := _is_storyteller(sender)
+	var player_id := _id(data, "player") if is_storyteller else sender.id
+	if data.has("player") and _id(data, "player") != player_id:
+		return RefuseReasons.NOT_ALLOWED
+	if GameManager.player_by_id(player_id) == null:
+		return RefuseReasons.BAD_REQUEST
+	return history.add(GameAction.new(kind, player_id, data, is_storyteller))
 
 
 func _run_action(action: GameAction) -> StringName:
@@ -141,6 +158,10 @@ func _is_storyteller(sender: Member) -> bool:
 
 func _is_player(sender: Member) -> bool:
 	return _room.seat_of(sender) != null
+
+
+func _is_player_or_storyteller(sender: Member) -> bool:
+	return _is_player(sender) or _is_storyteller(sender)
 
 
 # In the lobby
@@ -236,7 +257,7 @@ func _set_phase_seconds(_sender: Member, data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
-# In the game: players
+# In the game: players. From the Storyteller, these also need "player", the id of who it's for
 
 
 ## Needs "target", a player's id.
@@ -305,6 +326,14 @@ func _confirm(_sender: Member, data: Dictionary) -> StringName:
 	if not number is int:
 		return RefuseReasons.BAD_REQUEST
 	return history.answer(number, data.get("answer"))
+
+
+## Needs "question", its number. The player can then try again, or the Storyteller does it for them.
+func _send_back(_sender: Member, data: Dictionary) -> StringName:
+	var number: Variant = data.get("question")
+	if not number is int:
+		return RefuseReasons.BAD_REQUEST
+	return history.send_back(number)
 
 
 func _undo(_sender: Member, _data: Dictionary) -> StringName:

@@ -45,7 +45,7 @@ func _undo() -> StringName:
 
 
 func _pick(side: int, target: int) -> StringName:
-	return await _table.send(side, RequestKinds.PICK, {"targets": [_table.id(target)]})
+	return await _table.act(side, RequestKinds.PICK, {"targets": [_table.id(target)]})
 
 
 func _wake(side: int) -> void:
@@ -111,7 +111,7 @@ func test_it_undo_02_st_13_imp_who_killed_themselves() -> void:
 	await _pick(IMP, POISONER)
 	assert_false(_table.player(POISONER).alive)
 	await _table.next_phase(Phases.TALKS)
-	await _table.send(SLAYER, RequestKinds.CLAIM, _target(IMP))
+	await _table.act(SLAYER, RequestKinds.CLAIM, _target(IMP))
 	assert_eq(_table.view(HOST).winner(), Winners.GOOD)
 
 
@@ -121,7 +121,7 @@ func test_it_undo_03_st_13_closed_vote() -> void:
 	await _wake(IMP)
 	await _pick(IMP, MONK)
 	await _table.next_phase(Phases.NOMINATIONS)
-	await _table.send(SLAYER, RequestKinds.NOMINATE, _target(IMP))
+	await _table.act(SLAYER, RequestKinds.NOMINATE, _target(IMP))
 	for side: int in [MONK, SLAYER, EMPATH, VIRGIN]:
 		await _table.send(side, RequestKinds.RAISE_HAND)
 	await _table.send(HOST, RequestKinds.NEXT_PHASE)
@@ -140,19 +140,19 @@ func test_it_undo_03_st_13_closed_vote() -> void:
 func test_it_undo_04_st_13_abilities_that_work_once() -> void:
 	await _start()
 	await _table.next_phase(Phases.NOMINATIONS)
-	await _table.send(SLAYER, RequestKinds.CLAIM, _target(MONK))
+	await _table.act(SLAYER, RequestKinds.CLAIM, _target(MONK))
 	await _undo()
 	assert_eq(_log(MONK, LogKinds.CLAIMED), [], "nobody claimed anything")
 
-	await _table.send(MONK, RequestKinds.NOMINATE, _target(VIRGIN))
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(VIRGIN))
 	assert_false(_table.player(MONK).alive, "executed")
 	await _undo()
 	assert_true(_table.player(MONK).alive)
 	assert_null(GameManager.day.executed)
 
-	await _table.send(EMPATH, RequestKinds.NOMINATE, _target(VIRGIN))
+	await _table.act(EMPATH, RequestKinds.NOMINATE, _target(VIRGIN))
 	assert_false(_table.player(EMPATH).alive, "the Virgin's ability is unused again")
-	await _table.send(SLAYER, RequestKinds.CLAIM, _target(IMP))
+	await _table.act(SLAYER, RequestKinds.CLAIM, _target(IMP))
 	assert_false(_table.player(IMP).alive, "so is the Slayer's")
 
 
@@ -207,7 +207,7 @@ func test_it_undo_06_st_13_not_past_the_start_of_the_day() -> void:
 func test_it_undo_07_st_13_rule_40_someone_left_since() -> void:
 	await _start()
 	await _table.next_phase(Phases.NOMINATIONS)
-	await _table.send(SLAYER, RequestKinds.CLAIM, _target(MONK))
+	await _table.act(SLAYER, RequestKinds.CLAIM, _target(MONK))
 	var id := _table.id(EMPATH)
 	_table.sides[EMPATH].leave_room()
 	await _table.until(func() -> bool: return GameManager.player_by_id(id).departed)
@@ -341,7 +341,7 @@ func test_it_undo_13_st_13_says_what_it_takes_back() -> void:
 	assert_true(_table.view(HOST).undo()["was_seen"], "everyone heard who died")
 	await _table.next_phase(Phases.NOMINATIONS)
 	assert_false(_table.view(HOST).undo()["was_seen"])
-	await _table.send(EMPATH, RequestKinds.CLAIM, _target(IMP))
+	await _table.act(EMPATH, RequestKinds.CLAIM, _target(IMP))
 	assert_true(_table.view(HOST).undo()["was_seen"])
 
 	for side in range(IMP, EMPATH + 1):
@@ -360,7 +360,7 @@ func test_it_undo_14_st_13_net_04_players_may_not() -> void:
 func test_it_undo_15_st_13_by_day_everyone_is_told() -> void:
 	await _start()
 	await _table.next_phase(Phases.TALKS)
-	await _table.send(EMPATH, RequestKinds.CLAIM, _target(IMP))
+	await _table.act(EMPATH, RequestKinds.CLAIM, _target(IMP))
 	await _undo()
 	for side: int in [IMP, EMPATH]:
 		assert_eq(_log(side, LogKinds.WENT_BACK).size(), 1)
@@ -377,21 +377,21 @@ func test_it_undo_15_st_13_by_day_everyone_is_told() -> void:
 func test_it_undo_16_st_13_nomination_with_hands_up() -> void:
 	await _start()
 	await _table.next_phase(Phases.NOMINATIONS)
-	await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
 	await _table.send(MONK, RequestKinds.RAISE_HAND)
 	await _table.send(EMPATH, RequestKinds.RAISE_HAND)
 
 	await _undo()
 	assert_eq(_table.view(IMP).phase(), Phases.NOMINATIONS)
 	assert_eq(_table.view(IMP).vote(), {})
-	assert_eq(await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP)), OK)
+	assert_eq(await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP)), OK)
 	assert_eq(_table.view(IMP).vote()["hands"], [], "their hands went with the vote")
 
 
 func test_it_undo_17_st_13_st_05_timer_is_left_alone() -> void:
 	await _start()
 	await _table.next_phase(Phases.TALKS)
-	await _table.send(EMPATH, RequestKinds.CLAIM, _target(IMP))
+	await _table.act(EMPATH, RequestKinds.CLAIM, _target(IMP))
 	await _table.send(HOST, RequestKinds.EXTEND_TIMER, {"seconds": 100})
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": true})
 	var left := _table.view(MONK).time_left()
@@ -414,9 +414,9 @@ func test_it_undo_17_st_13_st_05_timer_is_left_alone() -> void:
 func test_it_undo_18_st_13_hands_raised_since() -> void:
 	await _start()
 	await _table.next_phase(Phases.NOMINATIONS)
-	await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
 	await _table.send(MONK, RequestKinds.RAISE_HAND)
-	await _table.send(SLAYER, RequestKinds.CLAIM, _target(MONK))
+	await _table.act(SLAYER, RequestKinds.CLAIM, _target(MONK))
 	await _table.send(EMPATH, RequestKinds.RAISE_HAND)
 	await _table.send(MONK, RequestKinds.LOWER_HAND)
 

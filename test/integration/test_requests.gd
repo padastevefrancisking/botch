@@ -36,26 +36,21 @@ func _targets(side: int) -> Dictionary:
 	return {"targets": [_table.id(side)]}
 
 
-func _go_to(phase: StringName) -> void:
-	while GameManager.phase != phase:
-		GameManager.next_phase()
-
-
 func test_it_req_01_net_04_allowed_requests_happen_on_the_host() -> void:
 	assert_eq(await _table.send(HOST, RequestKinds.WAKE_NEXT), OK)
-	assert_eq(await _table.send(POISONER, RequestKinds.PICK, _targets(MONK)), OK)
+	assert_eq(await _table.act(POISONER, RequestKinds.PICK, _targets(MONK)), OK)
 	assert_true(_table.player(MONK).has_status(Statuses.POISONED))
 
 	assert_eq(await _table.send(HOST, RequestKinds.NEXT_PHASE), OK)
 	assert_eq(GameManager.phase, Phases.DAWN)
 	watch_signals(EventBus)
-	assert_eq(await _table.send(MONK, RequestKinds.CLAIM, _target(IMP)), OK)
+	assert_eq(await _table.act(MONK, RequestKinds.CLAIM, _target(IMP)), OK)
 	assert_signal_emitted_with_parameters(
 		EventBus, "day_ability_claimed", [_table.id(MONK), _table.id(IMP)]
 	)
 
-	_go_to(Phases.NOMINATIONS)
-	assert_eq(await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP)), OK)
+	await _table.next_phase(Phases.NOMINATIONS)
+	assert_eq(await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP)), OK)
 	for side: int in [MONK, UNDERTAKER, SLAYER, POISONER]:
 		assert_eq(await _table.send(side, RequestKinds.RAISE_HAND), OK)
 	assert_eq(await _table.send(POISONER, RequestKinds.LOWER_HAND), OK)
@@ -66,26 +61,26 @@ func test_it_req_01_net_04_allowed_requests_happen_on_the_host() -> void:
 
 func test_it_req_02_net_04_wrong_phase() -> void:
 	# It's night, and nobody has been woken yet
-	assert_eq(await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP)), NOT_NOW)
+	assert_eq(await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP)), NOT_NOW)
 	assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), NOT_NOW)
 	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), NOT_NOW)
-	assert_eq(await _table.send(SLAYER, RequestKinds.CLAIM, _target(IMP)), NOT_NOW)
+	assert_eq(await _table.act(SLAYER, RequestKinds.CLAIM, _target(IMP)), NOT_NOW)
 	assert_eq(await _table.send(HOST, RequestKinds.GIVE_INFO), NOT_NOW)
 	assert_true(_table.player(IMP).alive)
 	assert_eq(GameManager.day.votes.size(), 0)
 
-	_go_to(Phases.NOMINATIONS)
+	await _table.next_phase(Phases.NOMINATIONS)
 	assert_eq(await _table.send(HOST, RequestKinds.WAKE_NEXT), NOT_NOW)
 	assert_eq(await _table.send(HOST, RequestKinds.RANDOM_ROLES), NOT_NOW, "it's for the lobby")
 	assert_eq(_table.player(IMP).role.id, Roles.IMP)
 
 
 func test_it_req_03_net_04_pretending_to_be_someone_else() -> void:
-	_go_to(Phases.NOMINATIONS)
+	await _table.next_phase(Phases.NOMINATIONS)
 	var data := _target(IMP)
-	for key: String in ["member", "nominator", "player", "sender", "peer_id"]:
+	for key: String in ["member", "nominator", "sender", "peer_id"]:
 		data[key] = _table.id(MONK)
-	await _table.send(UNDERTAKER, RequestKinds.NOMINATE, data)
+	await _table.act(UNDERTAKER, RequestKinds.NOMINATE, data)
 	assert_eq(GameManager.day.current.nominator, _table.player(UNDERTAKER))
 
 
@@ -126,36 +121,36 @@ func test_it_req_05_net_04_hosting_gives_no_extra_power() -> void:
 	assert_eq(await _table.send(5, RequestKinds.NEXT_PHASE), OK)
 	assert_eq(GameManager.phase, Phases.DAWN)
 
-	_go_to(Phases.NOMINATIONS)
-	assert_eq(await _table.send(HOST, RequestKinds.NOMINATE, _target(1)), OK, "but they do play")
+	await _table.next_phase(Phases.NOMINATIONS)
+	assert_eq(await _table.act(HOST, RequestKinds.NOMINATE, _target(1)), OK, "but they do play")
 
 
 func test_it_req_06_net_05_only_players_play() -> void:
 	var late := await _table.join("Late")
-	_go_to(Phases.NOMINATIONS)
-	for side: int in [late, HOST]:
-		assert_eq(await _table.send(side, RequestKinds.NOMINATE, _target(IMP)), NOT_ALLOWED)
-	await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP))
-	for side: int in [late, HOST]:
-		assert_eq(await _table.send(side, RequestKinds.RAISE_HAND), NOT_ALLOWED)
+	await _table.next_phase(Phases.NOMINATIONS)
+	assert_eq(await _table.act(late, RequestKinds.NOMINATE, _target(IMP)), NOT_ALLOWED)
+	assert_eq(await _table.act(HOST, RequestKinds.NOMINATE, _target(IMP)), BAD_REQUEST, "for whom?")
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	assert_eq(await _table.send(late, RequestKinds.RAISE_HAND), NOT_ALLOWED)
+	assert_eq(await _table.send(HOST, RequestKinds.RAISE_HAND), BAD_REQUEST)
 	assert_eq(GameManager.day.current.hands.size(), 0)
 
 
 func test_it_req_07_net_07_picking_while_asleep() -> void:
-	var nobody_awake := await _table.send(MONK, RequestKinds.PICK, _targets(IMP))
+	var nobody_awake := await _table.act(MONK, RequestKinds.PICK, _targets(IMP))
 	await _table.send(HOST, RequestKinds.WAKE_NEXT)
 	assert_eq(GameManager.night.current, _table.player(POISONER))
-	assert_eq(await _table.send(MONK, RequestKinds.PICK, _targets(IMP)), nobody_awake)
-	assert_eq(await _table.send(MONK, RequestKinds.PICK), nobody_awake, "whatever they send")
+	assert_eq(await _table.act(MONK, RequestKinds.PICK, _targets(IMP)), nobody_awake)
+	assert_eq(await _table.act(MONK, RequestKinds.PICK), nobody_awake, "whatever they send")
 	assert_eq(GameManager.night.current, _table.player(POISONER))
 
 
 func test_it_req_08_net_04_nonsense() -> void:
-	_go_to(Phases.NOMINATIONS)
+	await _table.next_phase(Phases.NOMINATIONS)
 	for data: Dictionary in [
 		{}, {"target": &"nobody"}, {"target": 7}, {"target": null}, {"target": [_table.id(IMP)]}
 	]:
-		assert_eq(await _table.send(MONK, RequestKinds.NOMINATE, data), BAD_REQUEST, str(data))
+		assert_eq(await _table.act(MONK, RequestKinds.NOMINATE, data), BAD_REQUEST, str(data))
 	assert_eq(await _table.send(MONK, &"REQUEST_WIN"), BAD_REQUEST)
 	assert_eq(await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": 1}), BAD_REQUEST)
 	assert_eq(await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": &""}), BAD_REQUEST)
@@ -179,21 +174,21 @@ func test_it_req_08_net_04_nonsense_picks() -> void:
 	many.fill(_table.id(MONK))
 	for targets: Variant in [[], [&"nobody"], [null], _table.id(MONK), many]:
 		var data := {"targets": targets}
-		assert_eq(await _table.send(POISONER, RequestKinds.PICK, data), BAD_REQUEST)
+		assert_eq(await _table.act(POISONER, RequestKinds.PICK, data), BAD_REQUEST)
 	assert_eq(await _table.send(HOST, RequestKinds.GIVE_INFO), NOT_NOW, "they must pick")
-	assert_eq(await _table.send(POISONER, RequestKinds.PICK, _targets(MONK)), OK)
+	assert_eq(await _table.act(POISONER, RequestKinds.PICK, _targets(MONK)), OK)
 
 
 func test_it_req_09_net_04_sent_twice() -> void:
-	_go_to(Phases.NOMINATIONS)
+	await _table.next_phase(Phases.NOMINATIONS)
 	_table.sides[MONK].request(RequestKinds.NOMINATE, _target(IMP))
-	assert_eq(await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP)), NOT_NOW)
+	assert_eq(await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP)), RefuseReasons.WAITING)
 	assert_eq(GameManager.day.votes.size(), 1)
 
 
 func test_it_req_10_net_04_hand_raised_as_the_vote_closes() -> void:
-	_go_to(Phases.NOMINATIONS)
-	await _table.send(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
 	await _table.send(MONK, RequestKinds.RAISE_HAND)
 
 	# Sent before the vote closes, but the host closes it before the message arrives

@@ -2,7 +2,8 @@ class_name LogKinds
 extends RefCounted
 
 ## What a [LogEntry] is about. Each one lists what its [member LogEntry.data] holds. Players and
-## roles are always ids.
+## roles are always ids. If the Storyteller nominated, claimed or picked for someone,
+## [code]is_by_storyteller[/code] is true.
 
 ## The game moved on. [code]phase[/code], [code]night[/code] (day 1 comes after night 1).
 const PHASE := &"LOG_PHASE"

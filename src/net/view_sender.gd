@@ -64,6 +64,7 @@ func state_for(member: Member) -> Dictionary:
 		"players": GameManager.players.map(_player_view.bind(_sees_everything(member))),
 		"on_block": _on_block(),
 		"vote": _vote(),
+		"waiting": _waiting_for(member),
 	}
 	if _sees_everything(member):
 		state["grimoire"] = GameManager.players.map(
@@ -119,15 +120,19 @@ func _setup_for(member: Member) -> Dictionary:
 
 
 func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
-	# Night deaths are announced at dawn. Until then they still look alive, even to themselves
-	var died_tonight := Phases.is_night(GameManager.phase) and GameManager.night.deaths.has(player)
 	return {
 		"id": player.id,
 		"name": player.display_name,
-		"alive": player.alive or (died_tonight and not sees_everything),
+		"alive": player.alive if sees_everything else _looks_alive(player),
 		"departed": player.departed,
 		"has_ghost_vote": player.has_ghost_vote,
 	}
+
+
+## Night deaths are announced at dawn. Until then they still look alive, even to themselves.
+func _looks_alive(player: PlayerState) -> bool:
+	var is_night := Phases.is_night(GameManager.phase)
+	return player.alive or (is_night and GameManager.night.deaths.has(player))
 
 
 func _on_block() -> StringName:
@@ -148,17 +153,28 @@ func _vote() -> Dictionary:
 	}
 
 
+## The player's action that waits for the Storyteller. Others may only see it by day (ST-12).
+func _waiting_for(member: Member) -> Dictionary:
+	var waiting := _history.waiting()
+	if waiting.is_empty() or Phases.is_day(GameManager.phase):
+		return waiting
+	return waiting if waiting["player"] == member.id or _is_storyteller(member) else {}
+
+
 func _awake() -> PlayerState:
 	return GameManager.night.current if Phases.is_night(GameManager.phase) else null
 
 
 func _awake_view(player: PlayerState) -> Dictionary:
+	# The living first. Whoever died tonight is still among them, or the list would give it away
 	var allowed := GameManager.players.filter(player.ability.can_target)
+	var living := allowed.filter(_looks_alive)
+	living.append_array(allowed.filter(func(p: PlayerState) -> bool: return not _looks_alive(p)))
 	var count := player.ability.target_count()
 	return {
 		"player": player.id,
 		"pick_count": count,
-		"targets": PlayerState.ids(allowed) if count > 0 else ([] as Array[StringName]),
+		"targets": PlayerState.ids(living) if count > 0 else ([] as Array[StringName]),
 	}
 
 

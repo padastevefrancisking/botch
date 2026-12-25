@@ -21,6 +21,8 @@ const NOT_STEPS: Array[StringName] = [
 var kind: StringName
 ## Whose action it is. Empty for the Storyteller's own.
 var player_id: StringName
+## Whether the Storyteller did it for that player (ST-16).
+var is_by_storyteller: bool
 var data: Dictionary
 ## What the Storyteller answered, in order. Null where they agreed with the default.
 var answers := []
@@ -33,11 +35,31 @@ var entries: Array[Dictionary] = []
 var starts_half_day := false
 
 
-func _init(p_kind: StringName, p_player_id: StringName, p_data := {}) -> void:
+func _init(
+	p_kind: StringName, p_player_id: StringName, p_data := {}, p_is_by_storyteller := false
+) -> void:
 	self.kind = p_kind
 	self.player_id = p_player_id
 	# A copy, so it's still the same when the game is played again
 	self.data = p_data.duplicate(true)
+	self.is_by_storyteller = p_is_by_storyteller
+
+
+## Whether a player did it themselves, so the Storyteller has to confirm it (ST-12).
+func is_by_player() -> bool:
+	return is_step() and self.player_id != &"" and not self.is_by_storyteller
+
+
+## What a screen needs to describe it: "kind", "player", and "targets", a list of ids.
+func to_view() -> Dictionary:
+	var ids: Array = self.data.get(
+		"targets", [self.data["target"]] if "target" in self.data else []
+	)
+	return {
+		"kind": self.kind,
+		"player": self.player_id,
+		"targets": ids.map(func(id: Variant) -> StringName: return StringName(id)),
+	}
 
 
 ## Whether the Storyteller can undo it.

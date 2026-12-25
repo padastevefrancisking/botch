@@ -77,6 +77,13 @@ func grimoire() -> Array:
 	return _state.get("grimoire", [])
 
 
+## A player's action that waits for the Storyteller, from [method GameAction.to_view]. Everyone sees
+## a nomination or a claim, but only the picker and the Storyteller see a pick. Empty if there is
+## none. If it disappears and nothing happened, it was sent back.
+func waiting() -> Dictionary:
+	return _state.get("waiting", {})
+
+
 ## What the Storyteller has to answer now, from [method Question.to_view] with its "number". Empty
 ## if there is nothing, and for everyone else.
 func question() -> Dictionary:
