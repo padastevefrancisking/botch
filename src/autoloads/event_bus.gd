@@ -25,6 +25,8 @@ signal announced(kind: StringName)
 signal winner_declared(winner: StringName)
 ## [param winner] is a [Winners] id.
 signal game_over(winner: StringName)
+## The Storyteller showed everyone who they really were, after the game (ST-15).
+signal role_revealed(player_id: StringName, role_id: StringName)
 
 ## Server side: someone picked players at night. Sent even if they're poisoned.
 signal player_picked(player_id: StringName, target_ids: Array[StringName])

@@ -84,13 +84,17 @@ func test_it_log_01_rule_12_night_deaths_stay_secret_until_dawn() -> void:
 	assert_eq(_seen(LogKinds.DIED), [], "still not how they died")
 
 
-func test_it_log_02_players_see_no_secrets_until_the_game_ends() -> void:
+func test_it_log_02_players_see_no_secrets_until_every_role_is_revealed() -> void:
 	_play_second_night({POISONER: CHEF, MONK: SLAYER, IMP: SLAYER})
 	var public := [LogKinds.PHASE, LogKinds.NIGHT_DEATHS]
 	for kind: StringName in _kinds(GameManager.game_log.for_players()):
 		assert_has(public, kind)
 
 	GameManager.declare_winner(Winners.GOOD)
+	for player in GameManager.players:
+		var kinds_so_far := _kinds(GameManager.game_log.for_players())
+		assert_does_not_have(kinds_so_far, LogKinds.GRIMOIRE)
+		GameManager.reveal_role(player)
 	var kinds := _kinds(GameManager.game_log.for_players())
 	for kind in [LogKinds.GRIMOIRE, LogKinds.PICKED, LogKinds.ATTACK_BLOCKED, LogKinds.TOLD]:
 		assert_has(kinds, kind)

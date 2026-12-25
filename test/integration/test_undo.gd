@@ -196,7 +196,7 @@ func test_it_undo_06_st_13_not_past_the_start_of_the_day() -> void:
 	# The night that follows can be taken back until something happens in it
 	await _table.next_phase(Phases.NIGHT)
 	await _undo()
-	assert_eq(_table.view(HOST).phase(), Phases.NOMINATIONS)
+	assert_eq(_table.view(HOST).phase(), Phases.DUSK)
 	await _table.next_phase(Phases.NIGHT)
 	await _table.send(HOST, RequestKinds.WAKE_NEXT)
 	await _undo()
@@ -295,7 +295,9 @@ func test_it_undo_10_st_13_nothing_to_undo() -> void:
 	assert_eq(_everything(), before)
 
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
-	assert_eq(await _undo(), NOT_NOW, "everyone has seen the roles")
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES, {"player": _table.id(MONK)})
+	assert_eq(_table.view(HOST).undo(), {})
+	assert_eq(await _undo(), NOT_NOW, "everyone has seen the Monk's role")
 	assert_eq(_table.view(HOST).winner(), Winners.EVIL)
 
 
@@ -318,7 +320,38 @@ func test_it_undo_11_st_13_undo_a_whole_night_and_repeat_it() -> void:
 
 
 func test_it_undo_12_st_13_action_that_ended_the_game() -> void:
-	pending("Undoing the end needs the roles to stay hidden until they're revealed (ST-15)")
+	await _start()
+	await _table.vote(MONK, IMP, [MONK, UNDERTAKER, SLAYER, VIRGIN])
+	await _table.next_phase(Phases.GAME_OVER)
+	var over := _everything()
+	assert_eq(_table.view(EMPATH).winner(), Winners.GOOD)
+	assert_true(_table.view(HOST).undo()["was_seen"])
+
+	assert_eq(await _undo(), OK)
+	for side: int in [HOST, EMPATH]:
+		assert_eq(_table.view(side).phase(), Phases.NOMINATIONS)
+		assert_eq(_table.view(side).winner(), Winners.NONE)
+		assert_eq(_table.view(side).on_block(), _table.id(IMP))
+		assert_true(_table.view(side).player(_table.id(IMP))["alive"])
+	assert_between(_table.view(EMPATH).time_left(), 1.0, 60.0)
+
+	# The game really goes on, and can end the same way again
+	assert_eq(await _table.act(EMPATH, RequestKinds.CLAIM, _target(MONK)), OK)
+	await _undo()
+	await _table.next_phase(Phases.GAME_OVER)
+	assert_eq(_everything(), over)
+
+
+func test_it_undo_20_st_13_the_winner_declared_at_night() -> void:
+	await _start()
+	await _wake(POISONER)
+	await _pick(POISONER, MONK)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	assert_eq(await _undo(), OK)
+	assert_eq(_table.view(IMP).phase(), Phases.FIRST_NIGHT)
+	assert_true(_table.player(MONK).has_status(Statuses.POISONED))
+	assert_almost_eq(_table.view(IMP).time_left(), 300.0, 5.0)
+	assert_eq(_log(IMP, LogKinds.WENT_BACK).size(), 1, "everyone saw the game end")
 
 
 func test_it_undo_13_st_13_says_what_it_takes_back() -> void:

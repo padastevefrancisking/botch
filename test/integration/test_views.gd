@@ -226,6 +226,7 @@ func test_it_view_10_st_10_everyone_reads_the_full_log_at_the_end() -> void:
 	await _table.next_phase(Phases.DAWN)
 	watch_signals(EventBus)
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES)
 
 	var expected := GameManager.game_log.entries.map(
 		func(e: LogEntry) -> Dictionary: return e.to_view()
@@ -315,3 +316,15 @@ func test_it_view_16_st_10_long_log_arrives_whole() -> void:
 	var heard := _log(MONK, LogKinds.ANNOUNCED)
 	assert_eq(heard.size(), 100)
 	assert_eq(heard.back().data["announcement"], &"NEWS_99")
+
+
+func test_it_dusk_06_rule_16_nobody_is_on_the_block() -> void:
+	# The Monk is on the block, but the Virgin's ability takes today's execution
+	await _start([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.VIRGIN, Roles.CHEF, Roles.SAINT])
+	await _table.vote(1, MONK, [1, 2, 3, 4])
+	assert_eq(_table.view(2).on_block(), _table.id(MONK))
+	await _table.act(5, RequestKinds.NOMINATE, {"target": _table.id(4)})
+	await _table.next_phase(Phases.DUSK)
+	assert_eq(_table.view(2).on_block(), &"")
+	assert_true(_is_alive(2, MONK))
+	assert_false(_is_alive(2, 5))

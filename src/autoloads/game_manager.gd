@@ -15,6 +15,8 @@ var day := Day.new()
 ## Every day so far, in order. The last one is [member day].
 var days: Array[Day] = []
 var winner: StringName = Winners.NONE
+## Whose role everyone knows, once the game is over (ST-15).
+var revealed: Array[PlayerState] = []
 var timer := PhaseTimer.new()
 var game_log := GameLog.new()
 
@@ -61,6 +63,7 @@ func _clear() -> void:
 	day = Day.new()
 	days.clear()
 	winner = Winners.NONE
+	revealed.clear()
 	storyteller = _first_option
 	form_filler = _keep_default
 
@@ -322,11 +325,13 @@ func next_phase() -> void:
 		Phases.VOTING:
 			day.close_vote()
 		Phases.NOMINATIONS:
-			# An execution gets its own phase, or may end the game. Otherwise, go straight to night
+			# An execution gets its own phase, or may end the game. Otherwise, go straight to dusk
 			day.end()
 			if self.phase == Phases.NOMINATIONS:
-				start_night()
+				set_phase(Phases.DUSK)
 		Phases.EXECUTION:
+			set_phase(Phases.DUSK)
+		Phases.DUSK:
 			start_night()
 
 
@@ -376,6 +381,20 @@ func declare_winner(p_winner: StringName) -> void:
 
 	EventBus.winner_declared.emit(p_winner)
 	end_game(p_winner)
+
+
+## Shows everyone the role of [param player]. Only once the game is over.
+func reveal_role(player: PlayerState) -> void:
+	if self.winner == Winners.NONE or self.revealed.has(player):
+		return
+
+	self.revealed.append(player)
+	EventBus.role_revealed.emit(player.id, player.role.id)
+
+
+## Whether the game is over and nothing is secret anymore.
+func is_all_revealed() -> bool:
+	return self.winner != Winners.NONE and self.revealed.size() == self.players.size()
 
 
 ## Ends the game if a side has won. [param context] says what just happened, such as a

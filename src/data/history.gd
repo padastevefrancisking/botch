@@ -191,8 +191,8 @@ func can_undo() -> bool:
 	if step == null or (step.kind == GameAction.START and step.answers.is_empty()):
 		return false
 
-	# At the end, everyone sees the roles
-	return _waiting != null or (GameManager.winner == Winners.NONE and last >= _settled)
+	# Nobody can forget a role they've seen, so that settles the whole game
+	return _waiting != null or (GameManager.revealed.is_empty() and last >= _settled)
 
 
 ## Takes back the last step, or the last answer if one is waiting. Check [method can_undo] first.

@@ -70,6 +70,8 @@ func test_e2e_game_02_rule_31_evil_wins_on_the_third_night() -> void:
 	_play_night({POISONER: MONK})
 	_execute(IMP, CHEF, [IMP, POISONER, MONK])
 	GameManager.next_phase()
+	assert_eq(GameManager.phase, Phases.DUSK)
+	GameManager.next_phase()
 
 	# The Monk is poisoned, so the Undertaker dies before learning about the Chef
 	var picks := {POISONER: MONK, MONK: UNDERTAKER, IMP: UNDERTAKER}
@@ -77,8 +79,9 @@ func test_e2e_game_02_rule_31_evil_wins_on_the_third_night() -> void:
 
 	# 2 votes are needed with 3 alive. The Chef's last vote makes 1, so nobody is executed
 	_execute(MONK, IMP, [CHEF])
-	assert_eq(GameManager.phase, Phases.NIGHT)
+	assert_eq(GameManager.phase, Phases.DUSK)
 	assert_false(_players[CHEF].has_ghost_vote)
+	GameManager.next_phase()
 
 	_play_night({POISONER: UNDERTAKER, MONK: POISONER, IMP: MONK})
 	assert_signal_emitted_with_parameters(EventBus, "game_over", [Winners.EVIL])

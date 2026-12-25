@@ -102,9 +102,9 @@ func _is_storyteller(member: Member) -> bool:
 	return member.id == _room.storyteller_id
 
 
-## The Storyteller always does, and everyone else once the game is over (ST-10).
+## The Storyteller always does, and everyone else once every role is revealed (ST-10).
 func _sees_everything(member: Member) -> bool:
-	return _is_storyteller(member) or GameManager.winner != Winners.NONE
+	return _is_storyteller(member) or GameManager.is_all_revealed()
 
 
 ## Before the game, only the Storyteller has anything to see: the roles given out so far.
@@ -126,6 +126,7 @@ func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
 		"alive": player.alive if sees_everything else _looks_alive(player),
 		"departed": player.departed,
 		"has_ghost_vote": player.has_ghost_vote,
+		"role": player.role.id if GameManager.revealed.has(player) else &"",
 	}
 
 
@@ -195,7 +196,7 @@ func _sent_to(member: Member) -> Sent:
 
 
 ## The entries that are new since [param sent], in parts. Goes back to the first one that is
-## different, as when a step is undone, or when the game ends and secret ones appear in between.
+## different, as when a step is undone, or when the secret ones appear in between at the end.
 func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
 	var start := 0
 	while start < mini(entries.size(), sent.entries.size()):

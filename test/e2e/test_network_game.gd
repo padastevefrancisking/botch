@@ -31,6 +31,7 @@ func test_e2e_net_01_net_04_game_played_with_requests_only() -> void:
 	# The Undertaker died before they could learn anything. 2 of the 3 alive are enough
 	await _table.vote(MONK, IMP, [MONK, SLAYER])
 	await _table.next_phase(Phases.GAME_OVER)
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES)
 
 	for side in _table.sides.size():
 		assert_eq(_table.view(side).winner(), Winners.GOOD)

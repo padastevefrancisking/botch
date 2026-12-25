@@ -699,13 +699,13 @@ Seats: 0 Imp, 1 Poisoner, 2 Virgin, 3 Saint, 4 Chef, 5 Monk, 6 Empath.
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
-| IT-PHASE-01 | RULE-10, RULE-11 | No execution | Move on from setup to the second dawn | Every phase in order; nominations go straight to night | Pass |
-| IT-PHASE-02 | RULE-26 | Execution | Someone is on the block; close the day | They're executed in their own phase; then night | Pass |
+| IT-PHASE-01 | RULE-10, RULE-11 | No execution | Move on from setup to the second dawn | Every phase in order; nominations go straight to dusk | Pass |
+| IT-PHASE-02 | RULE-26 | Execution | Someone is on the block; close the day | They're executed in their own phase; then dusk | Pass |
 | IT-PHASE-03 | ST-04, ST-08 | During a vote | Move on with a hand up | The vote is counted; nominations stay open | Pass |
 | IT-PHASE-04 | ST-04 | Someone is awake | End the night before the Poisoner picks | Too late: the pick does nothing | Pass |
 | IT-PHASE-05 | RULE-12 | Night deaths | Nobody dies; then an execution and a night kill | Announced at dawn; not the execution | Pass |
-| IT-PHASE-06 | RULE-11, Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Straight to night; the block isn't executed | Pass |
-| IT-PHASE-07 | RULE-40 | Block leaves | The player on the block leaves; close the day | Straight to night | Pass |
+| IT-PHASE-06 | RULE-11, Virgin | One execution a day | Someone is on the block; the Virgin's ability executes a nominator | Straight to dusk; the block isn't executed | Pass |
+| IT-PHASE-07 | RULE-40 | Block leaves | The player on the block leaves; close the day | Straight to dusk | Pass |
 | IT-PHASE-08 | RULE-14, Saint | Game ends by day | The Saint is executed; move on again | Evil wins; no night starts | Pass |
 | IT-PHASE-09 | RULE-41 | Ended by hand | End the game while the Imp is awake; the Imp picks; move on | Nobody dies; the game stays over; the timer stops | Pass |
 | IT-PHASE-10 | | Ready in time | Read the night and the day as the phase changes | They're the new ones | Pass |
@@ -720,7 +720,7 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Slayer, 4 Chef, 5 Recluse, 6 Saint, 7 Drunk.
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
 | IT-LOG-01 | RULE-12 | Night death | The Imp kills the Chef; dawn | Players see nothing until dawn, and never how | Pass |
-| IT-LOG-02 | ST-10 | Secrets | Play two nights; end the game | Only phases and dawn deaths; then everything | Pass |
+| IT-LOG-02 | ST-10 | Secrets | Play two nights; end the game; reveal one role at a time | Only phases and dawn deaths until the last role; then everything | Pass |
 | IT-LOG-03 | RULE-27, RULE-40 | Votes | 3 hands up; one of them leaves | The 2 that counted | Pass |
 | IT-LOG-04 | Slayer | Failed shot | The Slayer shoots the Recluse; the Chef bluffs | Players can't tell them apart | Pass |
 | IT-LOG-05 | Poisoner | Poisoned pick | The poisoned Monk protects the Chef; the Imp attacks | The pick is logged; no blocked attack | Pass |
@@ -783,7 +783,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-07 | NET-07 | The Spy | Receives the Grimoire; nobody else does | Pass |
 | IT-VIEW-08 | NET-07 | A saved player, a failed Slayer shot, a poisoned Slayer | Players see nothing, and no difference between the shots | Pass |
 | IT-VIEW-09 | NET-05 | Join mid-game | Spectator with the public log only | Pass |
-| IT-VIEW-10 | ST-10 | Game over | Everyone receives the full log | Pass |
+| IT-VIEW-10 | ST-10 | Game over, and every role revealed | Everyone receives the full log | Pass |
 | IT-VIEW-11 | RULE-12 | The game ends at night | The deaths are shown | Pass |
 | IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Pass |
 | IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Pass |
@@ -849,7 +849,7 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-09 | ST-13 | Undo at night | Uninvolved players receive nothing | Pass |
 | IT-UNDO-10 | ST-13 | Nothing to undo, or after a role was revealed | Refused | Pass |
 | IT-UNDO-11 | ST-13 | Undo everything in a night and repeat it | Exactly the same game | Pass |
-| IT-UNDO-12 | ST-13 | Undo the action that ended the game, before any reveal | The game goes on | Pending |
+| IT-UNDO-12 | ST-13 | Undo the action that ended the game, before any reveal | The game goes on | Pass |
 | IT-UNDO-13 | ST-13 | Read what undo would take back | Only the Storyteller sees it, with a warning if people saw the result | Pass |
 | IT-UNDO-14 | ST-13, NET-04 | A player asks to undo | Refused; nothing changes | Pass |
 | IT-UNDO-15 | ST-13 | Undo by day | Everyone is told; nobody learns what was undone | Pass |
@@ -857,6 +857,7 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-17 | ST-13 | Undo while the timer is paused, or after time ran out | The current phase keeps its time | Pass |
 | IT-UNDO-18 | ST-13 | Undo a claim made during a vote, after more hands went up and down | The hands stay as they are | Pass |
 | IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
+| IT-UNDO-20 | ST-13 | Undo a winner declared at night | The night goes on; everyone is told, since they saw the end | Pass |
 
 ### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
 
@@ -903,24 +904,29 @@ players do, and doing it for them, is in `test_confirming.gd`.
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 
+IT-DUSK-06 is in `test_views.gd`.
+
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-DUSK-01 | RULE-16 | A day with an execution, and one without | Dusk after both, then night | Pending |
-| IT-DUSK-02 | RULE-16 | The execution ends the game, or the Mayor wins | No dusk | Pending |
-| IT-DUSK-03 | RULE-16 | Nominate, vote and claim at dusk | Refused | Pending |
-| IT-DUSK-04 | RULE-16 | Poisoned during the day | Still poisoned at dusk, cured when the night starts | Pending |
-| IT-DUSK-05 | RULE-16 | The Demon leaves at dusk | Good wins, or the Scarlet Woman takes over | Pending |
+| IT-DUSK-01 | RULE-16 | A day with an execution, and one without | Dusk after both, then night | Pass |
+| IT-DUSK-02 | RULE-16 | The execution ends the game, or the Mayor wins | No dusk | Pass |
+| IT-DUSK-03 | RULE-16 | Nominate, vote and claim at dusk | Refused | Pass |
+| IT-DUSK-04 | RULE-16 | Poisoned during the day | Still poisoned at dusk, cured when the night starts | Pass |
+| IT-DUSK-05 | RULE-16 | The Demon leaves at dusk | Good wins, or the Scarlet Woman takes over | Pass |
+| IT-DUSK-06 | RULE-16 | The Virgin's ability took the execution while someone was on the block | Nobody is shown on the block at dusk | Pass |
 
 ### 2.49 Revealing the roles: `test/integration/test_reveal_roles.gd`
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-END-01 | ST-15 | The game ends | Players know the winner; no role, secret entry or status is sent | Pending |
-| IT-END-02 | ST-15 | Reveal one role | Everyone sees that role only | Pending |
-| IT-END-03 | ST-15 | Reveal the Drunk, and a Scarlet Woman who became the Imp | Their real, current roles | Pending |
-| IT-END-04 | ST-15 | Reveal the rest | Full Grimoire and log | Pending |
-| IT-END-05 | ST-15 | Reveal before the end, or by someone else | Refused | Pending |
-| IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pending |
+| IT-END-01 | ST-15 | The game ends | Players know the winner; no role, secret entry or status is sent | Pass |
+| IT-END-02 | ST-15 | Reveal one role | Everyone sees that role only | Pass |
+| IT-END-03 | ST-15 | Reveal the Drunk, and a Scarlet Woman who became the Imp | Their real, current roles | Pass |
+| IT-END-04 | ST-15 | Reveal the rest | Full Grimoire and log | Pass |
+| IT-END-05 | ST-15 | Reveal before the end, or by someone else | Refused | Pass |
+| IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pass |
+| IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
+| IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
 
 ---
 

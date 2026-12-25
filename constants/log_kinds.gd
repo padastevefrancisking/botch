@@ -29,6 +29,8 @@ const WINNER_DECLARED := &"LOG_WINNER_DECLARED"
 const WENT_BACK := &"LOG_WENT_BACK"
 ## [code]winner[/code].
 const GAME_OVER := &"LOG_GAME_OVER"
+## [code]player[/code], [code]role[/code]. After the game.
+const REVEALED := &"LOG_REVEALED"
 
 ## Secret: every role as the game starts. [code]entries[/code], from [GrimoireEntry].
 const GRIMOIRE := &"LOG_GRIMOIRE"

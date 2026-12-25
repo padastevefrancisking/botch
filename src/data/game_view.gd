@@ -43,7 +43,8 @@ func role_id() -> StringName:
 	return _state.get("role", &"")
 
 
-## In seat order: "id", "name", "alive", "departed" and "has_ghost_vote".
+## In seat order: "id", "name", "alive", "departed", "has_ghost_vote", and "role", which is empty
+## until the Storyteller reveals it after the game.
 func players() -> Array:
 	return _state.get("players", [])
 
@@ -72,7 +73,8 @@ func awake() -> Dictionary:
 	return _state.get("awake", {})
 
 
-## Every player's page, from [GrimoireEntry]. Only for the Storyteller until the game is over.
+## Every player's page, from [GrimoireEntry]. Only for the Storyteller until every
+## role is revealed.
 func grimoire() -> Array:
 	return _state.get("grimoire", [])
 

@@ -67,6 +67,7 @@ func _init(room: Room) -> void:
 	_in_game(RequestKinds.CONFIRM, _is_storyteller, _confirm)
 	_in_game(RequestKinds.SEND_BACK, _is_storyteller, _send_back)
 	_in_game(RequestKinds.UNDO, _is_storyteller, _undo)
+	_in_game(RequestKinds.REVEAL_ROLES, _is_storyteller, _reveal_roles)
 	_in_game(RequestKinds.MARK_GONE, _is_storyteller, _mark_gone)
 
 	_in_game(RequestKinds.BACK_TO_LOBBY, _is_host, _back_to_lobby)
@@ -408,6 +409,23 @@ func _declare_winner(_player: PlayerState, data: Dictionary) -> StringName:
 		return RefuseReasons.NOT_NOW
 
 	GameManager.declare_winner(winner)
+	return RefuseReasons.NONE
+
+
+## Needs "player", whose role to show. Without it, everyone's.
+func _reveal_roles(_sender: Member, data: Dictionary) -> StringName:
+	var chosen: Array[PlayerState] = GameManager.players.duplicate()
+	if data.has("player"):
+		chosen = [GameManager.player_by_id(_id(data, "player"))]
+		if chosen[0] == null:
+			return RefuseReasons.BAD_REQUEST
+
+	chosen = chosen.filter(func(p: PlayerState) -> bool: return not GameManager.revealed.has(p))
+	if GameManager.winner == Winners.NONE or chosen.is_empty():
+		return RefuseReasons.NOT_NOW
+
+	for player in chosen:
+		GameManager.reveal_role(player)
 	return RefuseReasons.NONE
 
 

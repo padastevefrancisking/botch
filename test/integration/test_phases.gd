@@ -70,8 +70,8 @@ func _put_on_block(seat: int) -> void:
 	assert_eq(GameManager.day.on_block, _players[seat])
 
 
-func test_it_phase_01_day_without_an_execution_goes_straight_to_night() -> void:
-	for i in 7:
+func test_it_phase_01_day_without_an_execution_goes_straight_to_dusk() -> void:
+	for i in 8:
 		GameManager.next_phase()
 	var expected: Array[StringName] = [
 		Phases.FIRST_NIGHT,
@@ -79,6 +79,7 @@ func test_it_phase_01_day_without_an_execution_goes_straight_to_night() -> void:
 		Phases.TALKS,
 		Phases.DISCUSSION,
 		Phases.NOMINATIONS,
+		Phases.DUSK,
 		Phases.NIGHT,
 		Phases.DAWN,
 	]
@@ -91,7 +92,7 @@ func test_it_phase_02_rule_26_closing_the_day_executes_the_block() -> void:
 	assert_eq(GameManager.phase, Phases.EXECUTION)
 	assert_false(_players[MONK].alive)
 	GameManager.next_phase()
-	assert_eq(GameManager.phase, Phases.NIGHT)
+	assert_eq(GameManager.phase, Phases.DUSK)
 
 
 func test_it_phase_03_moving_on_during_a_vote_counts_it() -> void:
@@ -117,7 +118,7 @@ func test_it_phase_05_rule_12_night_deaths_are_announced_at_dawn() -> void:
 	_put_on_block(MONK)
 	GameManager.next_phase()
 	assert_eq(GameManager.night.deaths, [], "an execution isn't a night death")
-	GameManager.next_phase()
+	_go_to(Phases.NIGHT)
 	GameManager.kill(_players[EMPATH], _players[IMP], DeathCauses.DEMON)
 	assert_eq(_announced, [[]], "nobody died on the first night, and tonight isn't over")
 	GameManager.next_phase()
@@ -129,7 +130,7 @@ func test_it_phase_06_virgin_execution_ends_the_day_without_another() -> void:
 	GameManager.day.nominate(_players[EMPATH], _players[VIRGIN])
 	assert_eq(GameManager.day.executed, _players[EMPATH])
 	GameManager.next_phase()
-	assert_eq(GameManager.phase, Phases.NIGHT)
+	assert_eq(GameManager.phase, Phases.DUSK)
 	assert_true(_players[MONK].alive)
 
 
@@ -137,7 +138,7 @@ func test_it_phase_07_rule_40_player_on_the_block_leaves() -> void:
 	_put_on_block(MONK)
 	GameManager.depart(_players[MONK])
 	GameManager.next_phase()
-	assert_eq(GameManager.phase, Phases.NIGHT, "there's nobody to execute")
+	assert_eq(GameManager.phase, Phases.DUSK, "there's nobody to execute")
 	assert_does_not_have(_phases, Phases.EXECUTION)
 
 
@@ -176,6 +177,7 @@ func test_it_phase_10_new_night_and_day_are_ready_when_announced() -> void:
 		elif phase == Phases.DAWN:
 			seen.append(GameManager.day)
 	_go_to(Phases.NOMINATIONS)
+	_go_to(Phases.DUSK)
 	EventBus.phase_changed.connect(listener)
 	GameManager.next_phase()
 	GameManager.next_phase()
