@@ -21,6 +21,9 @@ var game_log := GameLog.new()
 ## Every role that could be in this game, whether or not anyone has it.
 var script_roles: Array[RoleDef] = []
 
+## The Storyteller's answers while [History] runs an action. Null otherwise, and then
+## [member storyteller] and [member form_filler] answer instead.
+var answers: Answers
 ## Answers [method choose]. Called with the options and a [ChoiceReasons] id, returns one option.
 var storyteller: Callable
 ## Answers [method tell]. Called with the [InfoForm] and changes its picks.
@@ -253,13 +256,16 @@ func remove_status(player: PlayerState, status: StringName) -> void:
 		player.statuses[status] = false
 
 
-## Tells a player what [param form] says. The Storyteller fills it in first if there is a choice.
+## Tells a player what [param form] says, once the Storyteller has filled it in or confirmed it.
 func tell(form: InfoForm) -> void:
 	# A new form starts on a valid answer, so if it has none there is nothing to tell
 	if not form.is_valid():
 		return
 
-	if form.needs_storyteller():
+	if answers != null:
+		if form.needs_confirming():
+			answers.give_to(InfoQuestion.new(form))
+	elif form.needs_storyteller():
 		form_filler.call(form)
 
 	# The Storyteller may have picked something that isn't allowed
@@ -275,8 +281,19 @@ func announce(kind: StringName) -> void:
 
 
 ## Asks the Storyteller to pick one of [param options]. [param reason] is a [ChoiceReasons] id.
-func choose(options: Array, reason: StringName) -> Variant:
-	var choice: Variant = storyteller.call(options, reason)
+## [param context] tells them who it's about: "about" is whose role causes the question, see also
+## [method ApparentRoleQuery.to_view].
+func choose(options: Array, reason: StringName, context := {}) -> Variant:
+	var choice: Variant
+	if answers == null:
+		choice = storyteller.call(options, reason)
+	elif not options.is_empty():
+		var question := ChoiceQuestion.new(options, reason, context)
+		# With a single option, there is nothing to ask
+		if options.size() > 1:
+			answers.give_to(question)
+		choice = question.picked
+
 	if choice != null:
 		EventBus.storyteller_chose.emit(reason, choice.id)
 	return choice

@@ -120,6 +120,7 @@ func test_it_req_05_net_04_hosting_gives_no_extra_power() -> void:
 	await _table.send(HOST, RequestKinds.TAKE_SEAT)
 	await _table.send(5, RequestKinds.RANDOM_ROLES)
 	assert_eq(await _table.send(5, RequestKinds.START_GAME), OK)
+	await _table.confirm_all()
 
 	assert_eq(await _table.send(HOST, RequestKinds.NEXT_PHASE), NOT_ALLOWED)
 	assert_eq(await _table.send(5, RequestKinds.NEXT_PHASE), OK)

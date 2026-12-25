@@ -45,6 +45,7 @@ func test_e2e_net_02_net_08_second_game_after_the_host_left() -> void:
 	await _table.open(6)
 	await _table.send(HOST, RequestKinds.RANDOM_ROLES)
 	await _table.send(HOST, RequestKinds.START_GAME)
+	await _table.confirm_all()
 	await _table.next_phase(Phases.DAWN)
 
 	_table.sides[HOST].leave_room()

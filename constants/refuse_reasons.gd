@@ -18,5 +18,7 @@ const NOT_ALLOWED := &"REFUSED_NOT_ALLOWED"
 ## The rules don't allow it at the moment. Also the answer to a night pick while asleep, so it
 ## doesn't give away whether someone else is awake.
 const NOT_NOW := &"REFUSED_NOT_NOW"
+## The Storyteller has to confirm something else first (ST-12).
+const WAITING := &"REFUSED_WAITING"
 ## The message makes no sense, such as a player who doesn't exist.
 const BAD_REQUEST := &"REFUSED_BAD_REQUEST"

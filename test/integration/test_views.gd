@@ -73,7 +73,9 @@ func _assert_no_secrets(side: int) -> void:
 			else:
 				assert_eq([entry["kind"], entry["data"]["player"]], [LogKinds.PICKED, id])
 		if side != HOST:
-			assert_eq(role, _table.player(side).shown_role.id)
+			# Role cards only come once the Storyteller is done preparing
+			var is_preparing: bool = state["phase"] == Phases.SETUP
+			assert_eq(role, &"" if is_preparing else _table.player(side).shown_role.id)
 
 
 func test_it_view_01_net_07_full_game_leaks_nothing() -> void:

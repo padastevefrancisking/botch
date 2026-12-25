@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 class_name OnlineTable
 extends Node
 ## A host and its clients in one process, connected over localhost. Each side has its own Network,
@@ -173,18 +174,35 @@ func view(side: int) -> GameView:
 	return sides[side].view
 
 
-## Gives [param role_ids] to sides 1, 2... and starts the game. The host is the Storyteller.
-func start_game(role_ids: Array) -> void:
+## Gives [param role_ids] to sides 1, 2... and starts the game. The host is the Storyteller, and
+## agrees with every default unless [param agrees] is false.
+func start_game(role_ids: Array, agrees := true) -> void:
 	for i in role_ids.size():
 		var data := {"member": id(i + 1), "role": role_ids[i]}
 		await send(storyteller(), RequestKinds.ASSIGN_ROLE, data)
 	await send(storyteller(), RequestKinds.START_GAME)
+	if agrees:
+		await confirm_all()
+
+
+## The Storyteller answers the question that is waiting. Without [param answer], they agree with the
+## default. Returns the [RefuseReasons] id.
+func confirm(answer: Variant = null) -> StringName:
+	var number: int = view(storyteller()).question()["number"]
+	var data := {"question": number, "answer": answer}
+	return await send(storyteller(), RequestKinds.CONFIRM, data)
+
+
+func confirm_all() -> void:
+	while not view(storyteller()).question().is_empty():
+		await confirm()
 
 
 func next_phase(until_phase: StringName) -> void:
 	var teller := storyteller()
 	while view(teller).phase() != until_phase and view(teller).winner() == Winners.NONE:
 		await send(teller, RequestKinds.NEXT_PHASE)
+		await confirm_all()
 
 
 ## Plays the night using only requests. [param picks] is who each side picks, by side.
@@ -200,6 +218,7 @@ func play_night(picks: Dictionary) -> void:
 			else:
 				var targets: Array = picks[side].map(id)
 				await send(side, RequestKinds.PICK, {"targets": targets})
+			await confirm_all()
 		await send(teller, RequestKinds.WAKE_NEXT)
 
 

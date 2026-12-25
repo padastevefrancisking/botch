@@ -77,6 +77,12 @@ func grimoire() -> Array:
 	return _state.get("grimoire", [])
 
 
+## What the Storyteller has to answer now, from [method Question.to_view] with its "number". Empty
+## if there is nothing, and for everyone else.
+func question() -> Dictionary:
+	return _state.get("question", {})
+
+
 ## What the Storyteller's undo would take back, from [method History.next_undo]. Empty if there is
 ## nothing, and for everyone else.
 func undo() -> Dictionary:

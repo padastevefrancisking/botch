@@ -15,7 +15,7 @@ func prepare() -> void:
 	var options := GameManager.script_roles.filter(
 		func(r: RoleDef) -> bool: return r.team == Teams.Kind.TOWNSFOLK and r.id not in in_play
 	)
-	believe(GameManager.choose(options, ChoiceReasons.DRUNK_FAKE_ROLE))
+	believe(GameManager.choose(options, ChoiceReasons.DRUNK_FAKE_ROLE, {"about": self.me.id}))
 
 
 ## Makes the Drunk believe they are [param role]. Call it once, at setup.

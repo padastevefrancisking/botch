@@ -39,6 +39,27 @@ func is_true() -> bool:
 	return true
 
 
+## A Minion's info is always the same, and everyone waits for the game to start anyway.
+func needs_confirming() -> bool:
+	return needs_storyteller()
+
+
+func options_view() -> Dictionary:
+	return {"bluffs": options().map(func(r: RoleDef) -> StringName: return r.id)}
+
+
+## An answer is a list of role ids.
+func take(answer: Variant) -> bool:
+	if not answer is Array:
+		return false
+
+	var chosen: Array[RoleDef] = []
+	for id: Variant in answer:
+		chosen.append(GameManager.script_role(StringName(id)) if Answers.is_text(id) else null)
+	pick(chosen)
+	return true
+
+
 func to_info() -> Info:
 	var demon: PlayerState = _evil(Teams.Kind.DEMON).front()
 	return EvilInfo.new(self.receiver, demon, _evil(Teams.Kind.MINION), self.bluffs)

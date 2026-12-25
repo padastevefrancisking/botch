@@ -34,6 +34,8 @@ func _redirect(attack: AttackQuery) -> void:
 		)
 	)
 
-	var chosen: PlayerState = GameManager.choose(options, ChoiceReasons.MAYOR_REDIRECT)
+	var chosen: PlayerState = GameManager.choose(
+		options, ChoiceReasons.MAYOR_REDIRECT, {"about": self.me.id}
+	)
 	if chosen != self.me:
 		attack.redirected_to = chosen

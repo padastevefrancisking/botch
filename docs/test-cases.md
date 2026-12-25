@@ -845,7 +845,7 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-05 | ST-13 | Undo a phase change | Old phase with its time left | Pass |
 | IT-UNDO-06 | ST-13 | Undo dawn at once, and after an action | Works; refused, even after undoing that action | Pass |
 | IT-UNDO-07 | ST-13 | Undo after someone left | They stay gone | Pass |
-| IT-UNDO-08 | ST-13 | Undo sent info, then send other info | Only the new info remains; the log keeps both | Pending |
+| IT-UNDO-08 | ST-13 | Undo sent info, then send other info | Only the new info remains; the log keeps both | Pass |
 | IT-UNDO-09 | ST-13 | Undo at night | Uninvolved players receive nothing | Pass |
 | IT-UNDO-10 | ST-13 | Nothing to undo, or after a role was revealed | Refused | Pass |
 | IT-UNDO-11 | ST-13 | Undo everything in a night and repeat it | Exactly the same game | Pass |
@@ -856,26 +856,30 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-16 | ST-13 | Undo a nomination whose vote has hands up | No nomination, no hands; both may nominate again | Pass |
 | IT-UNDO-17 | ST-13 | Undo while the timer is paused, or after time ran out | The current phase keeps its time | Pass |
 | IT-UNDO-18 | ST-13 | Undo a claim made during a vote, after more hands went up and down | The hands stay as they are | Pass |
+| IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
 
-### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`
+### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_answers.gd`
+
+Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer,
+6 Virgin and 7 Empath, unless a case says otherwise. IT-ASK-24 is in `test_answers.gd`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| IT-ASK-01 | ST-11 | Healthy Empath | The Storyteller must confirm the true answer; nothing sent before | Pending |
-| IT-ASK-02 | ST-11 | Poisoned Empath and the Drunk | True answer first; a false one is allowed | Pending |
-| IT-ASK-03 | ST-11 | Healthy player, false answer | Refused; still waiting | Pending |
-| IT-ASK-04 | ST-11 | Compare the messages for a healthy and a poisoned player | Same messages in the same order | Pending |
+| IT-ASK-01 | ST-11 | Healthy Empath | The Storyteller must confirm the true answer; nothing sent before | Pass |
+| IT-ASK-02 | ST-11 | Poisoned Empath and the Drunk | True answer first; a false one is allowed | Pass |
+| IT-ASK-03 | ST-11 | Healthy player, false answer | Refused; still waiting | Pass |
+| IT-ASK-04 | ST-11 | Compare the messages for a healthy and a poisoned player | Same messages in the same order | Pass |
 | IT-ASK-05 | ST-12 | Imp attacks the Mayor, and an ordinary player | The Imp sees the same thing both times | Pending |
 | IT-ASK-06 | ST-12 | Slayer shoots the Recluse, someone else, and a bluffer shoots | Everyone sees the same wait | Pending |
-| IT-ASK-07 | ST-12, RULE-63 | Spy nominates the Virgin | Asked how they look; execution or a vote | Pending |
-| IT-ASK-08 | ST-11, RULE-63 | Chef next to a Recluse with two evil neighbours | Asked for each pair, naming both players | Pending |
-| IT-ASK-09 | ST-11 | Start with a Drunk, a Fortune Teller and 7 players | Every choice is made before the first night | Pending |
+| IT-ASK-07 | ST-12, RULE-63 | Spy nominates the Virgin | Asked how they look; execution or a vote | Pass |
+| IT-ASK-08 | ST-11, RULE-63 | Chef next to a Recluse with two evil neighbours | Asked for each pair, naming both players | Pass |
+| IT-ASK-09 | ST-11 | Start with a Drunk, a Fortune Teller and 7 players | Every choice is made before the first night | Pass |
 | IT-ASK-10 | ST-12 | A pick is sent back | They pick again; nothing happened | Pending |
-| IT-ASK-11 | ST-12 | Someone other than the Storyteller answers, confirms or undoes | Refused | Pending |
-| IT-ASK-12 | ST-12 | Unknown option, wrong type, answer when nothing is asked | Refused, no errors | Pending |
+| IT-ASK-11 | ST-12 | Someone other than the Storyteller answers, confirms or undoes | Refused | Pass |
+| IT-ASK-12 | ST-12 | Unknown option, wrong type, answer when nothing is asked | Refused, no errors | Pass |
 | IT-ASK-13 | ST-12 | Second nomination while one waits; hands during a claim | Told to wait; hands still work | Pending |
 | IT-ASK-14 | ST-12 | The nominator leaves while it waits | The nomination is dropped | Pending |
-| IT-ASK-15 | ST-12 | The Storyteller drops and returns | Same question | Pending |
+| IT-ASK-15 | ST-12 | The Storyteller drops and returns | Same question | Pass |
 | IT-ASK-16 | ST-12 | An execution would end the game | Told who would win; nobody else learns it before confirming | Pending |
 | IT-ASK-17 | ST-06, RULE-12 | Pick list after a death tonight | Living first; the victim still among them | Pending |
 | IT-ASK-18 | ST-16 | The Storyteller picks for the Monk who is awake | Same effect; the Monk sees who was picked, nobody else does | Pending |
@@ -884,6 +888,12 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-ASK-21 | ST-16 | The Storyteller nominates, claims and raises a hand for a player | Same rules and limits as for the player; marked as done by the Storyteller | Pending |
 | IT-ASK-22 | ST-16 | The Storyteller nominates for a dead player, or one who already nominated | Refused | Pending |
 | IT-ASK-23 | NET-04 | A player nominates in someone else's name | Refused | Pending |
+| IT-ASK-24 | ST-11 | Every kind of form: a good answer, then wrong and nonsense ones | Taken; refused, and back to the default | Pass |
+| IT-ASK-25 | ST-12 | Confirm the same question twice | The next question stays open | Pass |
+| IT-ASK-26 | ST-12, ST-13 | Undo after the first of several questions, and again | Back one question; then the action never happened | Pass |
+| IT-ASK-27 | ST-12, NET-07 | Other steps, and a sleeping player's pick, while a question waits | Refused; the sleeper gets the usual answer | Pass |
+| IT-ASK-28 | ST-12, RULE-40 | The question is about someone who then leaves | Asked again without them | Pass |
+| IT-ASK-29 | ST-12, RULE-40 | The player who would be told leaves | No question; the game goes on | Pass |
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 

@@ -12,9 +12,10 @@ func prepare() -> void:
 	var good := GameManager.players.filter(
 		func(p: PlayerState) -> bool: return not Teams.is_evil(p.role.team)
 	)
-	GameManager.add_status(
-		GameManager.choose(good, ChoiceReasons.RED_HERRING), Statuses.RED_HERRING
+	var herring: PlayerState = GameManager.choose(
+		good, ChoiceReasons.RED_HERRING, {"about": self.me.id}
 	)
+	GameManager.add_status(herring, Statuses.RED_HERRING)
 
 
 func target_count() -> int:

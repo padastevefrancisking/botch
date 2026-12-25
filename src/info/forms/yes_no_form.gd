@@ -37,6 +37,19 @@ func is_true() -> bool:
 	return self.picked == self.truth
 
 
+func options_view() -> Dictionary:
+	return {}
+
+
+## An answer is true or false.
+func take(answer: Variant) -> bool:
+	if not answer is bool:
+		return false
+
+	pick(answer)
+	return true
+
+
 func to_info() -> Info:
 	return YesNoInfo.new(self.receiver, self.reveal, self.among, self.picked)
 

@@ -15,6 +15,16 @@ func is_valid() -> bool:
 	return _is_on_offer() and (_poisoned or is_true())
 
 
+## Whether the Storyteller may pick something that isn't true.
+func may_be_false() -> bool:
+	return _poisoned
+
+
+## Whether the Storyteller has to see it before the receiver does, even with nothing to choose.
+func needs_confirming() -> bool:
+	return true
+
+
 ## Whether there is anything for the Storyteller to choose.
 @abstract func needs_storyteller() -> bool
 
@@ -23,6 +33,13 @@ func is_valid() -> bool:
 
 ## Whether the current answer is the truth.
 @abstract func is_true() -> bool
+
+## What may be picked, as ids and numbers for the Storyteller's screen.
+@abstract func options_view() -> Dictionary
+
+## Picks what the Storyteller sent, which can be anything. Returns false if it makes no sense.
+## Whether it's allowed is up to [method is_valid].
+@abstract func take(answer: Variant) -> bool
 
 ## The current answer as a message.
 @abstract func to_info() -> Info

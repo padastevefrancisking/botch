@@ -53,6 +53,27 @@ func is_true() -> bool:
 	return self.truths[self.picked_subject].equals(self.picked)
 
 
+## By player: the truth first, then what else may be said about them.
+func options_view() -> Dictionary:
+	var out := {}
+	for p in self.truths:
+		out[p.id] = reveals_for(p).map(func(r: Reveal) -> StringName: return r.id())
+	return {"reveals": out}
+
+
+## An answer has "player" and "reveal", both ids.
+func take(answer: Variant) -> bool:
+	if not answer is Dictionary:
+		return false
+
+	var subject := Answers.player(answer, "player")
+	if not self.truths.has(subject):
+		return false
+
+	pick(subject, Answers.reveal(answer, "reveal", reveals_for(subject)))
+	return self.picked != null
+
+
 func to_info() -> Info:
 	return IdentityInfo.new(self.receiver, self.picked, self.picked_subject)
 

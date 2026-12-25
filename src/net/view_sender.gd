@@ -72,9 +72,11 @@ func state_for(member: Member) -> Dictionary:
 
 	if _is_storyteller(member):
 		state["undo"] = _history.next_undo()
+		state["question"] = _history.question()
 
 	var player := GameManager.player_by_id(member.id)
-	if player != null:
+	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk
+	if player != null and GameManager.phase != Phases.SETUP:
 		state["role"] = player.shown_role.id
 
 	# Only for whoever is awake and the Storyteller. The others don't learn that someone is

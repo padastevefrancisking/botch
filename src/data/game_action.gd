@@ -4,6 +4,8 @@ extends RefCounted
 ## One thing that was done in the game, kept by [History]. Holds ids and not the players themselves,
 ## because playing the game again replaces those.
 
+## The game starts: the Storyteller's choices before the first night.
+const START := &"ACTION_START"
 ## Someone left for good. Not something they can ask for, so it isn't in [RequestKinds].
 const DEPART := &"ACTION_DEPART"
 ## The note that a step was taken back.
@@ -20,6 +22,8 @@ var kind: StringName
 ## Whose action it is. Empty for the Storyteller's own.
 var player_id: StringName
 var data: Dictionary
+## What the Storyteller answered, in order. Null where they agreed with the default.
+var answers := []
 
 ## The timer just before, from [method PhaseTimer.to_view].
 var timer_before: Dictionary

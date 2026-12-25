@@ -62,6 +62,7 @@ func _init(room: Room) -> void:
 	_in_game(RequestKinds.EXTEND_TIMER, _is_storyteller, _extend_timer)
 	_in_game(RequestKinds.RESTART_TIMER, _is_storyteller, _restart_timer)
 	_action(RequestKinds.DECLARE_WINNER, _is_storyteller, _declare_winner)
+	_in_game(RequestKinds.CONFIRM, _is_storyteller, _confirm)
 	_in_game(RequestKinds.UNDO, _is_storyteller, _undo)
 	_in_game(RequestKinds.MARK_GONE, _is_storyteller, _mark_gone)
 
@@ -295,6 +296,15 @@ func _pick(player: PlayerState, data: Dictionary) -> StringName:
 
 
 # In the game: the Storyteller
+
+
+## Needs "question", its number. Without an "answer", they agree with the default. The [Question]
+## says what an answer looks like.
+func _confirm(_sender: Member, data: Dictionary) -> StringName:
+	var number: Variant = data.get("question")
+	if not number is int:
+		return RefuseReasons.BAD_REQUEST
+	return history.answer(number, data.get("answer"))
 
 
 func _undo(_sender: Member, _data: Dictionary) -> StringName:

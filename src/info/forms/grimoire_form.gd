@@ -40,6 +40,25 @@ func is_true() -> bool:
 	return self.entries.all(func(e: GrimoireEntry) -> bool: return e.role_id == e.player.role.id)
 
 
+func options_view() -> Dictionary:
+	return {"roles": GameManager.script_roles.map(func(r: RoleDef) -> StringName: return r.id)}
+
+
+## An answer has a role id for each player who should look different, by player id.
+func take(answer: Variant) -> bool:
+	if not answer is Dictionary:
+		return false
+
+	for id: Variant in answer:
+		if not Answers.is_text(id) or not Answers.is_text(answer[id]):
+			return false
+		var player := GameManager.player_by_id(StringName(id))
+		if player == null:
+			return false
+		pick(player, StringName(answer[id]))
+	return true
+
+
 func to_info() -> Info:
 	return GrimoireInfo.new(self.receiver, self.entries)
 

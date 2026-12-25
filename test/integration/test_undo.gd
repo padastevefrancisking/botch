@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-UNDO: the Storyteller takes back a step (ST-13). Side 0 is the host and the Storyteller, and
 ## the players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer, 6 Virgin and 7 Empath.
@@ -224,8 +225,11 @@ func test_it_undo_07_st_13_rule_40_someone_left_since() -> void:
 
 func test_it_undo_08_st_13_info_already_sent() -> void:
 	await _start()
+	await _wake(POISONER)
+	await _pick(POISONER, EMPATH)
 	await _wake(EMPATH)
 	await _table.send(HOST, RequestKinds.GIVE_INFO)
+	await _table.confirm_all()
 	assert_eq(_log(EMPATH, LogKinds.TOLD).size(), 1)
 
 	await _undo()
@@ -234,20 +238,45 @@ func test_it_undo_08_st_13_info_already_sent() -> void:
 
 	watch_signals(EventBus)
 	await _table.send(HOST, RequestKinds.GIVE_INFO)
+	assert_eq(await _table.confirm(2), OK)
 	assert_eq(_log(EMPATH, LogKinds.TOLD).size(), 1)
+	assert_eq(_log(EMPATH, LogKinds.TOLD)[0].data["info"]["count"], 2)
 	assert_signal_emit_count(EventBus, "info_received", 1, "it's news again")
 
 	var undone := _log(HOST, LogKinds.UNDONE)
 	assert_eq(undone.size(), 1)
 	assert_eq(undone[0].data["kind"], RequestKinds.GIVE_INFO)
-	assert_eq(undone[0].data["entries"][0]["data"]["info"]["receiver"], _table.id(EMPATH))
-	pending("Telling them something else needs the Storyteller's answers (ST-11)")
+	assert_eq(undone[0].data["entries"][0]["data"]["info"]["count"], 1, "what they saw before")
+
+
+func test_it_undo_19_st_13_choices_from_before_the_first_night() -> void:
+	await _start()
+	var bluffs: Array = _log(IMP, LogKinds.TOLD)[0].data["info"]["bluffs"]
+	await _wake(POISONER)
+	await _pick(POISONER, MONK)
+
+	# All the way back to the Demon's bluffs, which can now be others
+	while _table.view(HOST).question().is_empty():
+		assert_eq(await _undo(), OK)
+	assert_eq(_table.view(IMP).phase(), Phases.SETUP)
+	assert_eq(_log(IMP, LogKinds.TOLD), [])
+	assert_eq(await _undo(), NOT_NOW, "that was the first question")
+	var others := [Roles.CHEF, Roles.SAINT, Roles.MAYOR]
+	assert_ne(others, bluffs)
+	assert_eq(await _table.confirm(others), OK)
+	assert_eq(_log(IMP, LogKinds.TOLD)[0].data["info"]["bluffs"], others)
+	assert_almost_eq(_table.view(IMP).time_left(), 300.0, 5.0)
+
+	await _table.next_phase(Phases.TALKS)
+	await _undo()
+	assert_eq(await _undo(), NOT_NOW, "settled once the day has begun")
 
 
 func test_it_undo_09_st_13_net_07_at_night_nobody_else_notices() -> void:
 	await _start()
 	await _wake(EMPATH)
 	await _table.send(HOST, RequestKinds.GIVE_INFO)
+	await _table.confirm_all()
 	var others := [IMP, POISONER, MONK, UNDERTAKER, SLAYER, VIRGIN]
 	var before := others.map(func(side: int) -> int: return _table.seen[side].size())
 
@@ -257,7 +286,9 @@ func test_it_undo_09_st_13_net_07_at_night_nobody_else_notices() -> void:
 
 
 func test_it_undo_10_st_13_nothing_to_undo() -> void:
-	await _start()
+	# Too few players for bluffs, so the Storyteller had nothing to choose either
+	await _table.open(5)
+	await _table.start_game(ROLE_IDS.slice(0, 5))
 	var before := _everything()
 	assert_eq(_table.view(HOST).undo(), {})
 	assert_eq(await _undo(), NOT_NOW, "the game has only just started")
@@ -303,6 +334,7 @@ func test_it_undo_13_st_13_says_what_it_takes_back() -> void:
 	await _wake(EMPATH)
 	assert_eq(_table.view(HOST).undo()["kind"], RequestKinds.WAKE_NEXT)
 	await _table.send(HOST, RequestKinds.GIVE_INFO)
+	await _table.confirm_all()
 	assert_true(_table.view(HOST).undo()["was_seen"], "the Empath may have read it")
 
 	await _table.next_phase(Phases.DAWN)

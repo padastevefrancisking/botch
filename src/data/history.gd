@@ -4,6 +4,9 @@ extends RefCounted
 ## Everything done in this game, in order. To undo a step (ST-13), the game is played again from the
 ## start without it. That works because the same actions always lead to the same game, so the rules
 ## must never depend on luck or on the time.
+##
+## The same trick lets the game wait for the Storyteller (ST-11). An action that raises a question
+## is taken back at once, and done again with the answer.
 
 ## Once the players have seen one of these, undoing it can't make them forget.
 const EYE_CATCHING: Array[StringName] = [
@@ -22,6 +25,11 @@ var _setup: GameSetup
 var _actions: Array[GameAction] = []
 ## Steps before this position can't be undone anymore.
 var _settled := 0
+## The action that needs an answer first, or null. It hasn't happened yet.
+var _waiting: GameAction
+var _question := {}
+## Goes up with every question, so an answer can't end up at the next one by accident.
+var _question_number := 0
 
 
 func _init(run_request: Callable) -> void:
@@ -39,18 +47,73 @@ func start(game_setup: GameSetup, phase_seconds: Dictionary[StringName, float]) 
 
 	_actions.clear()
 	_settled = 0
+	_waiting = null
 	GameManager.start_from(_setup)
 	GameManager.timer.durations = phase_seconds
-	GameManager.next_phase()
+	add(GameAction.new(GameAction.START, &""))
 
 
-## Does [param action] and remembers it, unless it's refused. Returns a [RefuseReasons] id.
+## Does [param action] and remembers it, unless it's refused or has to wait for an answer. Returns a
+## [RefuseReasons] id.
 func add(action: GameAction) -> StringName:
+	if _waiting != null and action.is_step():
+		# A sleeping player must not find out that someone else is awake
+		var is_asleep := action.player_id != &"" and Phases.is_night(GameManager.phase)
+		return RefuseReasons.NOT_NOW if is_asleep else RefuseReasons.WAITING
+
+	var reason := _try(action)
+	if _waiting != null and action.kind == GameAction.DEPART:
+		# The questions may be different now, or the action may not be possible anymore
+		var waiting := _waiting
+		_waiting = null
+		waiting.answers.clear()
+		_try(waiting)
+	return reason
+
+
+## The question that has to be answered first, with its "number". Empty if there is none.
+func question() -> Dictionary:
+	return _question if _waiting != null else {}
+
+
+## Answers question [param number]. Null agrees with the default. Returns a [RefuseReasons] id.
+func answer(number: int, p_answer: Variant) -> StringName:
+	if _waiting == null or number != _question_number:
+		return RefuseReasons.NOT_NOW
+
+	_waiting.answers.append(p_answer)
+	return _try(_waiting)
+
+
+func _try(action: GameAction) -> StringName:
+	var phase := GameManager.phase
 	action.timer_before = GameManager.timer.to_view()
-	var reason := _run(action)
+	GameManager.timer.is_held = true
+	var answers := Answers.new(action.answers)
+	var reason := _run(action, answers)
+
+	# Without every answer, it doesn't count
+	var is_open := action.is_step() and not answers.open.is_empty()
+	if is_open or answers.has_bad_answer:
+		_play_again()
+	GameManager.timer.is_held = false
+
+	if answers.has_bad_answer:
+		action.answers.pop_back()
+		return RefuseReasons.BAD_REQUEST
 	if reason != RefuseReasons.NONE:
 		return reason
+	if is_open:
+		_waiting = action
+		_question_number += 1
+		_question = answers.open
+		_question["number"] = _question_number
+		return reason
 
+	if action == _waiting:
+		_waiting = null
+	if GameManager.phase != phase:
+		GameManager.timer.restart(GameManager.phase)
 	# The first step of a night or day settles everything before it, even if it's undone later.
 	# Otherwise the Storyteller could go back through the whole game
 	var last := _last_step()
@@ -66,6 +129,10 @@ func add(action: GameAction) -> StringName:
 func next_undo() -> Dictionary:
 	if not can_undo():
 		return {}
+	if _waiting != null:
+		return {
+			"kind": _waiting.kind, "player": _waiting.player_id, "entries": [], "was_seen": false
+		}
 
 	var step := _actions[_last_step()]
 	return {
@@ -77,13 +144,23 @@ func next_undo() -> Dictionary:
 
 
 func can_undo() -> bool:
+	# Before the first answer, the start of the game has nothing to go back to
+	var last := _last_step()
+	var step := _waiting if _waiting != null else (_actions[last] if last >= 0 else null)
+	if step == null or (step.kind == GameAction.START and step.answers.is_empty()):
+		return false
+
 	# At the end, everyone sees the roles
-	return GameManager.winner == Winners.NONE and _last_step() >= _settled
+	return _waiting != null or (GameManager.winner == Winners.NONE and last >= _settled)
 
 
-## Takes back the last step. Check [method can_undo] first. Hands raised for a vote that is gone now
-## no longer do anything.
+## Takes back the last step, or the last answer if one is waiting. Check [method can_undo] first.
+## Hands raised for a vote that is gone now no longer do anything.
 func undo() -> void:
+	if _waiting != null:
+		_reopen(_waiting)
+		return
+
 	var position := _last_step()
 	var step := _actions[position]
 	var phase := GameManager.phase
@@ -100,23 +177,38 @@ func undo() -> void:
 	var note := {"kind": step.kind, "entries": step.entries, "is_public": not is_quiet}
 	add(GameAction.new(GameAction.NOTE_UNDONE, step.player_id, note))
 
+	# There is no game without a start, so only its last answer is taken back
+	if step.kind == GameAction.START:
+		_reopen(step)
+
+
+## Asks the last answered question of [param action] again. Without any, the action is dropped.
+func _reopen(action: GameAction) -> void:
+	_waiting = null
+	if not action.answers.is_empty():
+		action.answers.pop_back()
+		_try(action)
+
 
 ## Puts the game back to its start and does everything again.
 func _play_again() -> void:
+	var was_held := GameManager.timer.is_held
 	GameManager.timer.is_held = true
 	GameManager.start_again_from(_setup)
-	GameManager.next_phase()
 	for action in _actions:
-		_run(action)
-	GameManager.timer.is_held = false
+		_run(action, Answers.new(action.answers))
+	GameManager.timer.is_held = was_held
 
 
-func _run(action: GameAction) -> StringName:
+func _run(action: GameAction, answers: Answers) -> StringName:
 	var phase := GameManager.phase
 	var log_size := GameManager.game_log.entries.size()
 	var reason := RefuseReasons.NONE
 
+	GameManager.answers = answers
 	match action.kind:
+		GameAction.START:
+			GameManager.next_phase()
 		GameAction.DEPART:
 			GameManager.depart(GameManager.player_by_id(action.player_id))
 		GameAction.NOTE_UNDONE:
@@ -129,13 +221,17 @@ func _run(action: GameAction) -> StringName:
 		_:
 			reason = _run_request.call(action)
 
+	GameManager.answers = null
+
 	action.entries.assign(
 		GameManager.game_log.entries.slice(log_size).map(
 			func(e: LogEntry) -> Dictionary: return e.to_view()
 		)
 	)
+	# The Storyteller's choices at the start belong to the first night
 	action.starts_half_day = (
-		GameManager.phase != phase
+		action.kind != GameAction.START
+		and GameManager.phase != phase
 		and (Phases.is_night(GameManager.phase) or GameManager.phase == Phases.DAWN)
 	)
 	return reason
