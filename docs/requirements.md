@@ -82,21 +82,28 @@ everyone instead (`LOB-02`).
 | ID | Requirement |
 | --- | --- |
 | ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
-| ST-11 | When a poisoned player or the Drunk would learn something, the Grimoire asks the Storyteller what to tell them, starting from the true answer (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
+| ST-11 | Whenever a player would learn something, the Grimoire first shows it to the Storyteller, starting from the true answer. They confirm it even when there is nothing to choose, so that a wait doesn't mean the player is poisoned or the Drunk. A false answer is only possible where the rules allow it (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
 | ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
 | ST-05 | The Storyteller can pause, extend or reset the timer. |
-| ST-06 | At night, the Storyteller steps through the **night order** (`rules.md` §8). For each role it shows who to wake and what they may choose, and records the result. |
+| ST-06 | At night, the Storyteller steps through the **night order** (`rules.md` §8). For each role it shows who to wake and what they may choose, and records the result. The player picks their own targets, from a list with the living first, then the dead. Someone who died tonight stays among the living until dawn (`RULE-12`). |
 | ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Empath) and make public announcements. |
 | ST-08 | The Storyteller opens and closes nominations, and the vote count is computed automatically (`RULE-24`, `RULE-25`). |
 | ST-09 | The Storyteller can end the game manually and choose the winner (`RULE-41`). |
-| ST-10 | Every Storyteller action is written to a **game log**, which is shown to everyone after the game ends. |
+| ST-10 | Every Storyteller action is written to a **game log**, undone ones included. Everyone can read all of it after the game, once every role is revealed (`ST-15`). |
+| ST-12 | Every **night pick, nomination and claimed day ability** waits until the Storyteller confirms it, or sends it back. Everyone sees a waiting nomination or claim. Only the picker sees a waiting pick. One action waits at a time. If an action would end the game, the Storyteller is told who would win first. |
+| ST-16 | The Storyteller can **act for a player** who can't use the controls: pick for whoever is awake, nominate, claim a day ability, and raise or lower a hand. The same rules apply as if the player did it, and that player sees what was done for them. |
+| ST-13 | The Storyteller can **undo**, one step at a time, back to the start of the current night or day. Starting the night, or dawn, can itself be undone until something is done after it. Undo says what it takes back, and warns if people have already seen it. Leaving, hands and the timer aren't steps. Nothing can be undone once a role is revealed at the end (`ST-15`). By day, everyone is told that the Storyteller went back a step. At night, only the players it concerns notice. |
+| ST-14 | The screens ask "Are you sure?" before sending a player's night pick, nomination or claim, and before the Storyteller acts for a player, ends the game, or undoes something people have seen. Confirming a player's action is one tap, with the true answer already selected. |
+| ST-15 | When the game ends, only the **winner** is announced. The Storyteller then reveals the roles, one player at a time in any order, or all at once. |
 
 **Acceptance**
 - Given the day timer reaches 0, then all players see "Time's up" and the phase is still Day.
 - Given the day timer has 2 minutes left, when the Storyteller advances, then the game moves to Night.
 - Given the night order, when the Storyteller reaches a role that is not in play or is dead, then it is skipped.
+- Given a healthy Empath, when they wake, then they learn nothing until the Storyteller confirms the true number.
+- Given the Poisoner's pick was confirmed by mistake, when the Storyteller undoes it, then nobody is poisoned and the Poisoner can pick again.
 
 ---
 
@@ -108,15 +115,18 @@ everyone instead (`LOB-02`).
 | MOVE-02 | Diagonal movement is the same speed as straight movement. |
 | MOVE-03 | Players collide with walls and obstacles. They do not block each other. |
 | MOVE-04 | Players can enter and leave **buildings** through doors. |
-| MOVE-05 | During the **night**, players cannot move. Each player is placed in their own house at the start of the night. |
+| MOVE-05 | During the **night**, players can move inside their own house, but can't leave it. They can see outside, but it's dark. |
 | MOVE-06 | The host is the authority on positions. Other players' movement looks smooth on each client. |
 | MOVE-07 | Spectators move a free camera. They have no body in the world and cannot be seen or collided with. |
 | MOVE-08 | Dead players can still move. They are shown as ghosts. |
-| MOVE-09 | The **Storyteller has a character on the map**, visible to everyone and moved with the same controls. Unlike players, they can move during the night and can enter any building. |
+| MOVE-09 | The **Storyteller has a character on the map**, moved with the same controls. They can enter any building, and move freely at night. By day everyone sees them. At night they are invisible, except to the player whose house they're in, so nobody can see who they visit. |
+| MOVE-10 | The Storyteller can **teleport** to any player in the game. |
+| MOVE-11 | At **dusk**, the Storyteller sees who is still outside, and can bring everyone home with one click. That includes players who lost their connection. The night can't start before everyone is home (`RULE-16`). |
 
 **Acceptance**
 - Given a player holds W and D, then they move diagonally at normal speed.
-- Given it is night, when a player presses WASD, then they do not move.
+- Given it is night, when a player walks to their door, then they can't go out.
+- Given it is dusk and 3 players are outside, when the Storyteller brings everyone home, then they can start the night.
 
 ---
 
@@ -129,8 +139,8 @@ everyone instead (`LOB-02`).
 | VOICE-02 | Voices are **positional**: a voice to your left sounds from the left. |
 | VOICE-03 | **Buildings block sound.** A player inside a building hears only people inside the same building. A player outside hears only people outside. Sound does not pass through walls in either direction. |
 | VOICE-04 | No role changes what a player can hear. The only voice that passes through walls is the Storyteller's (`VOICE-06`). |
-| VOICE-05 | During the **night**, players cannot hear each other. The Storyteller can speak privately to the player being woken. |
-| VOICE-06 | The **Storyteller's voice is heard by everyone**: every player (living or dead) and every spectator, at full volume, anywhere on the map. It does not fade with distance and buildings do not block it. This is the Storyteller's normal way of speaking, by day and by night. |
+| VOICE-05 | During the **night**, players can talk, but are alone in their houses, so only a Storyteller who is in the house hears them (`VOICE-03`). |
+| VOICE-06 | By **day**, the **Storyteller's voice is heard by everyone**: every player (living or dead) and every spectator, at full volume, anywhere on the map. It does not fade with distance and buildings do not block it. At **night**, only the player whose house they're in hears them, unless the Storyteller switches to everyone. |
 | VOICE-07 | The Storyteller can switch to **private talk** with one player at any time. Only that player hears it. Other players and spectators do not, so secret information stays secret. |
 | VOICE-13 | The Storyteller **hears players by proximity** from their character's position, using the same range and building rules as players (`VOICE-01`, `VOICE-03`). In private talk they also hear that player, wherever they are. They never hear spectators (`VOICE-09`). |
 | VOICE-08 | Dead players talk normally (same proximity rules). |
