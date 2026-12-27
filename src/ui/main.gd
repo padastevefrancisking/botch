@@ -12,6 +12,7 @@ const MUSIC_FADE_SECONDS := 0.8
 @export var lobby: LobbyScreen
 @export var game: GameScreen
 @export var settings_panel: SettingsPanel
+@export var credits_panel: CreditsPanel
 ## Covers everything while we look for the host.
 @export var reconnecting: Control
 @export var give_up_button: Button
@@ -42,6 +43,7 @@ func _ready() -> void:
 	give_up_button.pressed.connect(network.leave_room)
 	menu.settings_button.pressed.connect(settings_panel.open)
 	lobby.settings_button.pressed.connect(settings_panel.open)
+	menu.credits_button.pressed.connect(credits_panel.open)
 	UiTween.liven_buttons(self)
 	_add_clicks()
 
@@ -82,6 +84,7 @@ func _show_screen(screen: Control) -> void:
 	for other: Control in [menu, lobby, game]:
 		other.visible = other == screen
 	settings_panel.hide()
+	credits_panel.hide()
 	screen.open()
 	_play_music(screen != game)
 	if not is_first:

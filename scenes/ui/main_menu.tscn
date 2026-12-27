@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1"]
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "quit_button", "message")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "credits_button", "quit_button", "message")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -18,6 +18,7 @@ join_button = NodePath("Center/Panel/Box/Join/JoinButton")
 return_button = NodePath("Center/Panel/Box/ReturnButton")
 cancel_button = NodePath("Center/Panel/Box/CancelButton")
 settings_button = NodePath("Center/Panel/Box/Bottom/SettingsButton")
+credits_button = NodePath("Center/Panel/Box/Bottom/CreditsButton")
 quit_button = NodePath("Center/Panel/Box/Bottom/QuitButton")
 message = NodePath("Center/Panel/Box/Message")
 
@@ -93,6 +94,11 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Settings"
+
+[node name="CreditsButton" type="Button" parent="Center/Panel/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Credits"
 
 [node name="QuitButton" type="Button" parent="Center/Panel/Box/Bottom"]
 layout_mode = 2

@@ -959,7 +959,7 @@ These press the real buttons, with several people connected.
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
 
-### 2.51 Settings (`Settings`, `SettingsPanel`): `test/integration/test_settings.gd`
+### 2.51 Settings and credits (`Settings`, `SettingsPanel`, `CreditsPanel`): `test/integration/test_settings.gd`
 
 Tests run without a window, so full screen itself is checked by hand.
 
@@ -971,6 +971,7 @@ Tests run without a window, so full screen itself is checked by hand.
 | IT-MENU-06 | MENU-02 | Press Escape or Back, or the game starts | The settings close | Pass |
 | IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
 | IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
+| IT-MENU-09 | MENU-03 | Open the credits, then press Back or Escape, or get into a room | They close | Pass |
 
 ### 2.52 Choosing roles and seats (`RolePicker`, `MemberList`): `test/integration/test_lobby_setup.gd`
 

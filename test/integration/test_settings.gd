@@ -1,6 +1,6 @@
 extends GutTest
-## IT-MENU: the settings, changed through their panel. Every test uses its own file, never the one
-## of whoever runs the tests.
+## IT-MENU: the settings, changed through their panel, and the credits. Every test uses its own
+## file, never the one of whoever runs the tests.
 
 const HOST := OnlineTable.HOST
 const FIVE := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER]
@@ -169,6 +169,32 @@ func test_it_menu_08_net_11_returning_keeps_the_name() -> void:
 	window.menu.return_button.pressed.emit()
 	window.settings.restore()
 	assert_eq(window.settings.player_name, "Ana")
+
+
+func test_it_menu_09_menu_03_credits() -> void:
+	await _table.open(0)
+	var window := _open_window()
+	var panel := window.credits_panel
+	assert_false(panel.visible)
+	window.menu.credits_button.pressed.emit()
+	assert_true(panel.visible)
+	panel.back_button.pressed.emit()
+	assert_false(panel.visible)
+
+	window.menu.credits_button.pressed.emit()
+	var escape := InputEventAction.new()
+	escape.action = "ui_cancel"
+	escape.pressed = true
+	get_viewport().push_input(escape)
+	assert_false(panel.visible)
+
+	# The answer of the host may come while they are open
+	window.menu.code_edit.text = FakeService.CODE
+	window.menu.name_edit.text = "Ana"
+	window.menu.join_button.pressed.emit()
+	window.menu.credits_button.pressed.emit()
+	await _table.until(func() -> bool: return window.lobby.visible)
+	assert_false(panel.visible)
 
 
 ## The game's window, on a computer that isn't in a room unless [param network] is.
