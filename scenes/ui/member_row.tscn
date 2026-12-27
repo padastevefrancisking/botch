@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/member_row.gd" id="1"]
+
+[node name="MemberRow" type="Button" node_paths=PackedStringArray("seat_label", "name_label", "tags_label", "role_label")]
+custom_minimum_size = Vector2(0, 15)
+theme_type_variation = &"Row"
+toggle_mode = true
+script = ExtResource("1")
+seat_label = NodePath("Box/Seat")
+name_label = NodePath("Box/Name")
+tags_label = NodePath("Box/Tags")
+role_label = NodePath("Box/Role")
+
+[node name="Box" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 4.0
+offset_right = -4.0
+mouse_filter = 2
+
+[node name="Seat" type="Label" parent="Box"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+text = "1."
+
+[node name="Name" type="Label" parent="Box"]
+layout_mode = 2
+text = "Ana"
+
+[node name="Tags" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+size_flags_horizontal = 3
+clip_text = true
+text = "you, host"
+
+[node name="Role" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+text = "Empath"
