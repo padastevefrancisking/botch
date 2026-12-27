@@ -93,13 +93,20 @@ func return_to_room(transport: Transport) -> void:
 func leave_room() -> void:
 	saved.forget()
 	if is_host() or my_id == &"":
-		_close_room()
+		stop_connecting()
 		return
 
 	# The host hangs up once they know. If they don't, we're gone soon anyway
 	_is_leaving = true
 	_receive_leave.rpc_id(HOST_PEER)
 	get_tree().create_timer(1.0).timeout.connect(_finish_leaving)
+
+
+## Closes the connection, or stops trying to get one. We can still return to the room in
+## [member saved].
+func stop_connecting() -> void:
+	_close_room()
+	room_changed.emit()
 
 
 func is_host() -> bool:
