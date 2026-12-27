@@ -1044,6 +1044,13 @@ They need Node.
 | E2E-NET-07 | NET-01, NET-10 | Wrong codes, and an older version of the game | Refused, each with its reason | Pass |
 | E2E-ASK-01 | ST-12, ST-13, ST-16 | A whole online game with wrong steps sent back or undone | Same winner and deaths as without the mistakes | Pass |
 
+### 3.2 The exported game: `tools/check_export.sh`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| E2E-EXP-01 | § | Export for Windows and Linux, then start the Linux one (in CI) | No errors | Not run yet |
+| E2E-EXP-02 | NET-03, NET-08 | Two exported Windows copies meet over the live room service, then the host closes | Both in the lobby; the other one becomes host | Pass |
+
 By hand: two computers on different networks, one with the direct route blocked so it uses the
 relay; and the web build together with the Windows build.
 

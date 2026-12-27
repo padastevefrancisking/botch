@@ -42,7 +42,7 @@ In development, and not playable yet.
 | `src/reveals/` | What an ability sees about a player: role, team or alignment |
 | `src/ui/` | The scripts of the screens in `scenes/ui/` |
 | `server/room-service/` | The small online service that turns room codes into rooms |
-| `tools/` | Scripts that build the game |
+| `tools/` | Scripts that build the game and check the result |
 | `scenes/`, `assets/` | Screens and their theme, maps, art, shaders and sound |
 | `test/unit/` | Rules on their own, without the autoloads |
 | `test/integration/` | Abilities and rules through `GameManager` and `EventBus` |
@@ -79,7 +79,8 @@ gdformat --check src test constants
 1. Open an issue. Its acceptance criteria become your tests.
 2. Branch from `develop`: `feat/short-name`, `fix/short-name` or `docs/short-name`.
 3. Red: write a failing test named after its case and rule. Green: make it pass. Refactor. Commit.
-4. Open a PR into `develop`. CI runs the lint checks and all three test layers, and the room service's tests.
+4. Open a PR into `develop`. CI runs the lint checks, all three test layers and the room service's
+   tests, and exports the game.
 5. Merge when it's green.
 
 ## Building the game
@@ -94,6 +95,7 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Godot "C:\path\to\Godo
 - The version is `config/version` in `project.godot`. Raise it for every build you send to someone.
 - `export_presets.cfg` leaves out the tests, tools and unused music. To use another track, remove it
   from `exclude_filter` there.
+- CI exports and starts the game on every pull request.
 
 ## Credits
 
