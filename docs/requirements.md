@@ -65,6 +65,7 @@ everyone instead (`LOB-02`).
 | LOB-05 | No two players can have the same role (`RULE-04`). Giving a player a role that someone else has swaps the two. |
 | LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). |
 | LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
+| LOB-09 | Everyone in the room has a **character**, which is how they look on the map. They get a random free one when they join, and can choose another in the lobby. **No two people have the same one**, so you can always tell them apart. It stays the same when the host changes or when someone returns to a game (`NET-08`, `NET-11`). |
 
 ### Main menu (MENU)
 

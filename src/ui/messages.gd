@@ -9,6 +9,7 @@ const REFUSED: Dictionary[StringName, String] = {
 	RefuseReasons.WRONG_VERSION: "Your game and theirs are different versions. Update both.",
 	RefuseReasons.NAME_EMPTY: "Enter a name first.",
 	RefuseReasons.ROOM_FULL: "There is no space left.",
+	RefuseReasons.LOOK_TAKEN: "Someone else has that character.",
 	RefuseReasons.NOT_ALLOWED: "You can't do that.",
 	RefuseReasons.NOT_NOW: "That isn't possible right now.",
 	RefuseReasons.WAITING: "Wait for the Storyteller, then try again.",

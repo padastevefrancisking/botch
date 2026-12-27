@@ -41,6 +41,7 @@ func _init(room: Room) -> void:
 
 	_in_lobby(RequestKinds.TAKE_SEAT, _is_anyone, _take_seat)
 	_in_lobby(RequestKinds.LEAVE_SEAT, _is_anyone, _leave_seat)
+	_in_lobby(RequestKinds.SET_LOOK, _is_anyone, _set_look)
 	_in_lobby(RequestKinds.GIVE_STORYTELLER, _is_host_or_storyteller, _give_storyteller)
 
 	_in_lobby(RequestKinds.MOVE_SEAT, _is_storyteller, _move_seat)
@@ -189,6 +190,18 @@ func _leave_seat(sender: Member, _data: Dictionary) -> StringName:
 		return RefuseReasons.ROOM_FULL
 
 	_room.stand_up(sender)
+	return RefuseReasons.NONE
+
+
+## Needs "look", a [Looks] id. Always for themselves.
+func _set_look(sender: Member, data: Dictionary) -> StringName:
+	var look := _id(data, "look")
+	if not Looks.ALL.has(look):
+		return RefuseReasons.BAD_REQUEST
+	if look != sender.look and not Looks.not_taken(_room.members).has(look):
+		return RefuseReasons.LOOK_TAKEN
+
+	sender.look = look
 	return RefuseReasons.NONE
 
 

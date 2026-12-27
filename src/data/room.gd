@@ -19,8 +19,9 @@ var phase_seconds: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplic
 var is_playing := false
 
 
-## Lets [param member] in and gives them a spot: the Storyteller if they created the room, then a
-## seat, or as a spectator when there is none. Returns a [RefuseReasons] id.
+## Lets [param member] in with a free character (LOB-09), and gives them a spot: the Storyteller if
+## they created the room, then a seat, or as a spectator when there is none. Returns a
+## [RefuseReasons] id.
 func join(member: Member) -> StringName:
 	var wanted := member.display_name.strip_escapes().strip_edges().left(RoomLimits.NAME_LENGTH)
 	if wanted.is_empty():
@@ -31,6 +32,7 @@ func join(member: Member) -> StringName:
 		return RefuseReasons.ROOM_FULL
 
 	member.display_name = _free_name(wanted)
+	member.look = Looks.not_taken(self.members).pick_random()
 	self.members.append(member)
 	if self.members.size() == 1:
 		self.host_id = member.id
@@ -200,6 +202,7 @@ func load_view(view: Dictionary) -> void:
 	self.members.clear()
 	for entry: Dictionary in view["members"]:
 		var member := Member.new(entry["id"], entry["name"])
+		member.look = entry["look"]
 		member.is_online = entry["is_online"]
 		self.members.append(member)
 

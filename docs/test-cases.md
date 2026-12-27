@@ -988,6 +988,16 @@ The dragging uses real mouse events.
 | IT-LOB-33 | LOB-04 | The dragged player leaves, or others come and go, during the drag | No errors; the right player moves, or nobody | Pass |
 | IT-LOB-38 | LOB-06 | Shuffle | The same roles, for other players | Pass |
 
+### 2.53 Choosing a character (`Looks`): `test/integration/test_lobby_looks.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-20 | LOB-09 | Two people choose the same character at once | The first gets it; the second keeps theirs and is told | Pass |
+| IT-LOB-21 | LOB-09 | A made-up character, someone else's, one for another person, or during a game | Refused, or only changes your own | Pass |
+| IT-LOB-22 | NET-08, NET-11 | The host changes, or someone returns mid-game | Everyone keeps their character | Pass |
+| IT-LOB-26 | LOB-09 | Every character in `Looks` | Listed once, with a portrait and standing and walking pictures; enough for a full room | Pass |
+| IT-LOB-39 | LOB-09 | Fill the room, then someone leaves | All different; theirs is free again | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
