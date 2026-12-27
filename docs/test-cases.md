@@ -972,6 +972,15 @@ Tests run without a window, so full screen itself is checked by hand.
 | IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
 | IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
 
+### 2.52 Choosing roles (`RolePicker`): `test/integration/test_lobby_setup.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-14 | LOB-05 | Give a role someone else has, then take it back | The two swap, on screen too; then nobody has it | Pass |
+| IT-LOB-15 | RULE-07, LOB-03 | Give out the Baron with 7 players, then take it back; also with 4 players | 3 Townsfolk and 2 Outsiders, then 5 and 0; with 4 there is nothing to aim for | Pass |
+| IT-LOB-17 | LOB-04 | The player being given a role leaves, or starts watching | The list of roles closes | Pass |
+| IT-LOB-38 | LOB-06 | Shuffle | The same roles, for other players | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -1175,5 +1184,5 @@ what isn't built, same setup.
 ### Not covered yet
 
 The checks by hand in §3.1 need the room service online. The
-rest of the lobby (choosing roles, seat order, phase lengths), the game screens, movement and voice in
+rest of the lobby (seat order, phase lengths, characters, removing someone), the game screens, movement and voice in
 requirements.md have no screen cases yet.

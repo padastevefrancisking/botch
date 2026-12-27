@@ -94,11 +94,14 @@ texture_margin_bottom = 3.0
 draw_center = false
 
 [sub_resource type="StyleBoxEmpty" id="none"]
+content_margin_left = 3.0
 
 [sub_resource type="StyleBoxFlat" id="row_hover"]
+content_margin_left = 3.0
 bg_color = Color(0.275, 0.251, 0.18, 1)
 
 [sub_resource type="StyleBoxFlat" id="row_pressed"]
+content_margin_left = 3.0
 bg_color = Color(0.337, 0.388, 0.302, 1)
 
 [sub_resource type="StyleBoxFlat" id="slider"]
@@ -179,6 +182,12 @@ Notice/base_type = &"Label"
 Notice/colors/font_color = Color(1, 0.737, 0.459, 1)
 PanelContainer/styles/panel = SubResource("panel")
 Row/base_type = &"Button"
+Row/colors/font_color = Color(0.949, 0.918, 0.945, 1)
+Row/colors/font_disabled_color = Color(0.4, 0.36, 0.33, 1)
+Row/colors/font_focus_color = Color(0.949, 0.918, 0.945, 1)
+Row/colors/font_hover_color = Color(1, 0.737, 0.459, 1)
+Row/colors/font_hover_pressed_color = Color(1, 0.737, 0.459, 1)
+Row/colors/font_pressed_color = Color(0.949, 0.918, 0.945, 1)
 Row/styles/disabled = SubResource("none")
 Row/styles/focus = SubResource("row_hover")
 Row/styles/hover = SubResource("row_hover")

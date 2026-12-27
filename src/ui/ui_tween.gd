@@ -56,10 +56,11 @@ static func play_shader(item: CanvasItem, seconds: float) -> void:
 	tween.tween_callback(item.hide)
 
 
-## Every button inside [param root] grows when pointed at, and shrinks when pressed.
+## Every button inside [param root] grows when pointed at, and shrinks when pressed. Not those that
+## look like a row in a list, because they touch each other.
 static func liven_buttons(root: Node) -> void:
 	for button: Button in root.find_children("*", "Button", true, false):
-		if button is MemberRow:
+		if button.theme_type_variation == &"Row":
 			continue
 		button.mouse_entered.connect(_resize.bind(button, 1.04))
 		button.mouse_exited.connect(_resize.bind(button, 1.0))

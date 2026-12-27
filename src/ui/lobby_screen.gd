@@ -16,6 +16,9 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 @export var players: MemberList
 @export var storyteller: MemberList
 @export var spectators: MemberList
+## The Storyteller and the spectators, which make way for the roles.
+@export var people: Array[Control]
+@export var role_picker: RolePicker
 ## What can be done with whoever is chosen.
 @export var chosen_panel: Control
 @export var chosen_label: Label
@@ -27,6 +30,7 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 @export var status: Label
 @export var seat_button: Button
 @export var deal_button: Button
+@export var shuffle_button: Button
 @export var start_button: Button
 @export var confirm: ConfirmPanel
 
@@ -40,10 +44,13 @@ func setup(network: Main.NetworkScript) -> void:
 	leave_button.pressed.connect(_network.leave_room)
 	seat_button.pressed.connect(_on_seat)
 	deal_button.pressed.connect(_ask.bind(RequestKinds.RANDOM_ROLES))
+	shuffle_button.pressed.connect(_ask.bind(RequestKinds.SHUFFLE_ROLES))
 	start_button.pressed.connect(_ask.bind(RequestKinds.START_GAME))
 	give_button.pressed.connect(_on_give)
 	for list: MemberList in [players, storyteller, spectators]:
 		list.chosen.connect(_on_chosen)
+	role_picker.role_chosen.connect(_on_role_chosen)
+	role_picker.closed.connect(_on_role_picker_closed)
 
 
 func open() -> void:
@@ -75,6 +82,8 @@ func refresh() -> void:
 	seat_button.disabled = not _is_seated(room) and not room.can_sit()
 	deal_button.visible = _is_storyteller()
 	deal_button.disabled = Bag.counts_for(room.game_setup.seats.size(), []).is_empty()
+	shuffle_button.visible = _is_storyteller()
+	shuffle_button.disabled = _network.view.setup_roles().is_empty()
 	start_button.visible = _is_storyteller()
 	start_button.disabled = problem != ""
 
@@ -150,6 +159,18 @@ func _show_chosen(room: Room) -> void:
 	if chosen_panel.visible:
 		chosen_label.text = member.display_name
 		give_button.disabled = _chosen == room.storyteller_id
+	_show_role_picker()
+
+
+## Only for the Storyteller, and only while a player is chosen.
+func _show_role_picker() -> void:
+	var setup := _setup_we_know()
+	var index := setup.seats.find_custom(func(s: Seat) -> bool: return s.player_id == _chosen)
+	role_picker.visible = _is_storyteller() and index >= 0
+	for panel in people:
+		panel.visible = not role_picker.visible
+	if role_picker.visible:
+		role_picker.update(setup, setup.seats[index])
 
 
 ## Why the game can't start (LOB-03), or empty if nothing is in the way. Only the Storyteller hears
@@ -175,8 +196,14 @@ func _role_problem() -> String:
 	if setup.can_start():
 		return ""
 	if setup.roles().is_empty():
-		return "Deal the roles first."
-	return "The roles don't fit %d players. Deal them again." % setup.seats.size()
+		return "Give out the roles first."
+
+	var without := setup.seats.filter(func(s: Seat) -> bool: return s.role == null)
+	if without.size() == 1:
+		return "%s has no role yet." % without[0].display_name
+	if not without.is_empty():
+		return "%d players have no role yet." % without.size()
+	return "The teams don't add up for %d players." % setup.seats.size()
 
 
 ## The seats with the roles we were told about, so the rules can check them here too.
@@ -210,6 +237,14 @@ func _on_seat() -> void:
 func _on_chosen(member_id: StringName) -> void:
 	_chosen = &"" if _chosen == member_id else member_id
 	refresh()
+
+
+func _on_role_chosen(role_id: StringName) -> void:
+	_ask(RequestKinds.ASSIGN_ROLE, {"member": _chosen, "role": role_id})
+
+
+func _on_role_picker_closed() -> void:
+	_on_chosen(_chosen)
 
 
 func _on_give() -> void:

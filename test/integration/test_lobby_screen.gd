@@ -84,7 +84,7 @@ func test_it_lob_04_lob_03_start_waits_for_players_and_roles() -> void:
 
 	await _table.join("P5")
 	assert_true(lobby.start_button.disabled)
-	assert_eq(lobby.status.text, "Deal the roles first.")
+	assert_eq(lobby.status.text, "Give out the roles first.")
 	lobby.deal_button.pressed.emit()
 	assert_false(lobby.start_button.disabled)
 	assert_eq(lobby.status.text, "")
@@ -99,7 +99,7 @@ func test_it_lob_05_lob_04_someone_joins_or_leaves_after_dealing() -> void:
 	lobby.deal_button.pressed.emit()
 	await _table.join("P6")
 	assert_true(lobby.start_button.disabled)
-	assert_eq(lobby.status.text, "The roles don't fit 6 players. Deal them again.")
+	assert_eq(lobby.status.text, "P6 has no role yet.")
 
 	# Without the Imp. If an Outsider left, the rest could still be right for 5
 	lobby.deal_button.pressed.emit()
@@ -396,6 +396,9 @@ func test_it_menu_05_every_slot_is_filled() -> void:
 		for property in root.get_property_list():
 			var is_slot: bool = property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE
 			if is_slot and property["usage"] & PROPERTY_USAGE_EDITOR:
+				if property["type"] == TYPE_ARRAY:
+					var slots: Array = root.get(property["name"])
+					assert_false(slots.is_empty() or slots.has(null), path + " " + property["name"])
 				if property["type"] == TYPE_OBJECT:
 					assert_not_null(root.get(property["name"]), path + " " + property["name"])
 		root.free()

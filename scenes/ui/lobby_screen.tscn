@@ -3,8 +3,9 @@
 [ext_resource type="Script" path="res://src/ui/lobby_screen.gd" id="1"]
 [ext_resource type="Script" path="res://src/ui/member_list.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/role_picker.tscn" id="10"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "start_button", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,6 +21,8 @@ players_count = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/Count")
 players = NodePath("Margin/Box/Columns/PlayersPanel/Box/Scroll/Players")
 storyteller = NodePath("Margin/Box/Columns/Side/StorytellerPanel/Box/Storyteller")
 spectators = NodePath("Margin/Box/Columns/Side/SpectatorsPanel/Box/Scroll/Spectators")
+people = [NodePath("Margin/Box/Columns/Side/StorytellerPanel"), NodePath("Margin/Box/Columns/Side/SpectatorsPanel")]
+role_picker = NodePath("Margin/Box/Columns/Side/RolePicker")
 chosen_panel = NodePath("Margin/Box/Columns/Side/ChosenPanel")
 chosen_label = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Name")
 give_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/GiveButton")
@@ -28,6 +31,7 @@ message = NodePath("Margin/Box/Message")
 status = NodePath("Margin/Box/Bottom/Status")
 seat_button = NodePath("Margin/Box/Bottom/SeatButton")
 deal_button = NodePath("Margin/Box/Bottom/DealButton")
+shuffle_button = NodePath("Margin/Box/Bottom/ShuffleButton")
 start_button = NodePath("Margin/Box/Bottom/StartButton")
 confirm = NodePath("ConfirmPanel")
 
@@ -163,6 +167,11 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 0
 script = ExtResource("2")
 
+[node name="RolePicker" parent="Margin/Box/Columns/Side" instance=ExtResource("10")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="ChosenPanel" type="PanelContainer" parent="Margin/Box/Columns/Side"]
 layout_mode = 2
 
@@ -204,6 +213,10 @@ horizontal_alignment = 1
 [node name="DealButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
 text = "Deal random roles"
+
+[node name="ShuffleButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Shuffle"
 
 [node name="StartButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
