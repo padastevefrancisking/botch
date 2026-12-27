@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/lobby_screen.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/member_list.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
+
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "leave_button", "players_title", "players", "storyteller", "spectators", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "start_button", "confirm")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+code_label = NodePath("Margin/Box/Top/Code")
+copy_button = NodePath("Margin/Box/Top/CopyButton")
+leave_button = NodePath("Margin/Box/Top/LeaveButton")
+players_title = NodePath("Margin/Box/Columns/PlayersPanel/Box/Title")
+players = NodePath("Margin/Box/Columns/PlayersPanel/Box/Scroll/Players")
+storyteller = NodePath("Margin/Box/Columns/Side/StorytellerPanel/Box/Storyteller")
+spectators = NodePath("Margin/Box/Columns/Side/SpectatorsPanel/Box/Scroll/Spectators")
+chosen_panel = NodePath("Margin/Box/Columns/Side/ChosenPanel")
+chosen_label = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Name")
+give_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/GiveButton")
+host_notice = NodePath("Margin/Box/HostNotice")
+message = NodePath("Margin/Box/Message")
+status = NodePath("Margin/Box/Bottom/Status")
+seat_button = NodePath("Margin/Box/Bottom/SeatButton")
+deal_button = NodePath("Margin/Box/Bottom/DealButton")
+start_button = NodePath("Margin/Box/Bottom/StartButton")
+confirm = NodePath("ConfirmPanel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Box" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Top" type="HBoxContainer" parent="Margin/Box"]
+layout_mode = 2
+
+[node name="CodeTitle" type="Label" parent="Margin/Box/Top"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Room code"
+
+[node name="Code" type="Label" parent="Margin/Box/Top"]
+layout_mode = 2
+theme_type_variation = &"Big"
+text = "ABC234"
+
+[node name="CopyButton" type="Button" parent="Margin/Box/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Copy"
+
+[node name="Space" type="Control" parent="Margin/Box/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LeaveButton" type="Button" parent="Margin/Box/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Leave"
+
+[node name="Columns" type="HBoxContainer" parent="Margin/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlayersPanel" type="PanelContainer" parent="Margin/Box/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+
+[node name="Box" type="VBoxContainer" parent="Margin/Box/Columns/PlayersPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Margin/Box/Columns/PlayersPanel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Players"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Box/Columns/PlayersPanel/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Players" type="VBoxContainer" parent="Margin/Box/Columns/PlayersPanel/Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+script = ExtResource("2")
+
+[node name="Side" type="VBoxContainer" parent="Margin/Box/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StorytellerPanel" type="PanelContainer" parent="Margin/Box/Columns/Side"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Margin/Box/Columns/Side/StorytellerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Margin/Box/Columns/Side/StorytellerPanel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Storyteller"
+
+[node name="Storyteller" type="VBoxContainer" parent="Margin/Box/Columns/Side/StorytellerPanel/Box"]
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+theme_override_constants/separation = 0
+script = ExtResource("2")
+
+[node name="SpectatorsPanel" type="PanelContainer" parent="Margin/Box/Columns/Side"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Box" type="VBoxContainer" parent="Margin/Box/Columns/Side/SpectatorsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Margin/Box/Columns/Side/SpectatorsPanel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Watching"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Box/Columns/Side/SpectatorsPanel/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Spectators" type="VBoxContainer" parent="Margin/Box/Columns/Side/SpectatorsPanel/Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+script = ExtResource("2")
+
+[node name="ChosenPanel" type="PanelContainer" parent="Margin/Box/Columns/Side"]
+layout_mode = 2
+
+[node name="Box" type="HBoxContainer" parent="Margin/Box/Columns/Side/ChosenPanel"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ben"
+
+[node name="GiveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
+layout_mode = 2
+text = "Make Storyteller"
+
+[node name="HostNotice" type="Label" parent="Margin/Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+text = "The host is playing, and their computer knows every role."
+
+[node name="Message" type="Label" parent="Margin/Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+
+[node name="Bottom" type="HBoxContainer" parent="Margin/Box"]
+layout_mode = 2
+
+[node name="SeatButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Watch instead"
+
+[node name="Status" type="Label" parent="Margin/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="DealButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Deal random roles"
+
+[node name="StartButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Start the game"
+
+[node name="ConfirmPanel" parent="." instance=ExtResource("9")]
+visible = false
+layout_mode = 1

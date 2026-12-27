@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/lobby_screen.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_screen.tscn" id="5"]
+[ext_resource type="Shader" path="res://assets/Shaders/pixel_wipe.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="m"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/progress = 0.0
+
+[node name="Main" type="Control" node_paths=PackedStringArray("menu", "lobby", "game", "reconnecting", "give_up_button", "wipe")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+menu = NodePath("MainMenu")
+lobby = NodePath("LobbyScreen")
+game = NodePath("GameScreen")
+reconnecting = NodePath("Reconnecting")
+give_up_button = NodePath("Reconnecting/Center/Box/GiveUp")
+wipe = NodePath("Wipe")
+
+[node name="MainMenu" parent="." instance=ExtResource("2")]
+layout_mode = 1
+
+[node name="LobbyScreen" parent="." instance=ExtResource("4")]
+visible = false
+layout_mode = 1
+
+[node name="GameScreen" parent="." instance=ExtResource("5")]
+visible = false
+layout_mode = 1
+
+[node name="Reconnecting" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.1, 0.1, 0.85)
+
+[node name="Center" type="CenterContainer" parent="Reconnecting"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Reconnecting/Center"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Reconnecting/Center/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Lost the connection. Trying to get back..."
+
+[node name="GiveUp" type="Button" parent="Reconnecting/Center/Box"]
+layout_mode = 2
+text = "Leave the room"
+
+[node name="Wipe" type="ColorRect" parent="."]
+visible = false
+material = SubResource("m")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.204, 0.192, 0.173, 1)

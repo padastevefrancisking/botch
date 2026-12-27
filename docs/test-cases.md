@@ -928,6 +928,37 @@ IT-DUSK-06 is in `test_views.gd`.
 | IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
 | IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
 
+### 2.50 Main menu and lobby (`Main`): `test/integration/test_lobby_screen.gd`
+
+These press the real buttons, with several people connected.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-01 | MENU-01, NET-01 | Create a room, then join with a code in small letters | Both see the same people | Pass |
+| IT-LOB-02 | MENU-01, NET-01 | Wrong code | Told why; the name stays; can try again | Pass |
+| IT-LOB-03 | MENU-01, NET-09 | Full room | Told why; the connection is closed | Pass |
+| IT-LOB-04 | LOB-03 | 4 players, then 5, then roles | Start is disabled with the reason until ready | Pass |
+| IT-LOB-05 | LOB-04 | Someone joins or leaves after dealing | Start is disabled again | Pass |
+| IT-LOB-06 | LOB-02 | The host hands over the Storyteller and plays | Everyone is warned; the host's screen shows no role | Pass |
+| IT-LOB-07 | LOB-02 | The Storyteller leaves | Everyone is told; only the host can choose a new one | Pass |
+| IT-LOB-08 | NET-08 | The host leaves the lobby | The next host gets the host's buttons | Pass |
+| IT-LOB-09 | NET-11 | Connection lost mid-game, game restarted | "Return" brings back the same role | Pass |
+| IT-LOB-10 | NET-11 | Cancel while returning | Can still return | Pass |
+| IT-LOB-11 | LOB-07, RULE-08 | The Drunk, before and after the Storyteller is ready | Nothing, then the shown role | Pass |
+| IT-LOB-12 | NET-08 | The host leaves mid-game | Back in the lobby and told why | Pass |
+| IT-LOB-13 | NET-04 | Every refusal and stop reason | Has a message | Pass |
+| IT-LOB-18 | LOB-02 | Deal roles, then the Storyteller takes a seat | Roles taken back | Pass |
+| IT-LOB-19 | LOB-01 | Someone joins while others are listed | The other rows stay, so a press still counts | Pass |
+| IT-LOB-28 | LOB-02 | The Storyteller hands it over; a player tries to | Works; refused | Pass |
+| IT-LOB-29 | LOB-02 | Hand it to a seated player, with 5 and with 15 seated | The old Storyteller has exactly that seat, and nobody else's changes | Pass |
+| IT-LOB-30 | LOB-02 | Hand it to a spectator, also when 10 are watching | The old Storyteller watches | Pass |
+| IT-LOB-34 | LOB-02, NET-07 | Hand it over after dealing | It asks first; nobody is left with a role, and the new Storyteller was sent none | Pass |
+| IT-LOB-35 | LOB-02 | Hand it to themselves, or to someone who just left | Refused; the roles stay | Pass |
+| IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
+| IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
+| IT-MENU-04 | MENU-01 | The font has é, ñ and ü | Names look right | Pending (the fonts aren't in the project yet) |
+| IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -1131,4 +1162,5 @@ what isn't built, same setup.
 ### Not covered yet
 
 The checks by hand in §3.1 need the room service online. The
-lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.
+rest of the lobby (choosing roles, seat order, phase lengths), the game screens, movement and voice in
+requirements.md have no screen cases yet.

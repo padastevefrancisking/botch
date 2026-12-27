@@ -66,6 +66,12 @@ everyone instead (`LOB-02`).
 | LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). |
 | LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
 
+### Main menu (MENU)
+
+| ID | Requirement |
+| --- | --- |
+| MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
+
 **Acceptance**
 - Given roles were dealt, when the Storyteller role is handed to a player, then the old Storyteller has that player's seat, and nobody has a role.
 - Given 4 players, when the Storyteller presses Start, then the game does not start and the reason is shown.
