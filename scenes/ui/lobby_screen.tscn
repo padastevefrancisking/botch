@@ -6,8 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/role_picker.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/ui/look_picker.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/look_figure.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/phase_lengths.tscn" id="13"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "give_button", "remove_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "phases_button", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "give_button", "remove_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "phase_lengths", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,6 +20,7 @@ code_label = NodePath("Margin/Box/Top/Code")
 copy_button = NodePath("Margin/Box/Top/CopyButton")
 look_button = NodePath("Margin/Box/Top/LookButton")
 look_figure = NodePath("Margin/Box/Top/LookFigure")
+phases_button = NodePath("Margin/Box/Top/PhasesButton")
 settings_button = NodePath("Margin/Box/Top/SettingsButton")
 leave_button = NodePath("Margin/Box/Top/LeaveButton")
 players_count = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/Count")
@@ -39,6 +41,7 @@ seat_button = NodePath("Margin/Box/Bottom/SeatButton")
 deal_button = NodePath("Margin/Box/Bottom/DealButton")
 shuffle_button = NodePath("Margin/Box/Bottom/ShuffleButton")
 start_button = NodePath("Margin/Box/Bottom/StartButton")
+phase_lengths = NodePath("PhaseLengths")
 confirm = NodePath("ConfirmPanel")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -87,6 +90,11 @@ size_flags_vertical = 4
 layout_mode = 2
 size_flags_vertical = 4
 text = "Character"
+
+[node name="PhasesButton" type="Button" parent="Margin/Box/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Phase lengths"
 
 [node name="SettingsButton" type="Button" parent="Margin/Box/Top"]
 layout_mode = 2
@@ -247,6 +255,10 @@ text = "Shuffle"
 [node name="StartButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
 text = "Start the game"
+
+[node name="PhaseLengths" parent="." instance=ExtResource("13")]
+visible = false
+layout_mode = 1
 
 [node name="ConfirmPanel" parent="." instance=ExtResource("9")]
 visible = false

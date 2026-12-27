@@ -93,7 +93,7 @@ everyone instead (`LOB-02`).
 | --- | --- |
 | ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
 | ST-11 | Whenever a player would learn something, the Grimoire first shows it to the Storyteller, starting from the true answer. They confirm it even when there is nothing to choose, so that a wait doesn't mean the player is poisoned or the Drunk. A false answer is only possible where the rules allow it (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
-| ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
+| ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
 | ST-05 | The Storyteller can pause, extend or reset the timer. |

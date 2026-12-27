@@ -1,8 +1,10 @@
 extends GutTest
-## IT-LOB: the host removing people from the lobby (LOB-10). Side 0 is the host.
+## IT-LOB: what the host and the Storyteller decide in the lobby besides the roles: how long each
+## phase lasts (ST-02) and who is removed (LOB-10). Side 0 is both at first.
 
 const HOST := OnlineTable.HOST
 const MAIN := preload("res://scenes/main.tscn")
+const USUAL := Phases.DEFAULT_SECONDS
 
 var _table: OnlineTable
 var _service: FakeService
@@ -106,9 +108,103 @@ func test_it_lob_24_lob_10_not_during_a_game() -> void:
 	assert_eq(_table.host_room().members.size(), 6)
 
 
+func test_it_lob_25_st_02_phase_lengths() -> void:
+	await _table.open(1)
+	var host := _open_window(HOST).lobby
+	var other := _open_window(1).lobby
+	for lobby: LobbyScreen in [host, other]:
+		lobby.phases_button.pressed.emit()
+		assert_true(lobby.phase_lengths.visible)
+		for phase in USUAL:
+			assert_eq(PhaseRow.read(lobby.phase_lengths.row(phase).edit.text), USUAL[phase])
+	var talks := host.phase_lengths.row(Phases.TALKS)
+	assert_eq(talks.edit.text, "5:00")
+
+	# What is typed, and what comes of it
+	for step: Array in [
+		["2:30", 150.0, "2:30"],
+		["7", 420.0, "7:00"],
+		["0:01", 5.0, "0:05"],
+		["99:00", 3600.0, "60:00"],
+		["1:90", 150.0, "2:30"],
+		["0.5", 30.0, "0:30"],
+		["soon", 30.0, "0:30"],
+		["-3", 30.0, "0:30"],
+		["", 30.0, "0:30"],
+	]:
+		await _type(talks, step[0])
+		assert_eq(_table.host_room().phase_seconds[Phases.TALKS], step[1], step[0])
+		assert_eq(talks.edit.text, step[2], step[0])
+		assert_eq(other.phase_lengths.row(Phases.TALKS).edit.text, step[2], "everyone sees it")
+
+	host.phase_lengths.usual_button.pressed.emit()
+	await _table.settle()
+	assert_eq(_table.host_room().phase_seconds, USUAL)
+	assert_eq(talks.edit.text, "5:00")
+	host.phase_lengths.back_button.pressed.emit()
+	assert_false(host.phase_lengths.visible)
+
+
+func test_it_lob_25_st_02_buttons_for_phase_lengths() -> void:
+	await _table.open(0)
+	var lengths := _open_window(HOST).lobby.phase_lengths
+	lengths.show()
+	# Seconds before, and after more and after less
+	for step: Array in [
+		[5, 10, 5], [55, 60, 50], [60, 90, 55], [75.5, 90, 60], [600, 660, 570], [3600, 3600, 3540]
+	]:
+		for is_more: bool in [true, false]:
+			var data := {"phase": Phases.DAWN, "seconds": step[0]}
+			await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
+			var row := lengths.row(Phases.DAWN)
+			var button := row.more_button if is_more else row.less_button
+			button.pressed.emit()
+			await _table.settle()
+			var expected := float(step[1] if is_more else step[2])
+			assert_eq(_table.host_room().phase_seconds[Phases.DAWN], expected, str(step))
+
+
+func test_it_lob_25_st_02_only_the_storyteller_changes_them() -> void:
+	await _table.open(2)
+	var other := _open_window(1).lobby
+	other.phases_button.pressed.emit()
+	var row := other.phase_lengths.row(Phases.NIGHT)
+	assert_false(row.edit.editable)
+	assert_false(row.more_button.visible)
+	assert_false(other.phase_lengths.usual_button.visible)
+
+	# It follows whoever is the Storyteller now
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
+	assert_true(row.edit.editable)
+	assert_true(row.more_button.visible)
+	assert_true(other.phase_lengths.usual_button.visible)
+
+
+func test_it_lob_44_st_02_typing_while_something_changes() -> void:
+	await _table.open(1)
+	var lobby := _open_window(HOST).lobby
+	lobby.phases_button.pressed.emit()
+	var edit := lobby.phase_lengths.row(Phases.TALKS).edit
+	edit.grab_focus()
+	edit.text = "4:"
+	await _table.join("P2")
+	assert_eq(edit.text, "4:", "still theirs")
+	edit.text = "4:30"
+	edit.release_focus()
+	await _table.settle()
+	assert_eq(_table.host_room().phase_seconds[Phases.TALKS], 270.0)
+
+
 func _open_window(side: int) -> Main:
 	var window: Main = MAIN.instantiate()
 	window.network = _table.sides[side]
 	window.new_transport = _service.transport
 	window.settings = Settings.new(_path)
 	return add_child_autofree(window)
+
+
+func _type(row: PhaseRow, text: String) -> void:
+	row.edit.grab_focus()
+	row.edit.text = text
+	row.edit.text_submitted.emit(text)
+	await _table.settle()

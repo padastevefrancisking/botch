@@ -35,7 +35,7 @@ func open() -> void:
 func refresh() -> void:
 	var view := _network.view
 	var is_preparing := view.phase() == Phases.SETUP
-	phase_label.text = String(view.phase()).trim_prefix("PHASE_").capitalize()
+	phase_label.text = Messages.phase_name(view.phase())
 	if is_preparing:
 		phase_label.text = "The Storyteller is preparing"
 

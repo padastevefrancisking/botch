@@ -13,6 +13,8 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 ## Opens [member look_picker].
 @export var look_button: Button
 @export var look_figure: LookFigure
+## Opens [member phase_lengths].
+@export var phases_button: Button
 @export var settings_button: Button
 @export var leave_button: Button
 @export var players_count: Label
@@ -37,6 +39,7 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 @export var deal_button: Button
 @export var shuffle_button: Button
 @export var start_button: Button
+@export var phase_lengths: PhaseLengths
 @export var confirm: ConfirmPanel
 
 var _network: Main.NetworkScript
@@ -48,6 +51,8 @@ func setup(network: Main.NetworkScript) -> void:
 	_network = network
 	copy_button.pressed.connect(_on_copy)
 	look_button.pressed.connect(_on_look_button)
+	phases_button.pressed.connect(phase_lengths.open)
+	phase_lengths.length_chosen.connect(_on_length_chosen)
 	leave_button.pressed.connect(_network.leave_room)
 	seat_button.pressed.connect(_on_seat)
 	deal_button.pressed.connect(_ask.bind(RequestKinds.RANDOM_ROLES))
@@ -68,6 +73,7 @@ func open() -> void:
 	_chosen = &""
 	_is_choosing_look = false
 	message.text = ""
+	phase_lengths.hide()
 	confirm.hide()
 
 
@@ -77,6 +83,7 @@ func refresh() -> void:
 	_show_people(room)
 	_show_chosen(room)
 	_show_looks(room)
+	phase_lengths.update(room.phase_seconds, _is_storyteller())
 
 	var problem := _start_problem(room)
 	status.text = problem
@@ -282,6 +289,10 @@ func _on_role_picker_closed() -> void:
 
 func _on_move_wanted(member_id: StringName, position: int) -> void:
 	_ask(RequestKinds.MOVE_SEAT, {"member": member_id, "position": position})
+
+
+func _on_length_chosen(phase: StringName, seconds: float) -> void:
+	_ask(RequestKinds.SET_PHASE_SECONDS, {"phase": phase, "seconds": seconds})
 
 
 func _on_remove() -> void:

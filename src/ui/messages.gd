@@ -20,3 +20,8 @@ const STOPPED: Dictionary[StringName, String] = {
 	StopReasons.HOST_LEFT: "The game ended without a winner, because the host left.",
 	StopReasons.HOST_ENDED_IT: "The host ended the game without a winner.",
 }
+
+
+## What people call [param phase], a [Phases] id.
+static func phase_name(phase: StringName) -> String:
+	return String(phase).trim_prefix("PHASE_").capitalize()
