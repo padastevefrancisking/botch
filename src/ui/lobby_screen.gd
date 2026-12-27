@@ -45,6 +45,8 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 var _network: Main.NetworkScript
 var _chosen: StringName
 var _is_choosing_look := false
+## Whether the Storyteller chose any of the roles themselves since they were last dealt.
+var _has_picked_roles := false
 
 
 func setup(network: Main.NetworkScript) -> void:
@@ -55,7 +57,7 @@ func setup(network: Main.NetworkScript) -> void:
 	phase_lengths.length_chosen.connect(_on_length_chosen)
 	leave_button.pressed.connect(_network.leave_room)
 	seat_button.pressed.connect(_on_seat)
-	deal_button.pressed.connect(_ask.bind(RequestKinds.RANDOM_ROLES))
+	deal_button.pressed.connect(_on_deal)
 	shuffle_button.pressed.connect(_ask.bind(RequestKinds.SHUFFLE_ROLES))
 	start_button.pressed.connect(_ask.bind(RequestKinds.START_GAME))
 	give_button.pressed.connect(_on_give)
@@ -72,6 +74,7 @@ func setup(network: Main.NetworkScript) -> void:
 func open() -> void:
 	_chosen = &""
 	_is_choosing_look = false
+	_has_picked_roles = false
 	message.text = ""
 	phase_lengths.hide()
 	confirm.hide()
@@ -280,6 +283,7 @@ func _on_look_chosen(look: StringName) -> void:
 
 
 func _on_role_chosen(role_id: StringName) -> void:
+	_has_picked_roles = true
 	_ask(RequestKinds.ASSIGN_ROLE, {"member": _chosen, "role": role_id})
 
 
@@ -293,6 +297,18 @@ func _on_move_wanted(member_id: StringName, position: int) -> void:
 
 func _on_length_chosen(phase: StringName, seconds: float) -> void:
 	_ask(RequestKinds.SET_PHASE_SECONDS, {"phase": phase, "seconds": seconds})
+
+
+func _on_deal() -> void:
+	if _has_picked_roles and not _network.view.setup_roles().is_empty():
+		confirm.ask("Replace the roles you picked with random ones?", "Deal", _deal)
+	else:
+		_deal()
+
+
+func _deal() -> void:
+	_has_picked_roles = false
+	_ask(RequestKinds.RANDOM_ROLES)
 
 
 func _on_remove() -> void:

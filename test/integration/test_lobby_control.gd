@@ -195,6 +195,34 @@ func test_it_lob_44_st_02_typing_while_something_changes() -> void:
 	assert_eq(_table.host_room().phase_seconds[Phases.TALKS], 270.0)
 
 
+func test_it_lob_43_lob_06_dealing_over_picked_roles() -> void:
+	await _table.open(5)
+	var lobby := _open_window(HOST).lobby
+	lobby.deal_button.pressed.emit()
+	assert_false(lobby.confirm.visible, "nothing to lose")
+	await _table.settle()
+	lobby.deal_button.pressed.emit()
+	assert_false(lobby.confirm.visible, "those were random too")
+	await _table.settle()
+
+	lobby.players.row(_table.id(1)).pressed.emit()
+	lobby.role_picker.button(Roles.CHEF).pressed.emit()
+	await _table.settle()
+	var picked := _table.view(HOST).setup_roles()
+	lobby.deal_button.pressed.emit()
+	assert_true(lobby.confirm.visible)
+	lobby.confirm.no_button.pressed.emit()
+	await _table.settle()
+	assert_eq(_table.view(HOST).setup_roles(), picked, "changed their mind")
+
+	lobby.deal_button.pressed.emit()
+	lobby.confirm.yes_button.pressed.emit()
+	await _table.settle()
+	assert_true(_table.host_room().game_setup.can_start())
+	lobby.deal_button.pressed.emit()
+	assert_false(lobby.confirm.visible, "random again")
+
+
 func _open_window(side: int) -> Main:
 	var window: Main = MAIN.instantiate()
 	window.network = _table.sides[side]
