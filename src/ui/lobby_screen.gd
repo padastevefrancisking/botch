@@ -49,6 +49,7 @@ func setup(network: Main.NetworkScript) -> void:
 	give_button.pressed.connect(_on_give)
 	for list: MemberList in [players, storyteller, spectators]:
 		list.chosen.connect(_on_chosen)
+	players.move_wanted.connect(_on_move_wanted)
 	role_picker.role_chosen.connect(_on_role_chosen)
 	role_picker.closed.connect(_on_role_picker_closed)
 
@@ -113,6 +114,7 @@ func _show_people(room: Room) -> void:
 	if room.storyteller_id != &"":
 		tellers.append(room.member_by_id(room.storyteller_id))
 
+	players.can_reorder = _is_storyteller()
 	players_count.text = "%d of %d" % [seated.size(), RoomLimits.PLAYERS]
 	_fill(players, seated)
 	_fill(storyteller, tellers)
@@ -245,6 +247,10 @@ func _on_role_chosen(role_id: StringName) -> void:
 
 func _on_role_picker_closed() -> void:
 	_on_chosen(_chosen)
+
+
+func _on_move_wanted(member_id: StringName, position: int) -> void:
+	_ask(RequestKinds.MOVE_SEAT, {"member": member_id, "position": position})
 
 
 func _on_give() -> void:

@@ -972,13 +972,20 @@ Tests run without a window, so full screen itself is checked by hand.
 | IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
 | IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
 
-### 2.52 Choosing roles (`RolePicker`): `test/integration/test_lobby_setup.gd`
+### 2.52 Choosing roles and seats (`RolePicker`, `MemberList`): `test/integration/test_lobby_setup.gd`
+
+The dragging uses real mouse events.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
 | IT-LOB-14 | LOB-05 | Give a role someone else has, then take it back | The two swap, on screen too; then nobody has it | Pass |
 | IT-LOB-15 | RULE-07, LOB-03 | Give out the Baron with 7 players, then take it back; also with 4 players | 3 Townsfolk and 2 Outsiders, then 5 and 0; with 4 there is nothing to aim for | Pass |
+| IT-LOB-16 | LOB-04 | Move the first player down and up with the buttons | One seat each time; roles stay with their players; the first can't go up, nor the last down | Pass |
 | IT-LOB-17 | LOB-04 | The player being given a role leaves, or starts watching | The list of roles closes | Pass |
+| IT-LOB-27 | LOB-04 | A player, or a host who plays, tries to change the seat order | They can't drag and have no buttons for it, and the host refuses | Pass |
+| IT-LOB-31 | LOB-04 | Drag the first player to the end, back to the front, and one place down or up | Exactly where the line was | Pass |
+| IT-LOB-32 | LOB-04 | Drop a player on themselves, next to themselves, or outside the list | Nothing is sent; the line disappears | Pass |
+| IT-LOB-33 | LOB-04 | The dragged player leaves, or others come and go, during the drag | No errors; the right player moves, or nobody | Pass |
 | IT-LOB-38 | LOB-06 | Shuffle | The same roles, for other players | Pass |
 
 ---
@@ -1184,5 +1191,5 @@ what isn't built, same setup.
 ### Not covered yet
 
 The checks by hand in §3.1 need the room service online. The
-rest of the lobby (seat order, phase lengths, characters, removing someone), the game screens, movement and voice in
+rest of the lobby (phase lengths, characters, removing someone), the game screens, movement and voice in
 requirements.md have no screen cases yet.

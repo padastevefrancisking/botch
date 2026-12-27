@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/member_row.gd" id="1"]
 
-[node name="MemberRow" type="Button" node_paths=PackedStringArray("seat_label", "name_label", "tags_label", "role_label")]
+[node name="MemberRow" type="Button" node_paths=PackedStringArray("seat_label", "name_label", "tags_label", "role_label", "up_button", "down_button")]
 custom_minimum_size = Vector2(0, 15)
 theme_type_variation = &"Row"
 toggle_mode = true
@@ -11,6 +11,8 @@ seat_label = NodePath("Box/Seat")
 name_label = NodePath("Box/Name")
 tags_label = NodePath("Box/Tags")
 role_label = NodePath("Box/Role")
+up_button = NodePath("Box/Up")
+down_button = NodePath("Box/Down")
 
 [node name="Box" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -43,3 +45,19 @@ text = "you, host"
 layout_mode = 2
 theme_type_variation = &"Notice"
 text = "Empath"
+
+[node name="Up" type="Button" parent="Box"]
+visible = false
+custom_minimum_size = Vector2(13, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Row"
+text = "^"
+
+[node name="Down" type="Button" parent="Box"]
+visible = false
+custom_minimum_size = Vector2(13, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Row"
+text = "v"
