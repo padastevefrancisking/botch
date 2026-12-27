@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/look_picker.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/look_figure.tscn" id="12"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "give_button", "remove_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,6 +31,7 @@ look_picker = NodePath("Margin/Box/Columns/Side/LookPicker")
 chosen_panel = NodePath("Margin/Box/Columns/Side/ChosenPanel")
 chosen_label = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Name")
 give_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/GiveButton")
+remove_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/RemoveButton")
 host_notice = NodePath("Margin/Box/HostNotice")
 message = NodePath("Margin/Box/Message")
 status = NodePath("Margin/Box/Bottom/Status")
@@ -200,11 +201,17 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
 layout_mode = 2
 size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
 text = "Ben"
 
 [node name="GiveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
 layout_mode = 2
 text = "Make Storyteller"
+
+[node name="RemoveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
+layout_mode = 2
+text = "Remove"
 
 [node name="HostNotice" type="Label" parent="Margin/Box"]
 layout_mode = 2

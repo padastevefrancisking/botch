@@ -66,6 +66,7 @@ everyone instead (`LOB-02`).
 | LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). |
 | LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
 | LOB-09 | Everyone in the room has a **character**, which is how they look on the map. They get a random free one when they join, and can choose another in the lobby. **No two people have the same one**, so you can always tell them apart. The lists show each person's character. It stays the same when the host changes or when someone returns to a game (`NET-08`, `NET-11`). |
+| LOB-10 | In the lobby, the **host can remove** anyone but themselves, after an "Are you sure?". That person is told why and returns to the main menu, and their seat, role and character are free again. They can join again with the code, because there are no accounts to keep someone out. During a game, only the Storyteller's "mark as gone" removes a player (`RULE-40`). |
 
 ### Main menu (MENU)
 

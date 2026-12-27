@@ -4,6 +4,9 @@ extends RefCounted
 ## Host side: checks what people ask for, then does it (NET-04). Every [RequestKinds] id has a rule
 ## that says who may send it and when. Nothing in the data is trusted, not even its types.
 
+## The host removed [param member] from the room.
+signal member_removed(member: Member)
+
 const MAX_EXTRA_SECONDS := 600.0
 
 
@@ -43,6 +46,8 @@ func _init(room: Room) -> void:
 	_in_lobby(RequestKinds.LEAVE_SEAT, _is_anyone, _leave_seat)
 	_in_lobby(RequestKinds.SET_LOOK, _is_anyone, _set_look)
 	_in_lobby(RequestKinds.GIVE_STORYTELLER, _is_host_or_storyteller, _give_storyteller)
+
+	_in_lobby(RequestKinds.REMOVE_MEMBER, _is_host, _remove_member)
 
 	_in_lobby(RequestKinds.MOVE_SEAT, _is_storyteller, _move_seat)
 	_in_lobby(RequestKinds.ASSIGN_ROLE, _is_storyteller, _assign_role)
@@ -214,6 +219,17 @@ func _give_storyteller(_sender: Member, data: Dictionary) -> StringName:
 		return RefuseReasons.NOT_NOW
 
 	_room.give_storyteller(member)
+	return RefuseReasons.NONE
+
+
+## Needs "member", anyone but the host. They can join again, as there are no accounts to keep out.
+func _remove_member(sender: Member, data: Dictionary) -> StringName:
+	var member := _room.member_by_id(_id(data, "member"))
+	if member == null or member == sender:
+		return RefuseReasons.BAD_REQUEST
+
+	_room.leave(member)
+	member_removed.emit(member)
 	return RefuseReasons.NONE
 
 

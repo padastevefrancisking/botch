@@ -10,6 +10,7 @@ const REFUSED: Dictionary[StringName, String] = {
 	RefuseReasons.NAME_EMPTY: "Enter a name first.",
 	RefuseReasons.ROOM_FULL: "There is no space left.",
 	RefuseReasons.LOOK_TAKEN: "Someone else has that character.",
+	RefuseReasons.REMOVED: "The host removed you from the room.",
 	RefuseReasons.NOT_ALLOWED: "You can't do that.",
 	RefuseReasons.NOT_NOW: "That isn't possible right now.",
 	RefuseReasons.WAITING: "Wait for the Storyteller, then try again.",

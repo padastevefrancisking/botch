@@ -15,6 +15,8 @@ const NAME_EMPTY := &"REFUSED_NAME_EMPTY"
 const ROOM_FULL := &"REFUSED_ROOM_FULL"
 ## Someone else has that character (LOB-09).
 const LOOK_TAKEN := &"REFUSED_LOOK_TAKEN"
+## The host took them out of the room (LOB-10). They may join again.
+const REMOVED := &"REFUSED_REMOVED"
 ## This person may never do that, such as a spectator voting.
 const NOT_ALLOWED := &"REFUSED_NOT_ALLOWED"
 ## The rules don't allow it at the moment. Also the answer to a night pick while asleep, so it

@@ -27,6 +27,7 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 @export var chosen_panel: Control
 @export var chosen_label: Label
 @export var give_button: Button
+@export var remove_button: Button
 ## A warning or tip about who hosts.
 @export var host_notice: Label
 @export var message: Label
@@ -53,6 +54,7 @@ func setup(network: Main.NetworkScript) -> void:
 	shuffle_button.pressed.connect(_ask.bind(RequestKinds.SHUFFLE_ROLES))
 	start_button.pressed.connect(_ask.bind(RequestKinds.START_GAME))
 	give_button.pressed.connect(_on_give)
+	remove_button.pressed.connect(_on_remove)
 	for list: MemberList in [players, storyteller, spectators]:
 		list.chosen.connect(_on_chosen)
 	players.move_wanted.connect(_on_move_wanted)
@@ -171,6 +173,7 @@ func _show_chosen(room: Room) -> void:
 	if chosen_panel.visible:
 		chosen_label.text = member.display_name
 		give_button.disabled = _chosen == room.storyteller_id
+		remove_button.visible = _network.is_host() and _chosen != _network.my_id
 	_show_role_picker()
 
 
@@ -279,6 +282,11 @@ func _on_role_picker_closed() -> void:
 
 func _on_move_wanted(member_id: StringName, position: int) -> void:
 	_ask(RequestKinds.MOVE_SEAT, {"member": member_id, "position": position})
+
+
+func _on_remove() -> void:
+	var text := "Remove %s from the room? They can join again with the code." % chosen_label.text
+	confirm.ask(text, "Remove", _ask.bind(RequestKinds.REMOVE_MEMBER, {"member": _chosen}))
 
 
 func _on_give() -> void:

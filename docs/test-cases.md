@@ -1003,6 +1003,13 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOB-41 | LOB-04, LOB-09 | Open the characters while giving out roles, and the other way round | Only one of the two is open | Pass |
 | IT-LOB-42 | LOB-09, NET-08 | Point at a character while someone joins; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
 
+### 2.54 Removing someone (`Requests`): `test/integration/test_lobby_control.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-23 | LOB-10 | Remove a player with a role, the Storyteller, or someone who is away | It asks first; they are told why and can join again; Start is disabled, or the roles are taken back | Pass |
+| IT-LOB-24 | LOB-10 | Someone else removes a person, the host removes themselves or nobody, or during a game | Refused; no button for it | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -1205,6 +1212,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-The checks by hand in §3.1 need the room service online. The
-rest of the lobby (phase lengths, removing someone), the game screens, movement and voice in
-requirements.md have no screen cases yet.
+The checks by hand in §3.1 need the room service online. Phase lengths in the lobby, the game
+screens, movement and voice in requirements.md have no screen cases yet.

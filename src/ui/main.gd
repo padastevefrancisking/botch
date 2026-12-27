@@ -102,8 +102,8 @@ func _play_music(is_wanted: bool) -> void:
 
 
 func _on_refused(kind: StringName, reason: StringName) -> void:
-	# Without a kind it was about joining. We hang up a moment later, because the host's answer came
-	# through the connection that closes
+	# Without a kind, we can't be in the room. We hang up a moment later, because the host's answer
+	# came through the connection that closes
 	if kind == &"":
 		_back_to_menu.call_deferred(reason)
 	elif _screen != menu:

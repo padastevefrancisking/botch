@@ -12,6 +12,9 @@ const SET_LOOK := &"REQUEST_SET_LOOK"
 # In the lobby: the host or the Storyteller
 const GIVE_STORYTELLER := &"REQUEST_GIVE_STORYTELLER"
 
+# In the lobby: the host
+const REMOVE_MEMBER := &"REQUEST_REMOVE_MEMBER"
+
 # In the lobby: the Storyteller
 const MOVE_SEAT := &"REQUEST_MOVE_SEAT"
 const ASSIGN_ROLE := &"REQUEST_ASSIGN_ROLE"
