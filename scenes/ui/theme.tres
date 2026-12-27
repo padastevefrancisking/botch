@@ -3,7 +3,7 @@
 [ext_resource type="FontFile" uid="uid://8e8ht6ypwyr2" path="res://assets/Fonts/m5x7.ttf" id="text"]
 [ext_resource type="FontFile" uid="uid://deiwc4k7vt88" path="res://assets/Fonts/Jacquard12-Regular.ttf" id="heading"]
 [ext_resource type="FontFile" uid="uid://cy14i60a4e8jk" path="res://assets/Fonts/Jacquard24-Regular.ttf" id="title"]
-[ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/nine_path_bg_2.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeBotch/nine_path_panel.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/button_normal.png" id="normal"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/button_hover.png" id="hover"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/button_pressed.png" id="pressed"]
@@ -12,15 +12,15 @@
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/nine_path_focus.png" id="focus"]
 
 [sub_resource type="StyleBoxTexture" id="panel"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
+content_margin_left = 10.0
+content_margin_top = 7.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
 texture = ExtResource("panel")
-texture_margin_left = 4.0
-texture_margin_top = 4.0
-texture_margin_right = 4.0
-texture_margin_bottom = 4.0
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="normal"]
 content_margin_left = 8.0
@@ -120,7 +120,7 @@ Big/font_sizes/font_size = 32
 Error/base_type = &"Label"
 Error/colors/font_color = Color(0.937, 0.584, 0.592, 1)
 Faint/base_type = &"Label"
-Faint/colors/font_color = Color(0.702, 0.584, 0.498, 1)
+Faint/colors/font_color = Color(0.82, 0.757, 0.647, 1)
 Heading/base_type = &"Label"
 Heading/colors/font_color = Color(0.933, 0.812, 0.608, 1)
 Heading/font_sizes/font_size = 21
