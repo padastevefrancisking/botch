@@ -97,6 +97,9 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Godot "C:\path\to\Godo
   from `exclude_filter` there.
 - CI exports and starts the game on every pull request.
 
+Builds are only shared with friends for now. The **CD** workflow only starts by hand, and makes a draft
+release that nobody else can see until it's published.
+
 ## Credits
 
 - Art, sounds and music: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by
