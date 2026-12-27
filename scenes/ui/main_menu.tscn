@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1"]
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "quit_button", "message")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "quit_button", "message")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,7 +17,8 @@ create_button = NodePath("Center/Panel/Box/CreateButton")
 join_button = NodePath("Center/Panel/Box/Join/JoinButton")
 return_button = NodePath("Center/Panel/Box/ReturnButton")
 cancel_button = NodePath("Center/Panel/Box/CancelButton")
-quit_button = NodePath("Center/Panel/Box/QuitButton")
+settings_button = NodePath("Center/Panel/Box/Bottom/SettingsButton")
+quit_button = NodePath("Center/Panel/Box/Bottom/QuitButton")
 message = NodePath("Center/Panel/Box/Message")
 
 [node name="Center" type="CenterContainer" parent="."]
@@ -85,6 +86,15 @@ autowrap_mode = 2
 layout_mode = 2
 text = "Cancel"
 
-[node name="QuitButton" type="Button" parent="Center/Panel/Box"]
+[node name="Bottom" type="HBoxContainer" parent="Center/Panel/Box"]
 layout_mode = 2
+
+[node name="SettingsButton" type="Button" parent="Center/Panel/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="Center/Panel/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Quit"

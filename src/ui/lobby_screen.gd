@@ -10,6 +10,7 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 
 @export var code_label: Label
 @export var copy_button: Button
+@export var settings_button: Button
 @export var leave_button: Button
 @export var players_count: Label
 @export var players: MemberList

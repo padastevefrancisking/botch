@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/lobby_screen.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_screen.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="6"]
+[ext_resource type="AudioStream" uid="uid://duvgp1enf8r66" path="res://assets/Musics/32 - Manor.ogg" id="7"]
+[ext_resource type="AudioStream" uid="uid://cpx4hqjg558pi" path="res://assets/Sounds/Menu/Menu1.wav" id="8"]
 [ext_resource type="Shader" path="res://assets/Shaders/pixel_wipe.gdshader" id="3"]
 
 [sub_resource type="ShaderMaterial" id="m"]
@@ -11,7 +14,7 @@ resource_local_to_scene = true
 shader = ExtResource("3")
 shader_parameter/progress = 0.0
 
-[node name="Main" type="Control" node_paths=PackedStringArray("menu", "lobby", "game", "reconnecting", "give_up_button", "wipe")]
+[node name="Main" type="Control" node_paths=PackedStringArray("menu", "lobby", "game", "settings_panel", "reconnecting", "give_up_button", "wipe", "music", "click")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,9 +25,12 @@ script = ExtResource("1")
 menu = NodePath("MainMenu")
 lobby = NodePath("LobbyScreen")
 game = NodePath("GameScreen")
+settings_panel = NodePath("SettingsPanel")
 reconnecting = NodePath("Reconnecting")
 give_up_button = NodePath("Reconnecting/Center/Box/GiveUp")
 wipe = NodePath("Wipe")
+music = NodePath("Music")
+click = NodePath("Click")
 
 [node name="MainMenu" parent="." instance=ExtResource("2")]
 layout_mode = 1
@@ -34,6 +40,10 @@ visible = false
 layout_mode = 1
 
 [node name="GameScreen" parent="." instance=ExtResource("5")]
+visible = false
+layout_mode = 1
+
+[node name="SettingsPanel" parent="." instance=ExtResource("6")]
 visible = false
 layout_mode = 1
 
@@ -78,3 +88,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.204, 0.192, 0.173, 1)
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+bus = &"Music"
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+bus = &"Sounds"

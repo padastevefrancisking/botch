@@ -11,6 +11,7 @@ const FONT_SIZES := {"m5x7": 16, "Jacquard 12": 21, "Jacquard 24": 43}
 
 var _table: OnlineTable
 var _service: FakeService
+var _settings: Array[Settings] = []
 
 
 func before_each() -> void:
@@ -21,6 +22,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	await _table.close()
+	for settings in _settings:
+		DirAccess.remove_absolute(settings.path)
+	_settings.clear()
 
 
 func test_it_lob_01_net_01_create_and_join_with_a_typed_code() -> void:
@@ -427,6 +431,10 @@ func _open_window(network: OnlineTable.NetworkScript) -> Main:
 	var window: Main = MAIN.instantiate()
 	window.network = network
 	window.new_transport = _service.transport
+	# Not those of whoever runs the tests
+	var number := _settings.size()
+	window.settings = Settings.new("user://test_ui_%d_%d.cfg" % [OS.get_process_id(), number])
+	_settings.append(window.settings)
 	return add_child_autofree(window)
 
 

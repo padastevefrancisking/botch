@@ -11,18 +11,22 @@ extends Control
 ## Only there if we were in a room that may still be open (NET-11).
 @export var return_button: Button
 @export var cancel_button: Button
+@export var settings_button: Button
 @export var quit_button: Button
 @export var message: Label
 
 var _network: Main.NetworkScript
 var _new_transport: Callable
+var _settings: Settings
 var _is_connecting := false
 
 
-func setup(network: Main.NetworkScript, new_transport: Callable) -> void:
+func setup(network: Main.NetworkScript, new_transport: Callable, settings: Settings) -> void:
 	_network = network
 	_new_transport = new_transport
+	_settings = settings
 	name_edit.max_length = RoomLimits.NAME_LENGTH
+	name_edit.text = settings.player_name
 	# A browser closes its own tabs
 	quit_button.visible = not OS.has_feature("web")
 
@@ -79,6 +83,11 @@ func _start_connecting() -> void:
 	_update_buttons()
 
 
+func _remember_name() -> void:
+	_settings.player_name = name_edit.text.strip_edges()
+	_settings.store()
+
+
 func _on_text_changed(_text: String) -> void:
 	_update_buttons()
 
@@ -89,11 +98,13 @@ func _on_code_submitted(_text: String) -> void:
 
 
 func _on_create() -> void:
+	_remember_name()
 	_start_connecting()
 	_network.host_room(_new_transport.call(), name_edit.text)
 
 
 func _on_join() -> void:
+	_remember_name()
 	_start_connecting()
 	_network.join_room(_new_transport.call(), _code(), name_edit.text)
 

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://src/ui/member_list.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "leave_button", "players_count", "players", "storyteller", "spectators", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "start_button", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "start_button", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,6 +14,7 @@ grow_vertical = 2
 script = ExtResource("1")
 code_label = NodePath("Margin/Box/Top/Code")
 copy_button = NodePath("Margin/Box/Top/CopyButton")
+settings_button = NodePath("Margin/Box/Top/SettingsButton")
 leave_button = NodePath("Margin/Box/Top/LeaveButton")
 players_count = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/Count")
 players = NodePath("Margin/Box/Columns/PlayersPanel/Box/Scroll/Players")
@@ -67,6 +68,11 @@ text = "Copy"
 [node name="Space" type="Control" parent="Margin/Box/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="SettingsButton" type="Button" parent="Margin/Box/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Settings"
 
 [node name="LeaveButton" type="Button" parent="Margin/Box/Top"]
 layout_mode = 2

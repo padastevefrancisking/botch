@@ -959,6 +959,19 @@ These press the real buttons, with several people connected.
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
 
+### 2.51 Settings (`Settings`, `SettingsPanel`): `test/integration/test_settings.gd`
+
+Tests run without a window, so full screen itself is checked by hand.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-MENU-01 | MENU-02 | Change every setting, or create a room with a name, then restart the game | All still there, and applied | Pass |
+| IT-MENU-02 | MENU-02 | The settings file is damaged, or holds impossible values | The usual settings; those that make sense are kept | Pass |
+| IT-MENU-03 | MENU-02 | Fewer animations | Everything opens at once | Pass |
+| IT-MENU-06 | MENU-02 | Press Escape or Back, or the game starts | The settings close | Pass |
+| IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
+| IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)

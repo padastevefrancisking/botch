@@ -10,6 +10,10 @@
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/button_disabled.png" id="disabled"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/nine_path_bg.png" id="edit"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/nine_path_focus.png" id="focus"]
+[ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/h_slidder_grabber.png" id="grabber"]
+[ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/h_slidder_grabber_hover.png" id="grabber_hover"]
+[ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/checked.png" id="checked"]
+[ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/unchecked.png" id="unchecked"]
 
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 10.0
@@ -97,6 +101,26 @@ bg_color = Color(0.275, 0.251, 0.18, 1)
 [sub_resource type="StyleBoxFlat" id="row_pressed"]
 bg_color = Color(0.337, 0.388, 0.302, 1)
 
+[sub_resource type="StyleBoxFlat" id="slider"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.275, 0.251, 0.180, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.075, 0.106, 0.106, 1)
+
+[sub_resource type="StyleBoxFlat" id="slider_full"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.941, 0.404, 0.200, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.075, 0.106, 0.106, 1)
+
 [resource]
 default_font = ExtResource("text")
 default_font_size = 16
@@ -111,7 +135,27 @@ Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("hover")
 Button/styles/normal = SubResource("normal")
 Button/styles/pressed = SubResource("pressed")
+CheckBox/colors/font_color = Color(0.949, 0.918, 0.945, 1)
+CheckBox/colors/font_focus_color = Color(0.949, 0.918, 0.945, 1)
+CheckBox/colors/font_hover_color = Color(0.949, 0.918, 0.945, 1)
+CheckBox/colors/font_hover_pressed_color = Color(0.949, 0.918, 0.945, 1)
+CheckBox/colors/font_pressed_color = Color(0.949, 0.918, 0.945, 1)
+CheckBox/icons/checked = ExtResource("checked")
+CheckBox/icons/unchecked = ExtResource("unchecked")
+CheckBox/styles/disabled = SubResource("none")
+CheckBox/styles/focus = SubResource("focus")
+CheckBox/styles/hover = SubResource("none")
+CheckBox/styles/hover_pressed = SubResource("none")
+CheckBox/styles/normal = SubResource("none")
+CheckBox/styles/pressed = SubResource("none")
+GridContainer/constants/h_separation = 8
+GridContainer/constants/v_separation = 5
 HBoxContainer/constants/separation = 6
+HSlider/icons/grabber = ExtResource("grabber")
+HSlider/icons/grabber_highlight = ExtResource("grabber_hover")
+HSlider/styles/grabber_area = SubResource("slider_full")
+HSlider/styles/grabber_area_highlight = SubResource("slider_full")
+HSlider/styles/slider = SubResource("slider")
 VBoxContainer/constants/separation = 5
 Label/colors/font_color = Color(0.949, 0.918, 0.945, 1)
 Big/base_type = &"Label"

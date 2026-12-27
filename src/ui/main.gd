@@ -6,30 +6,44 @@ extends Control
 
 const NetworkScript := preload("res://src/autoloads/network.gd")
 const WIPE_SECONDS := 0.4
+const MUSIC_FADE_SECONDS := 0.8
 
 @export var menu: MainMenu
 @export var lobby: LobbyScreen
 @export var game: GameScreen
+@export var settings_panel: SettingsPanel
 ## Covers everything while we look for the host.
 @export var reconnecting: Control
 @export var give_up_button: Button
 ## Covers the new screen for a moment, then clears.
 @export var wipe: ColorRect
+## For the menu and the lobby.
+@export var music: AudioStreamPlayer
+## Played for every button.
+@export var click: AudioStreamPlayer
 
-## Tests replace these two before adding the scene.
+## Tests replace these three before adding the scene.
 var network: NetworkScript = Network
 ## Makes the [Transport] for each new connection.
 var new_transport := func() -> Transport: return WebRtcTransport.new()
+var settings := Settings.new()
 
 var _screen: Control
+var _music_fade: Tween
 
 
 func _ready() -> void:
-	menu.setup(network, new_transport)
+	settings.restore()
+	settings.apply()
+	settings_panel.setup(settings)
+	menu.setup(network, new_transport, settings)
 	lobby.setup(network)
 	game.setup(network)
 	give_up_button.pressed.connect(network.leave_room)
+	menu.settings_button.pressed.connect(settings_panel.open)
+	lobby.settings_button.pressed.connect(settings_panel.open)
 	UiTween.liven_buttons(self)
+	_add_clicks()
 
 	network.room_changed.connect(_refresh)
 	network.view_changed.connect(_refresh)
@@ -37,6 +51,13 @@ func _ready() -> void:
 	network.connection_lost.connect(_on_connection_lost)
 	network.game_stopped.connect(_on_game_stopped)
 	_refresh()
+
+
+func _add_clicks() -> void:
+	for button: Button in find_children("*", "Button", true, false):
+		button.pressed.connect(click.play)
+	# So people hear how loud it is now
+	settings_panel.sounds_slider.value_changed.connect(click.play.unbind(1))
 
 
 func _refresh() -> void:
@@ -60,9 +81,24 @@ func _show_screen(screen: Control) -> void:
 	_screen = screen
 	for other: Control in [menu, lobby, game]:
 		other.visible = other == screen
+	settings_panel.hide()
 	screen.open()
+	_play_music(screen != game)
 	if not is_first:
 		UiTween.play_shader(wipe, WIPE_SECONDS)
+
+
+func _play_music(is_wanted: bool) -> void:
+	if _music_fade != null:
+		_music_fade.kill()
+	if is_wanted:
+		music.volume_linear = 1.0
+		if not music.playing:
+			music.play()
+	elif music.playing:
+		_music_fade = create_tween()
+		_music_fade.tween_property(music, "volume_linear", 0.0, MUSIC_FADE_SECONDS)
+		_music_fade.tween_callback(music.stop)
 
 
 func _on_refused(kind: StringName, reason: StringName) -> void:
