@@ -86,3 +86,10 @@ gdformat --check src test constants
 Merging to `main` is set up to publish a web build to GitHub Pages, and pushing a `v*` tag to attach
 a Windows build to a GitHub Release. Both are skipped until `export_presets.cfg` is committed with
 presets named `Web` and `Windows Desktop`.
+
+## Credits
+
+- Art, sounds and music: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by
+  Pixel-boy and AAA (CC0)
+- Fonts: [m5x7](https://managore.itch.io/m5x7) by Daniel Linssen (CC0), and Jacquard 12 and 24 by the
+  [Soft Type Project](https://github.com/scfried/soft-type-jacquard) ([licence](assets/Fonts/LICENSE.txt))
