@@ -21,6 +21,20 @@ EventBus="*uid://dott02igfn28c"
 GameManager="*uid://bb8v6f0bfhmes"
 Network="*uid://c4xx8gw7xsvpv"
 
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/stretch/scale_mode="integer"
+
+[gui]
+
+theme/custom="res://scenes/ui/theme.tres"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -29,3 +43,5 @@ Network="*uid://c4xx8gw7xsvpv"
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.078, 0.106, 0.106, 1)
