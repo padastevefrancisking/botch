@@ -1,11 +1,13 @@
 extends GutTest
-## IT-LOB: everyone having a character of their own (LOB-09). Side 0 is the host and the
+## IT-LOB: everyone choosing a character in the lobby (LOB-09). Side 0 is the host and the
 ## Storyteller.
 
 const HOST := OnlineTable.HOST
+const MAIN := preload("res://scenes/main.tscn")
 
 var _table: OnlineTable
 var _service: FakeService
+var _path := "user://test_looks_%d.cfg" % OS.get_process_id()
 
 
 func before_each() -> void:
@@ -16,6 +18,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	await _table.close()
+	DirAccess.remove_absolute(_path)
 
 
 func test_it_lob_20_lob_09_two_want_the_same_character() -> void:
@@ -113,6 +116,111 @@ func test_it_lob_39_lob_09_everyone_gets_a_different_character() -> void:
 	room.leave(room.members[5])
 	assert_has(Looks.not_taken(room.members), free)
 	assert_does_not_have(Looks.not_taken(room.members), room.members[1].look)
+
+
+func test_it_lob_40_lob_09_choosing_on_screen() -> void:
+	await _table.open(2)
+	var lobby := _open_lobby(1)
+	var picker := lobby.look_picker
+	assert_false(picker.visible)
+	lobby.look_button.pressed.emit()
+	assert_true(picker.visible)
+	assert_false(lobby.people[0].visible)
+
+	# Taken ones say who has them, and can't be chosen
+	var theirs := picker.button(_look(2))
+	assert_true(theirs.disabled)
+	assert_eq(theirs.tooltip_text, "P2 has this character.")
+	assert_eq(theirs.figure.effect, LookFigure.Effect.GREY)
+	assert_true(picker.button(_look(1)).button_pressed)
+	assert_eq(picker.button(_look(1)).figure.effect, LookFigure.Effect.OUTLINE)
+
+	var old := _look(1)
+	var wanted := _free_look()
+	assert_false(picker.button(wanted).disabled)
+	picker.button(wanted).pressed.emit()
+	assert_false(picker.button(wanted).button_pressed, "only once the host agrees")
+	await _table.settle()
+	assert_eq(_look(1), wanted)
+	assert_true(picker.button(wanted).button_pressed)
+	assert_false(picker.button(old).button_pressed)
+	assert_eq(picker.button(old).figure.effect, LookFigure.Effect.NONE)
+	assert_eq(lobby.look_figure.look, wanted)
+	assert_eq(lobby.players.row(_table.id(1)).figure.look, wanted)
+	assert_eq(lobby.players.row(_table.id(2)).figure.look, _look(2))
+
+	picker.done_button.pressed.emit()
+	assert_false(picker.visible)
+	assert_true(lobby.people[0].visible)
+
+
+func test_it_lob_40_lob_09_taken_while_the_list_is_open() -> void:
+	await _table.open(2)
+	var lobby := _open_lobby(1)
+	lobby.look_button.pressed.emit()
+	var wanted := _free_look()
+	await _table.send(2, RequestKinds.SET_LOOK, {"look": wanted})
+	assert_true(lobby.look_picker.button(wanted).disabled)
+
+	# Their click was already on its way
+	await _table.send(1, RequestKinds.SET_LOOK, {"look": wanted})
+	assert_eq(lobby.message.text, Messages.REFUSED[RefuseReasons.LOOK_TAKEN])
+
+
+func test_it_lob_41_lob_09_one_list_at_a_time() -> void:
+	await _table.open(5)
+	var lobby := _open_lobby()
+	lobby.look_button.pressed.emit()
+	assert_true(lobby.look_picker.visible)
+	lobby.players.row(_table.id(1)).pressed.emit()
+	assert_false(lobby.look_picker.visible)
+	assert_true(lobby.role_picker.visible)
+	lobby.look_button.pressed.emit()
+	assert_true(lobby.look_picker.visible)
+	assert_false(lobby.role_picker.visible)
+	assert_false(lobby.chosen_panel.visible)
+
+	# The next lobby starts with the list closed
+	lobby.open()
+	lobby.refresh()
+	assert_false(lobby.look_picker.visible)
+
+
+func test_it_lob_42_lob_09_pointing_at_a_character() -> void:
+	await _table.open(1)
+	var picker := _open_lobby(1).look_picker
+	picker.show()
+	var wanted: StringName = Looks.not_taken(_table.host_room().members).back()
+	assert_eq(picker.portrait.texture, Looks.portrait(_look(1)))
+	picker.button(wanted).mouse_entered.emit()
+	assert_eq(picker.portrait.texture, Looks.portrait(wanted))
+	assert_eq(picker.button(wanted).figure.effect, LookFigure.Effect.OUTLINE)
+	picker.button(_look(HOST)).focus_exited.emit()
+	await _table.join("P2")
+	assert_eq(picker.portrait.texture, Looks.portrait(wanted), "whatever happens meanwhile")
+	picker.button(wanted).mouse_exited.emit()
+	assert_eq(picker.portrait.texture, Looks.portrait(_look(1)))
+	assert_eq(picker.button(wanted).figure.effect, LookFigure.Effect.NONE)
+
+
+func test_it_lob_42_net_08_away_people_are_grey() -> void:
+	await _table.open(2)
+	var lobby := _open_lobby(1)
+	var member := _table.sides[1].room.member_by_id(_table.id(2))
+	member.is_online = false
+	lobby.refresh()
+	var row := lobby.players.row(member.id)
+	assert_eq(row.figure.effect, LookFigure.Effect.GREY)
+	assert_eq(row.tags_label.text, "reconnecting", "in words too")
+
+
+func _open_lobby(side := HOST) -> LobbyScreen:
+	var window: Main = MAIN.instantiate()
+	window.network = _table.sides[side]
+	window.new_transport = _service.transport
+	window.settings = Settings.new(_path)
+	add_child_autofree(window)
+	return window.lobby
 
 
 ## The character of whoever is on [param side], as the host has it.

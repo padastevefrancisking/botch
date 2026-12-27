@@ -10,15 +10,19 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 
 @export var code_label: Label
 @export var copy_button: Button
+## Opens [member look_picker].
+@export var look_button: Button
+@export var look_figure: LookFigure
 @export var settings_button: Button
 @export var leave_button: Button
 @export var players_count: Label
 @export var players: MemberList
 @export var storyteller: MemberList
 @export var spectators: MemberList
-## The Storyteller and the spectators, which make way for the roles.
+## The Storyteller and the spectators, which make way for the roles or the characters.
 @export var people: Array[Control]
 @export var role_picker: RolePicker
+@export var look_picker: LookPicker
 ## What can be done with whoever is chosen.
 @export var chosen_panel: Control
 @export var chosen_label: Label
@@ -36,11 +40,13 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 
 var _network: Main.NetworkScript
 var _chosen: StringName
+var _is_choosing_look := false
 
 
 func setup(network: Main.NetworkScript) -> void:
 	_network = network
 	copy_button.pressed.connect(_on_copy)
+	look_button.pressed.connect(_on_look_button)
 	leave_button.pressed.connect(_network.leave_room)
 	seat_button.pressed.connect(_on_seat)
 	deal_button.pressed.connect(_ask.bind(RequestKinds.RANDOM_ROLES))
@@ -52,10 +58,13 @@ func setup(network: Main.NetworkScript) -> void:
 	players.move_wanted.connect(_on_move_wanted)
 	role_picker.role_chosen.connect(_on_role_chosen)
 	role_picker.closed.connect(_on_role_picker_closed)
+	look_picker.look_chosen.connect(_on_look_chosen)
+	look_picker.closed.connect(_on_look_button)
 
 
 func open() -> void:
 	_chosen = &""
+	_is_choosing_look = false
 	message.text = ""
 	confirm.hide()
 
@@ -65,6 +74,7 @@ func refresh() -> void:
 	code_label.text = room.code
 	_show_people(room)
 	_show_chosen(room)
+	_show_looks(room)
 
 	var problem := _start_problem(room)
 	status.text = problem
@@ -169,10 +179,16 @@ func _show_role_picker() -> void:
 	var setup := _setup_we_know()
 	var index := setup.seats.find_custom(func(s: Seat) -> bool: return s.player_id == _chosen)
 	role_picker.visible = _is_storyteller() and index >= 0
-	for panel in people:
-		panel.visible = not role_picker.visible
 	if role_picker.visible:
 		role_picker.update(setup, setup.seats[index])
+
+
+func _show_looks(room: Room) -> void:
+	look_figure.look = room.member_by_id(_network.my_id).look
+	look_picker.visible = _is_choosing_look
+	look_picker.update(room.members, _network.my_id)
+	for panel in people:
+		panel.visible = not role_picker.visible and not look_picker.visible
 
 
 ## Why the game can't start (LOB-03), or empty if nothing is in the way. Only the Storyteller hears
@@ -238,7 +254,19 @@ func _on_seat() -> void:
 ## Clicking the same person again lets go of them.
 func _on_chosen(member_id: StringName) -> void:
 	_chosen = &"" if _chosen == member_id else member_id
+	_is_choosing_look = false
 	refresh()
+
+
+## Opens the characters, or closes them again.
+func _on_look_button() -> void:
+	_chosen = &""
+	_is_choosing_look = not _is_choosing_look
+	refresh()
+
+
+func _on_look_chosen(look: StringName) -> void:
+	_ask(RequestKinds.SET_LOOK, {"look": look})
 
 
 func _on_role_chosen(role_id: StringName) -> void:

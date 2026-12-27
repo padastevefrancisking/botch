@@ -4,6 +4,7 @@ extends Button
 ## One person in a [MemberList].
 
 @export var seat_label: Label
+@export var figure: LookFigure
 @export var name_label: Label
 ## Such as "you, host".
 @export var tags_label: Label
@@ -17,6 +18,8 @@ extends Button
 func show_member(member: Member, tags: PackedStringArray, seat: int, role_name: String) -> void:
 	seat_label.text = "%d." % seat
 	seat_label.visible = seat > 0
+	figure.look = member.look
+	figure.effect = LookFigure.Effect.NONE if member.is_online else LookFigure.Effect.GREY
 	name_label.text = member.display_name
 	tags_label.text = ", ".join(tags)
 	role_label.text = role_name

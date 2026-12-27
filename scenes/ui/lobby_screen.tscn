@@ -4,8 +4,10 @@
 [ext_resource type="Script" path="res://src/ui/member_list.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/ui/role_picker.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/look_picker.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/look_figure.tscn" id="12"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,6 +17,8 @@ grow_vertical = 2
 script = ExtResource("1")
 code_label = NodePath("Margin/Box/Top/Code")
 copy_button = NodePath("Margin/Box/Top/CopyButton")
+look_button = NodePath("Margin/Box/Top/LookButton")
+look_figure = NodePath("Margin/Box/Top/LookFigure")
 settings_button = NodePath("Margin/Box/Top/SettingsButton")
 leave_button = NodePath("Margin/Box/Top/LeaveButton")
 players_count = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/Count")
@@ -23,6 +27,7 @@ storyteller = NodePath("Margin/Box/Columns/Side/StorytellerPanel/Box/Storyteller
 spectators = NodePath("Margin/Box/Columns/Side/SpectatorsPanel/Box/Scroll/Spectators")
 people = [NodePath("Margin/Box/Columns/Side/StorytellerPanel"), NodePath("Margin/Box/Columns/Side/SpectatorsPanel")]
 role_picker = NodePath("Margin/Box/Columns/Side/RolePicker")
+look_picker = NodePath("Margin/Box/Columns/Side/LookPicker")
 chosen_panel = NodePath("Margin/Box/Columns/Side/ChosenPanel")
 chosen_label = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Name")
 give_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/GiveButton")
@@ -72,6 +77,15 @@ text = "Copy"
 [node name="Space" type="Control" parent="Margin/Box/Top"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="LookFigure" parent="Margin/Box/Top" instance=ExtResource("12")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="LookButton" type="Button" parent="Margin/Box/Top"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Character"
 
 [node name="SettingsButton" type="Button" parent="Margin/Box/Top"]
 layout_mode = 2
@@ -168,6 +182,11 @@ theme_override_constants/separation = 0
 script = ExtResource("2")
 
 [node name="RolePicker" parent="Margin/Box/Columns/Side" instance=ExtResource("10")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LookPicker" parent="Margin/Box/Columns/Side" instance=ExtResource("11")]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3

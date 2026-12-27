@@ -988,7 +988,9 @@ The dragging uses real mouse events.
 | IT-LOB-33 | LOB-04 | The dragged player leaves, or others come and go, during the drag | No errors; the right player moves, or nobody | Pass |
 | IT-LOB-38 | LOB-06 | Shuffle | The same roles, for other players | Pass |
 
-### 2.53 Choosing a character (`Looks`): `test/integration/test_lobby_looks.gd`
+### 2.53 Choosing a character (`Looks`, `LookPicker`): `test/integration/test_lobby_looks.gd`
+
+The outline and the grey can't be tested without a screen, so they are checked by hand in both renderers.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
@@ -997,6 +999,9 @@ The dragging uses real mouse events.
 | IT-LOB-22 | NET-08, NET-11 | The host changes, or someone returns mid-game | Everyone keeps their character | Pass |
 | IT-LOB-26 | LOB-09 | Every character in `Looks` | Listed once, with a portrait and standing and walking pictures; enough for a full room | Pass |
 | IT-LOB-39 | LOB-09 | Fill the room, then someone leaves | All different; theirs is free again | Pass |
+| IT-LOB-40 | LOB-09 | Choose one on screen, also one that was just taken | Shown in every list once the host agrees; taken ones say who has them | Pass |
+| IT-LOB-41 | LOB-04, LOB-09 | Open the characters while giving out roles, and the other way round | Only one of the two is open | Pass |
+| IT-LOB-42 | LOB-09, NET-08 | Point at a character while someone joins; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
 
 ---
 
@@ -1201,5 +1206,5 @@ what isn't built, same setup.
 ### Not covered yet
 
 The checks by hand in §3.1 need the room service online. The
-rest of the lobby (phase lengths, characters, removing someone), the game screens, movement and voice in
+rest of the lobby (phase lengths, removing someone), the game screens, movement and voice in
 requirements.md have no screen cases yet.
