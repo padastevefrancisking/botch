@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="FontFile" uid="uid://8e8ht6ypwyr2" path="res://assets/Fonts/m5x7.ttf" id="text"]
+[ext_resource type="FontFile" uid="uid://deiwc4k7vt88" path="res://assets/Fonts/Jacquard12-Regular.ttf" id="heading"]
+[ext_resource type="FontFile" uid="uid://cy14i60a4e8jk" path="res://assets/Fonts/Jacquard24-Regular.ttf" id="title"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/nine_path_bg_2.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/button_normal.png" id="normal"]
 [ext_resource type="Texture2D" path="res://assets/Ui/Theme/ThemeWood/button_hover.png" id="hover"]
@@ -95,7 +98,8 @@ bg_color = Color(0.275, 0.251, 0.18, 1)
 bg_color = Color(0.337, 0.388, 0.302, 1)
 
 [resource]
-default_font_size = 10
+default_font = ExtResource("text")
+default_font_size = 16
 Button/colors/font_color = Color(0.078, 0.106, 0.106, 1)
 Button/colors/font_focus_color = Color(0.078, 0.106, 0.106, 1)
 Button/colors/font_hover_color = Color(0.078, 0.106, 0.106, 1)
@@ -112,14 +116,15 @@ VBoxContainer/constants/separation = 5
 Label/colors/font_color = Color(0.949, 0.918, 0.945, 1)
 Big/base_type = &"Label"
 Big/colors/font_color = Color(0.933, 0.812, 0.608, 1)
-Big/font_sizes/font_size = 18
+Big/font_sizes/font_size = 32
 Error/base_type = &"Label"
 Error/colors/font_color = Color(0.937, 0.584, 0.592, 1)
 Faint/base_type = &"Label"
 Faint/colors/font_color = Color(0.702, 0.584, 0.498, 1)
 Heading/base_type = &"Label"
 Heading/colors/font_color = Color(0.933, 0.812, 0.608, 1)
-Heading/font_sizes/font_size = 13
+Heading/font_sizes/font_size = 21
+Heading/fonts/font = ExtResource("heading")
 LineEdit/colors/font_color = Color(0.949, 0.918, 0.945, 1)
 LineEdit/colors/font_placeholder_color = Color(0.702, 0.584, 0.498, 1)
 LineEdit/colors/font_uneditable_color = Color(0.702, 0.584, 0.498, 1)
@@ -138,4 +143,5 @@ Row/styles/pressed = SubResource("row_pressed")
 Row/styles/hover_pressed = SubResource("row_pressed")
 Title/base_type = &"Label"
 Title/colors/font_color = Color(0.933, 0.812, 0.608, 1)
-Title/font_sizes/font_size = 32
+Title/font_sizes/font_size = 43
+Title/fonts/font = ExtResource("title")

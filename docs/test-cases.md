@@ -956,7 +956,7 @@ These press the real buttons, with several people connected.
 | IT-LOB-35 | LOB-02 | Hand it to themselves, or to someone who just left | Refused; the roles stay | Pass |
 | IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
-| IT-MENU-04 | MENU-01 | The font has é, ñ and ü | Names look right | Pending (the fonts aren't in the project yet) |
+| IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
 
 ---

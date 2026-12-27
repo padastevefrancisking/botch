@@ -11,7 +11,7 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 @export var code_label: Label
 @export var copy_button: Button
 @export var leave_button: Button
-@export var players_title: Label
+@export var players_count: Label
 @export var players: MemberList
 @export var storyteller: MemberList
 @export var spectators: MemberList
@@ -103,7 +103,7 @@ func _show_people(room: Room) -> void:
 	if room.storyteller_id != &"":
 		tellers.append(room.member_by_id(room.storyteller_id))
 
-	players_title.text = "Players (%d of %d)" % [seated.size(), RoomLimits.PLAYERS]
+	players_count.text = "%d of %d" % [seated.size(), RoomLimits.PLAYERS]
 	_fill(players, seated)
 	_fill(storyteller, tellers)
 	_fill(spectators, room.spectators())

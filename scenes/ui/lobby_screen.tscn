@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://src/ui/member_list.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "leave_button", "players_title", "players", "storyteller", "spectators", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "start_button", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "leave_button", "players_count", "players", "storyteller", "spectators", "chosen_panel", "chosen_label", "give_button", "host_notice", "message", "status", "seat_button", "deal_button", "start_button", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ script = ExtResource("1")
 code_label = NodePath("Margin/Box/Top/Code")
 copy_button = NodePath("Margin/Box/Top/CopyButton")
 leave_button = NodePath("Margin/Box/Top/LeaveButton")
-players_title = NodePath("Margin/Box/Columns/PlayersPanel/Box/Title")
+players_count = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/Count")
 players = NodePath("Margin/Box/Columns/PlayersPanel/Box/Scroll/Players")
 storyteller = NodePath("Margin/Box/Columns/Side/StorytellerPanel/Box/Storyteller")
 spectators = NodePath("Margin/Box/Columns/Side/SpectatorsPanel/Box/Scroll/Spectators")
@@ -86,10 +86,19 @@ size_flags_stretch_ratio = 1.4
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="Margin/Box/Columns/PlayersPanel/Box"]
+[node name="Top" type="HBoxContainer" parent="Margin/Box/Columns/PlayersPanel/Box"]
 layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/Box/Columns/PlayersPanel/Box/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"Heading"
 text = "Players"
+
+[node name="Count" type="Label" parent="Margin/Box/Columns/PlayersPanel/Box/Top"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "7 of 15"
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Box/Columns/PlayersPanel/Box"]
 layout_mode = 2

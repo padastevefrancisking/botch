@@ -6,6 +6,8 @@ extends GutTest
 const HOST := OnlineTable.HOST
 const FIVE := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER]
 const MAIN := preload("res://scenes/main.tscn")
+## The size at which each pixel of a font is one pixel on screen.
+const FONT_SIZES := {"m5x7": 16, "Jacquard 12": 21, "Jacquard 24": 43}
 
 var _table: OnlineTable
 var _service: FakeService
@@ -363,14 +365,19 @@ func test_it_lob_37_net_13_storyteller_drops_in_a_game() -> void:
 	assert_false(_table.sides[2].room.is_playing)
 
 
-func test_it_menu_04_fonts() -> void:
+func test_it_menu_04_menu_01_fonts() -> void:
 	var theme: Theme = load("res://scenes/ui/theme.tres")
-	if theme.default_font == null:
-		pending("The pixel fonts aren't in the project yet")
-		return
-
-	for letter: String in "éñüÉÑÜ":
-		assert_true(theme.default_font.has_char(letter.unicode_at(0)), letter)
+	for type in theme.get_type_list():
+		# A type without its own font or size uses the default
+		var font := theme.default_font
+		if theme.has_font("font", type):
+			font = theme.get_font("font", type)
+		var size := theme.default_font_size
+		if theme.has_font_size("font_size", type):
+			size = theme.get_font_size("font_size", type)
+		assert_eq(size % int(FONT_SIZES[font.get_font_name()]), 0, "%s would be uneven" % type)
+		for letter: String in "éñüÉÑÜ":
+			assert_true(font.has_char(letter.unicode_at(0)), "%s in %s" % [letter, type])
 
 
 func test_it_menu_05_every_slot_is_filled() -> void:

@@ -60,7 +60,7 @@ layout_mode = 2
 
 [node name="Text" type="Label" parent="Reconnecting/Center/Box"]
 layout_mode = 2
-theme_type_variation = &"Heading"
+theme_type_variation = &"Notice"
 text = "Lost the connection. Trying to get back..."
 
 [node name="GiveUp" type="Button" parent="Reconnecting/Center/Box"]
