@@ -171,6 +171,13 @@ func test_it_menu_08_net_11_returning_keeps_the_name() -> void:
 	assert_eq(window.settings.player_name, "Ana")
 
 
+func test_it_menu_11_menu_04_version_is_shown() -> void:
+	var window := _open_window()
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	assert_ne(version, "")
+	assert_eq(window.menu.version_label.text, version)
+
+
 func test_it_menu_09_menu_03_credits() -> void:
 	await _table.open(0)
 	var window := _open_window()

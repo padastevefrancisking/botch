@@ -16,6 +16,8 @@ extends Control
 @export var quit_button: Button
 @export var message: Label
 @export var fog: Fog
+## So people can see that they have the same version (MENU-04).
+@export var version_label: Label
 
 var _network: Main.NetworkScript
 var _new_transport: Callable
@@ -27,6 +29,7 @@ func setup(network: Main.NetworkScript, new_transport: Callable, settings: Setti
 	_network = network
 	_new_transport = new_transport
 	_settings = settings
+	version_label.text = ProjectSettings.get_setting("application/config/version")
 	name_edit.max_length = RoomLimits.NAME_LENGTH
 	name_edit.text = settings.player_name
 	# A browser closes its own tabs
