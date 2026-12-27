@@ -1,4 +1,4 @@
-# Botch: System Requirements
+# BotCh: System Requirements
 
 Status: **v0.3**. Covers everything outside the game rules: networking, the lobby,
 the Storyteller's tools, movement and proximity voice. The game rules are in [rules.md](rules.md).
@@ -59,14 +59,25 @@ everyone instead (`LOB-02`).
 | ID | Requirement |
 | --- | --- |
 | LOB-01 | The lobby shows the room code, seated players, the Storyteller and spectators. |
-| LOB-02 | The person who creates the room is the **host** and the **Storyteller**. The host can hand the Storyteller role to another person in the lobby and stays the host, and can then take a seat: everyone is warned that the host's computer knows every role. The Storyteller is not a player. If the Storyteller leaves the lobby, or the host who was the Storyteller does, the spot is empty and the game can't start until the host gives it to someone. |
+| LOB-02 | The person who creates the room is the **host** and the **Storyteller**. The Storyteller is not a player. In the lobby, the host or the Storyteller can hand the Storyteller role to another person, and the two **swap places**: the old Storyteller gets that person's seat, or watches if they were watching. The host stays the host, and while they play, everyone is warned that the host's computer knows every role. Whenever the Storyteller changes or steps down, the roles are **taken back**. If the Storyteller leaves the lobby or loses their connection there, the spot is empty and the game can't start until the host gives it to someone. |
 | LOB-03 | The Start button is disabled while there are fewer than **5** or more than **15** players, with a message saying why (`RULE-01`). |
-| LOB-04 | The Storyteller seats the players and gives each one a role. The UI shows the required team counts for the current player count (`RULE-03`). They update at once when a player joins or leaves, or when a setup modifier such as the Baron is given out or taken back (`RULE-07`). The game can't start until they match. |
+| LOB-04 | The Storyteller seats the players, by dragging them or one place at a time with buttons, and gives each one a role from a list by team. Players can't change the order. The UI shows the required team counts for the current player count (`RULE-03`). They update at once when a player joins or leaves, or when a setup modifier such as the Baron is given out or taken back (`RULE-07`). The game can't start until they match. |
 | LOB-05 | No two players can have the same role (`RULE-04`). Giving a player a role that someone else has swaps the two. |
-| LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). |
+| LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). It asks "Are you sure?" before a random game replaces roles they picked themselves. |
 | LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
+| LOB-09 | Everyone in the room has a **character**, which is how they look on the map. They get a random free one when they join, and can choose another in the lobby. **No two people have the same one**, so you can always tell them apart. The lists show each person's character. It stays the same when the host changes or when someone returns to a game (`NET-08`, `NET-11`). |
+| LOB-10 | In the lobby, the **host can remove** anyone but themselves, after an "Are you sure?". That person is told why and returns to the main menu, and their seat, role and character are free again. They can join again with the code, because there are no accounts to keep someone out. During a game, only the Storyteller's "mark as gone" removes a player (`RULE-40`). |
+
+### Main menu (MENU)
+
+| ID | Requirement |
+| --- | --- |
+| MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
+| MENU-02 | The settings can be opened from the main menu and the lobby: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. |
+| MENU-03 | The main menu has **credits**, which name everyone whose work the game uses and say that it is a fan game. |
 
 **Acceptance**
+- Given roles were dealt, when the Storyteller role is handed to a player, then the old Storyteller has that player's seat, and nobody has a role.
 - Given 4 players, when the Storyteller presses Start, then the game does not start and the reason is shown.
 - Given 7 players, when 1 Outsider is given out, then the game can't start (7 players need 0 Outsiders).
 - Given 7 players, when the Baron is given out, then the counts change to 3 Townsfolk and 2 Outsiders, and they change back when the Baron is taken back.
@@ -83,7 +94,7 @@ everyone instead (`LOB-02`).
 | --- | --- |
 | ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
 | ST-11 | Whenever a player would learn something, the Grimoire first shows it to the Storyteller, starting from the true answer. They confirm it even when there is nothing to choose, so that a wait doesn't mean the player is poisoned or the Drunk. A false answer is only possible where the rules allow it (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
-| ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
+| ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
 | ST-05 | The Storyteller can pause, extend or reset the timer. |

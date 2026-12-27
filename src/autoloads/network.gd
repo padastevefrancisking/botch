@@ -7,8 +7,8 @@ extends Node
 signal room_changed
 ## We learned something new about the game. See [member view].
 signal view_changed
-## The host refused to let us in, or refused our request. [param reason] is a [RefuseReasons] id.
-## [param kind] is a [RequestKinds] id, or empty if it was about joining.
+## The host refused to let us in, removed us, or refused our request. [param reason] is a
+## [RefuseReasons] id. [param kind] is a [RequestKinds] id, or empty if we can't be in the room.
 signal refused(kind: StringName, reason: StringName)
 ## The connection to the host is gone. Either [signal room_changed] follows when we are back, or
 ## [signal refused] when we can't be.
@@ -93,13 +93,20 @@ func return_to_room(transport: Transport) -> void:
 func leave_room() -> void:
 	saved.forget()
 	if is_host() or my_id == &"":
-		_close_room()
+		stop_connecting()
 		return
 
 	# The host hangs up once they know. If they don't, we're gone soon anyway
 	_is_leaving = true
 	_receive_leave.rpc_id(HOST_PEER)
 	get_tree().create_timer(1.0).timeout.connect(_finish_leaving)
+
+
+## Closes the connection, or stops trying to get one. We can still return to the room in
+## [member saved].
+func stop_connecting() -> void:
+	_close_room()
+	room_changed.emit()
 
 
 func is_host() -> bool:
@@ -197,6 +204,7 @@ func _become_host() -> void:
 	GameManager.reset()
 	view = GameView.new()
 	_requests = Requests.new(room)
+	_requests.member_removed.connect(_on_member_removed)
 	_views = ViewSender.new(room, _requests.history)
 	_is_waiting = false
 	_save_room()
@@ -407,6 +415,12 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		room.drop(member)
 		# Others may have dropped at the same moment, so hear about all of them first
 		_update_if_host.call_deferred()
+
+
+## Tells them why. They hang up once they know, and until then nothing they send counts.
+func _on_member_removed(member: Member) -> void:
+	if member.is_online:
+		_receive_refusal.rpc_id(member.peer_id, &"", RefuseReasons.REMOVED)
 
 
 func _update_if_host() -> void:

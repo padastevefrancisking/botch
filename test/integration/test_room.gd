@@ -63,11 +63,7 @@ func test_it_room_04_lob_02_host_hands_over_and_plays() -> void:
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
 	var room := _table.sides[2].room
 	assert_eq(room.storyteller_id, _table.id(1))
-	assert_eq(_names(room.spectators()), ["P0"], "the host watches until they take a seat")
-	assert_false(room.has_playing_host())
-
-	assert_eq(await _table.send(HOST, RequestKinds.TAKE_SEAT), RefuseReasons.NONE)
-	room = _table.sides[2].room
+	assert_eq(_names(room.spectators()), [], "the host got their seat")
 	assert_eq(room.host_id, _table.id(HOST), "still the host")
 	assert_true(room.has_playing_host(), "everyone can show the warning")
 

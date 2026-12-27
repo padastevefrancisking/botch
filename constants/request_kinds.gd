@@ -7,9 +7,13 @@ extends RefCounted
 # In the lobby: anyone
 const TAKE_SEAT := &"REQUEST_TAKE_SEAT"
 const LEAVE_SEAT := &"REQUEST_LEAVE_SEAT"
+const SET_LOOK := &"REQUEST_SET_LOOK"
+
+# In the lobby: the host or the Storyteller
+const GIVE_STORYTELLER := &"REQUEST_GIVE_STORYTELLER"
 
 # In the lobby: the host
-const GIVE_STORYTELLER := &"REQUEST_GIVE_STORYTELLER"
+const REMOVE_MEMBER := &"REQUEST_REMOVE_MEMBER"
 
 # In the lobby: the Storyteller
 const MOVE_SEAT := &"REQUEST_MOVE_SEAT"

@@ -1,4 +1,4 @@
-# Botch: Test Cases
+# BotCh: Test Cases
 
 Status: **v0.2**. Rewritten for the autoload + EventBus layout (`src/autoloads`, `src/rules`,
 `src/info`, …). The v0.1 cases covered the old DDD layer, which was removed. Their history is
@@ -739,8 +739,8 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-01 | LOB-02 | Room is created | The creator is host and Storyteller | Pass |
 | IT-ROOM-02 | NET-09 | 16th player | Joins as a spectator | Pass |
 | IT-ROOM-03 | NET-12 | Same name, and an empty name | "Name (2)"; refused | Pass |
-| IT-ROOM-04 | LOB-02 | Hand over the Storyteller role, then the host takes a seat | Host stays host; everyone gets the warning | Pass |
-| IT-ROOM-05 | LOB-02 | Someone other than the host hands over the role | Refused | Pass |
+| IT-ROOM-04 | LOB-02 | The host hands the Storyteller role to a player | Host stays host, in that player's seat; everyone gets the warning | Pass |
+| IT-ROOM-05 | LOB-02 | A player hands over the role | Refused | Pass |
 | IT-ROOM-06 | LOB-02 | The Storyteller leaves the lobby | Spot empty, can't start | Pass |
 | IT-ROOM-07 | NET-08 | Host leaves the lobby | Same people, spots and seat order; roles cleared | Pass |
 | IT-ROOM-08 | LOB-04 | A player leaves during setup | Seat removed, needed counts change | Pass |
@@ -927,6 +927,93 @@ IT-DUSK-06 is in `test_views.gd`.
 | IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pass |
 | IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
 | IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
+
+### 2.50 Main menu and lobby (`Main`): `test/integration/test_lobby_screen.gd`
+
+These press the real buttons, with several people connected.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-01 | MENU-01, NET-01 | Create a room, then join with a code in small letters | Both see the same people | Pass |
+| IT-LOB-02 | MENU-01, NET-01 | Wrong code | Told why; the name stays; can try again | Pass |
+| IT-LOB-03 | MENU-01, NET-09 | Full room | Told why; the connection is closed | Pass |
+| IT-LOB-04 | LOB-03 | 4 players, then 5, then roles | Start is disabled with the reason until ready | Pass |
+| IT-LOB-05 | LOB-04 | Someone joins or leaves after dealing | Start is disabled again | Pass |
+| IT-LOB-06 | LOB-02 | The host hands over the Storyteller and plays | Everyone is warned; the host's screen shows no role | Pass |
+| IT-LOB-07 | LOB-02 | The Storyteller leaves | Everyone is told; only the host can choose a new one | Pass |
+| IT-LOB-08 | NET-08 | The host leaves the lobby | The next host gets the host's buttons | Pass |
+| IT-LOB-09 | NET-11 | Connection lost mid-game, game restarted | "Return" brings back the same role | Pass |
+| IT-LOB-10 | NET-11 | Cancel while returning | Can still return | Pass |
+| IT-LOB-11 | LOB-07, RULE-08 | The Drunk, before and after the Storyteller is ready | Nothing, then the shown role | Pass |
+| IT-LOB-12 | NET-08 | The host leaves mid-game | Back in the lobby and told why | Pass |
+| IT-LOB-13 | NET-04 | Every refusal and stop reason | Has a message | Pass |
+| IT-LOB-18 | LOB-02 | Deal roles, then the Storyteller takes a seat | Roles taken back | Pass |
+| IT-LOB-19 | LOB-01 | Someone joins while others are listed | The other rows stay, so a press still counts | Pass |
+| IT-LOB-28 | LOB-02 | The Storyteller hands it over; a player tries to | Works; refused | Pass |
+| IT-LOB-29 | LOB-02 | Hand it to a seated player, with 5 and with 15 seated | The old Storyteller has exactly that seat, and nobody else's changes | Pass |
+| IT-LOB-30 | LOB-02 | Hand it to a spectator, also when 10 are watching | The old Storyteller watches | Pass |
+| IT-LOB-34 | LOB-02, NET-07 | Hand it over after dealing | It asks first; nobody is left with a role, and the new Storyteller was sent none | Pass |
+| IT-LOB-35 | LOB-02 | Hand it to themselves, or to someone who just left | Refused; the roles stay | Pass |
+| IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
+| IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
+| IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
+| IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
+
+### 2.51 Settings and credits (`Settings`, `SettingsPanel`, `CreditsPanel`): `test/integration/test_settings.gd`
+
+Tests run without a window, so full screen itself is checked by hand.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-MENU-01 | MENU-02 | Change every setting, or create a room with a name, then restart the game | All still there, and applied | Pass |
+| IT-MENU-02 | MENU-02 | The settings file is damaged, or holds impossible values | The usual settings; those that make sense are kept | Pass |
+| IT-MENU-03 | MENU-02 | Fewer animations | Everything opens at once | Pass |
+| IT-MENU-06 | MENU-02 | Press Escape or Back, or the game starts | The settings close | Pass |
+| IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
+| IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
+| IT-MENU-09 | MENU-03 | Open the credits, then press Back or Escape, or get into a room | They close | Pass |
+| IT-MENU-10 | MENU-02 | The fog behind the menu, with fewer animations and with the menu hidden | It moves; it stands still | Pass |
+
+### 2.52 Choosing roles and seats (`RolePicker`, `MemberList`): `test/integration/test_lobby_setup.gd`
+
+The dragging uses real mouse events.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-14 | LOB-05 | Give a role someone else has, then take it back | The two swap, on screen too; then nobody has it | Pass |
+| IT-LOB-15 | RULE-07, LOB-03 | Give out the Baron with 7 players, then take it back; also with 4 players | 3 Townsfolk and 2 Outsiders, then 5 and 0; with 4 there is nothing to aim for | Pass |
+| IT-LOB-16 | LOB-04 | Move the first player down and up with the buttons | One seat each time; roles stay with their players; the first can't go up, nor the last down | Pass |
+| IT-LOB-17 | LOB-04 | The player being given a role leaves, or starts watching | The list of roles closes | Pass |
+| IT-LOB-27 | LOB-04 | A player, or a host who plays, tries to change the seat order | They can't drag and have no buttons for it, and the host refuses | Pass |
+| IT-LOB-31 | LOB-04 | Drag the first player to the end, back to the front, and one place down or up | Exactly where the line was | Pass |
+| IT-LOB-32 | LOB-04 | Drop a player on themselves, next to themselves, or outside the list | Nothing is sent; the line disappears | Pass |
+| IT-LOB-33 | LOB-04 | The dragged player leaves, or others come and go, during the drag | No errors; the right player moves, or nobody | Pass |
+| IT-LOB-38 | LOB-06 | Shuffle | The same roles, for other players | Pass |
+
+### 2.53 Choosing a character (`Looks`, `LookPicker`): `test/integration/test_lobby_looks.gd`
+
+The outline and the grey can't be tested without a screen, so they are checked by hand in both renderers.
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-20 | LOB-09 | Two people choose the same character at once | The first gets it; the second keeps theirs and is told | Pass |
+| IT-LOB-21 | LOB-09 | A made-up character, someone else's, one for another person, or during a game | Refused, or only changes your own | Pass |
+| IT-LOB-22 | NET-08, NET-11 | The host changes, or someone returns mid-game | Everyone keeps their character | Pass |
+| IT-LOB-26 | LOB-09 | Every character in `Looks` | Listed once, with a portrait and standing and walking pictures; enough for a full room | Pass |
+| IT-LOB-39 | LOB-09 | Fill the room, then someone leaves | All different; theirs is free again | Pass |
+| IT-LOB-40 | LOB-09 | Choose one on screen, also one that was just taken | Shown in every list once the host agrees; taken ones say who has them | Pass |
+| IT-LOB-41 | LOB-04, LOB-09 | Open the characters while giving out roles, and the other way round | Only one of the two is open | Pass |
+| IT-LOB-42 | LOB-09, NET-08 | Point at a character while someone joins; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
+
+### 2.54 Phase lengths, removing someone and dealing (`PhaseLengths`, `Requests`): `test/integration/test_lobby_control.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOB-23 | LOB-10 | Remove a player with a role, the Storyteller, or someone who is away | It asks first; they are told why and can join again; Start is disabled, or the roles are taken back | Pass |
+| IT-LOB-24 | LOB-10 | Someone else removes a person, the host removes themselves or nobody, or during a game | Refused; no button for it | Pass |
+| IT-LOB-25 | ST-02 | Phase lengths: typed, with the buttons, too short, too long, or nonsense | Kept within 5 seconds and an hour, or left as they were; everyone sees them; only the Storyteller changes them | Pass |
+| IT-LOB-43 | LOB-06 | Deal random roles after nothing, after random ones, and after picking one | Only asks when a picked role would be lost | Pass |
+| IT-LOB-44 | ST-02 | Someone joins while the Storyteller is typing a length | What they typed stays | Pass |
 
 ---
 
@@ -1130,5 +1217,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-The checks by hand in §3.1 need the room service online. The
-lobby and Storyteller screens, movement and voice in requirements.md have no cases yet.
+The checks by hand in §3.1 need the room service online. The game screens, movement and voice in
+requirements.md have no screen cases yet.

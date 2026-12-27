@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game_screen.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/Shaders/dissolve.gdshader" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
+
+[sub_resource type="ShaderMaterial" id="m"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/progress = 0.0
+
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_label", "card", "role_label", "cover", "message", "agree_button", "lobby_button", "leave_button", "confirm")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+phase_label = NodePath("Center/Box/Phase")
+card = NodePath("Center/Box/Card")
+role_label = NodePath("Center/Box/Card/Role")
+cover = NodePath("Center/Box/Card/Cover")
+message = NodePath("Center/Box/Message")
+agree_button = NodePath("Center/Box/AgreeButton")
+lobby_button = NodePath("Center/Box/LobbyButton")
+leave_button = NodePath("Center/Box/LeaveButton")
+confirm = NodePath("ConfirmPanel")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Phase" type="Label" parent="Center/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "First Night"
+
+[node name="Card" type="PanelContainer" parent="Center/Box"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+
+[node name="Role" type="Label" parent="Center/Box/Card"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "You are the Empath"
+
+[node name="Cover" type="ColorRect" parent="Center/Box/Card"]
+visible = false
+material = SubResource("m")
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.608, 0.318, 0.235, 1)
+
+[node name="Message" type="Label" parent="Center/Box"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="AgreeButton" type="Button" parent="Center/Box"]
+layout_mode = 2
+text = "Use the suggested choice"
+
+[node name="LobbyButton" type="Button" parent="Center/Box"]
+layout_mode = 2
+text = "Back to the lobby"
+
+[node name="LeaveButton" type="Button" parent="Center/Box"]
+layout_mode = 2
+text = "Leave"
+
+[node name="ConfirmPanel" parent="." instance=ExtResource("9")]
+visible = false
+layout_mode = 1

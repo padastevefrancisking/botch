@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/fog.gd" id="2"]
+[ext_resource type="Shader" path="res://assets/Shaders/fog.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="fog"]
+shader = ExtResource("3")
+
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "credits_button", "quit_button", "message", "fog")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+panel = NodePath("Center/Panel")
+name_edit = NodePath("Center/Panel/Box/NameEdit")
+code_edit = NodePath("Center/Panel/Box/Join/CodeEdit")
+create_button = NodePath("Center/Panel/Box/CreateButton")
+join_button = NodePath("Center/Panel/Box/Join/JoinButton")
+return_button = NodePath("Center/Panel/Box/ReturnButton")
+cancel_button = NodePath("Center/Panel/Box/CancelButton")
+settings_button = NodePath("Center/Panel/Box/Bottom/SettingsButton")
+credits_button = NodePath("Center/Panel/Box/Bottom/CreditsButton")
+quit_button = NodePath("Center/Panel/Box/Bottom/QuitButton")
+message = NodePath("Center/Panel/Box/Message")
+fog = NodePath("Fog")
+
+[node name="Fog" type="ColorRect" parent="."]
+material = SubResource("fog")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+text = "BotCh"
+
+[node name="Subtitle" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+text = "Blood on the Chowking"
+
+[node name="NameLabel" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Your name"
+
+[node name="NameEdit" type="LineEdit" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="CreateButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Create a room"
+
+[node name="CodeLabel" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Or join with a code"
+
+[node name="Join" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="CodeEdit" type="LineEdit" parent="Center/Panel/Box/Join"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Room code"
+
+[node name="JoinButton" type="Button" parent="Center/Panel/Box/Join"]
+layout_mode = 2
+text = "Join"
+
+[node name="ReturnButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Return to the last room"
+
+[node name="Message" type="Label" parent="Center/Panel/Box"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CancelButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Cancel"
+
+[node name="Bottom" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="SettingsButton" type="Button" parent="Center/Panel/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Settings"
+
+[node name="CreditsButton" type="Button" parent="Center/Panel/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Credits"
+
+[node name="QuitButton" type="Button" parent="Center/Panel/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Quit"

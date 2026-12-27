@@ -37,6 +37,7 @@ func _start(role_ids := ROLE_IDS) -> void:
 func _start_with_other_storyteller() -> void:
 	await _table.open(6)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(TELLER)})
+	await _table.send(HOST, RequestKinds.LEAVE_SEAT)
 	await _table.start_game(ROLE_IDS)
 
 

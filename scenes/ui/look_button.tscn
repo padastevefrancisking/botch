@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/look_button.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/look_figure.tscn" id="2"]
+
+[node name="LookButton" type="Button" node_paths=PackedStringArray("figure")]
+custom_minimum_size = Vector2(21, 21)
+theme_type_variation = &"Row"
+toggle_mode = true
+script = ExtResource("1")
+figure = NodePath("Figure")
+
+[node name="Figure" parent="." instance=ExtResource("2")]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 18.0
+offset_bottom = 18.0

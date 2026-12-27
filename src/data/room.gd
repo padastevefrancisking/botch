@@ -19,8 +19,9 @@ var phase_seconds: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplic
 var is_playing := false
 
 
-## Lets [param member] in and gives them a spot: the Storyteller if they created the room, then a
-## seat, or as a spectator when there is none. Returns a [RefuseReasons] id.
+## Lets [param member] in with a free character (LOB-09), and gives them a spot: the Storyteller if
+## they created the room, then a seat, or as a spectator when there is none. Returns a
+## [RefuseReasons] id.
 func join(member: Member) -> StringName:
 	var wanted := member.display_name.strip_escapes().strip_edges().left(RoomLimits.NAME_LENGTH)
 	if wanted.is_empty():
@@ -31,6 +32,7 @@ func join(member: Member) -> StringName:
 		return RefuseReasons.ROOM_FULL
 
 	member.display_name = _free_name(wanted)
+	member.look = Looks.not_taken(self.members).pick_random()
 	self.members.append(member)
 	if self.members.size() == 1:
 		self.host_id = member.id
@@ -71,8 +73,7 @@ func is_waiting() -> bool:
 ## loses their spot.
 func end_game() -> void:
 	self.is_playing = false
-	for seat in self.game_setup.seats:
-		seat.role = null
+	_clear_roles()
 	remove_absent()
 
 
@@ -106,20 +107,31 @@ func sit(member: Member) -> void:
 	self.game_setup.add_seat(Seat.new(member.id, member.display_name))
 
 
-## [param member] gives up their seat, or being the Storyteller, and watches instead.
+## [param member] gives up their seat, or being the Storyteller, and watches instead. Without the
+## Storyteller the roles are taken back, because they may play next and know them all.
 func stand_up(member: Member) -> void:
 	if self.storyteller_id == member.id:
 		self.storyteller_id = &""
+		_clear_roles()
 
 	var seat := seat_of(member)
 	if seat != null:
 		self.game_setup.remove_seat(seat)
 
 
-## Makes [param member] the Storyteller. Whoever was before is now a spectator.
+## Makes [param member] the Storyteller. Whoever was before swaps places with them, so they get the
+## same seat, or watch (LOB-02).
 func give_storyteller(member: Member) -> void:
+	var old := member_by_id(self.storyteller_id)
+	var position := self.game_setup.seats.find(seat_of(member))
+	if old != null:
+		stand_up(old)
 	stand_up(member)
+
 	self.storyteller_id = member.id
+	if old != null and position >= 0:
+		sit(old)
+		self.game_setup.move_seat(seat_of(old), position)
 
 
 ## Whether the game can begin: everyone is here, someone tells the story, and the roles are ready.
@@ -190,12 +202,21 @@ func load_view(view: Dictionary) -> void:
 	self.members.clear()
 	for entry: Dictionary in view["members"]:
 		var member := Member.new(entry["id"], entry["name"])
+		member.look = entry["look"]
 		member.is_online = entry["is_online"]
 		self.members.append(member)
 
 	self.game_setup = GameSetup.new()
 	for id: StringName in view["seats"]:
 		self.game_setup.add_seat(Seat.new(id, member_by_id(id).display_name))
+
+
+## Takes back the roles given out so far. A game that is going on keeps them, as undo needs them.
+func _clear_roles() -> void:
+	if self.is_playing:
+		return
+	for seat in self.game_setup.seats:
+		seat.role = null
 
 
 ## [param wanted], or "Ana (2)" if there is already an Ana (NET-12).

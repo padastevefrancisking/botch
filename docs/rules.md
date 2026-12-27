@@ -1,12 +1,12 @@
-# Botch: Game Rules
+# BotCh: Game Rules
 
 Status: **v0.2**. This is the source of truth for game rules. Change it through a PR,
 and give every new rule an ID so issues and tests can reference it (e.g. `RULE-12`).
 
-Botch plays **Trouble Brewing**, the first edition of Blood on the Clocktower (BotC), with its
+BotCh plays **Trouble Brewing**, the first edition of Blood on the Clocktower (BotC), with its
 official rules and character names. Where this document is silent or wrong, follow the
 [BotC wiki](https://wiki.bloodontheclocktower.com/Trouble_Brewing) and fix it here. The few rules
-that are botch's own are listed in section 10.
+that are BotCh's own are listed in section 10.
 
 System requirements (networking, Storyteller tools, movement, voice) live in
 [requirements.md](requirements.md).
@@ -15,7 +15,7 @@ System requirements (networking, Storyteller tools, movement, voice) live in
 
 ## 1. Overview
 
-Botch is a social-deduction game for **5–15 players** plus one **Storyteller**.
+BotCh is a social-deduction game for **5–15 players** plus one **Storyteller**.
 Each player secretly belongs to a team:
 
 | Team | Side | Summary |
@@ -213,7 +213,7 @@ role. The order in code is `src/rules/night_order.gd`.
 
 ---
 
-## 10. Where botch differs from BotC
+## 10. Where BotCh differs from BotC
 
 Most of these exist because BotC is played around a table:
 
@@ -227,4 +227,4 @@ Most of these exist because BotC is played around a table:
 - **Mayor's death passed to the Imp.** It counts as the Imp killing themselves, so a Minion takes
   over. The wiki doesn't settle this.
 
-Travellers and Fabled are not part of botch.
+Travellers and Fabled are not part of BotCh.

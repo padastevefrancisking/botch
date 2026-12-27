@@ -1,0 +1,38 @@
+class_name ConfirmPanel
+extends Control
+
+## Asks "Are you sure?" over the current screen (ST-14).
+
+@export var panel: Control
+@export var question: Label
+@export var yes_button: Button
+@export var no_button: Button
+
+var _on_yes: Callable
+
+
+func _ready() -> void:
+	yes_button.pressed.connect(_answer.bind(true))
+	no_button.pressed.connect(_answer.bind(false))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		hide()
+
+
+## Calls [param on_yes] if they agree. [param yes_text] names what will happen, such as "Leave".
+func ask(text: String, yes_text: String, on_yes: Callable) -> void:
+	question.text = text
+	yes_button.text = yes_text
+	_on_yes = on_yes
+	show()
+	UiTween.appear(panel)
+	no_button.grab_focus()
+
+
+func _answer(is_yes: bool) -> void:
+	hide()
+	if is_yes:
+		_on_yes.call()

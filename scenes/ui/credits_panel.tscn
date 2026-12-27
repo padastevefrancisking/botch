@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/credits_panel.gd" id="1"]
+
+[node name="CreditsPanel" type="ColorRect" node_paths=PackedStringArray("panel", "back_button")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.1, 0.1, 0.85)
+script = ExtResource("1")
+panel = NodePath("Center/Panel")
+back_button = NodePath("Center/Panel/Box/BackButton")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "Credits"
+
+[node name="Names" type="GridContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+columns = 2
+
+[node name="MadeByTitle" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Made by"
+
+[node name="MadeBy" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "AlgebraicWeirdo13"
+
+[node name="Part1" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Rules"
+
+[node name="Name1" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Blood on the Clocktower, by The Pandemonium Institute"
+
+[node name="Part2" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Art, sounds, music"
+
+[node name="Name2" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Ninja Adventure, by Pixel-boy and AAA (CC0)"
+
+[node name="Part3" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Text"
+
+[node name="Name3" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "m5x7, by Daniel Linssen (CC0)"
+
+[node name="Part4" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Headings"
+
+[node name="Name4" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Jacquard, by the Soft Type Project (OFL)"
+
+[node name="Part5" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Engine"
+
+[node name="Name5" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Godot Engine (godotengine.org/license)"
+
+[node name="Part6" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Online play"
+
+[node name="Name6" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "webrtc-native, by the Godot community (MIT)"
+
+[node name="FanGame" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+text = "A fan game, not made or approved by The Pandemonium Institute."
+
+[node name="BackButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
