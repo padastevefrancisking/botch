@@ -15,7 +15,8 @@ In development, and not playable yet.
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
 | Networking | In progress: rooms work through the online [room service](server/room-service/README.md), but not yet tested between different networks |
-| Lobby, movement, voice, screens | Not built |
+| Main menu and lobby | In progress: create or join a room, choose the Storyteller, deal random roles and start |
+| Game screens, movement, voice | Not built |
 
 ## Docs
 
@@ -39,8 +40,9 @@ In development, and not playable yet.
 | `src/queries/` | Questions abilities can change the answer to, such as who may vote |
 | `src/info/` | What players are told, and the forms the Storyteller fills in (`forms/`) |
 | `src/reveals/` | What an ability sees about a player: role, team or alignment |
+| `src/ui/` | The scripts of the screens in `scenes/ui/` |
 | `server/room-service/` | The small online service that turns room codes into rooms |
-| `scenes/`, `assets/` | Maps, art and sound |
+| `scenes/`, `assets/` | Screens and their theme, maps, art, shaders and sound |
 | `test/unit/` | Rules on their own, without the autoloads |
 | `test/integration/` | Abilities and rules through `GameManager` and `EventBus` |
 | `test/e2e/` | Whole games |
