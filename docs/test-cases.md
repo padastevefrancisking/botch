@@ -972,6 +972,7 @@ Tests run without a window, so full screen itself is checked by hand.
 | IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
 | IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
 | IT-MENU-09 | MENU-03 | Open the credits, then press Back or Escape, or get into a room | They close | Pass |
+| IT-MENU-10 | MENU-02 | The fog behind the menu, with fewer animations and with the menu hidden | It moves; it stands still | Pass |
 
 ### 2.52 Choosing roles and seats (`RolePicker`, `MemberList`): `test/integration/test_lobby_setup.gd`
 

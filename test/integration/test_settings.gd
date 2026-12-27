@@ -197,6 +197,23 @@ func test_it_menu_09_menu_03_credits() -> void:
 	assert_false(panel.visible)
 
 
+func test_it_menu_10_menu_02_fog() -> void:
+	var window := _open_window()
+	var fog := window.menu.fog
+	var start := fog.time
+	fog._process(1.0)
+	assert_gt(fog.time, start)
+
+	window.settings_panel.animations_box.button_pressed = true
+	start = fog.time
+	fog._process(1.0)
+	assert_eq(fog.time, start, "it stands still")
+	window.settings_panel.animations_box.button_pressed = false
+	window.menu.hide()
+	fog._process(1.0)
+	assert_eq(fog.time, start, "nobody sees it")
+
+
 ## The game's window, on a computer that isn't in a room unless [param network] is.
 func _open_window(network: OnlineTable.NetworkScript = null) -> Main:
 	var window: Main = MAIN.instantiate()

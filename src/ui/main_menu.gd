@@ -15,6 +15,7 @@ extends Control
 @export var credits_button: Button
 @export var quit_button: Button
 @export var message: Label
+@export var fog: Fog
 
 var _network: Main.NetworkScript
 var _new_transport: Callable
