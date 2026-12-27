@@ -112,7 +112,6 @@ func test_it_req_05_net_04_hosting_gives_no_extra_power() -> void:
 	_table = add_child_autofree(OnlineTable.new())
 	await _table.open(5)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(5)})
-	await _table.send(HOST, RequestKinds.TAKE_SEAT)
 	await _table.send(5, RequestKinds.RANDOM_ROLES)
 	assert_eq(await _table.send(5, RequestKinds.START_GAME), OK)
 	await _table.confirm_all()

@@ -41,7 +41,7 @@ func _init(room: Room) -> void:
 
 	_in_lobby(RequestKinds.TAKE_SEAT, _is_anyone, _take_seat)
 	_in_lobby(RequestKinds.LEAVE_SEAT, _is_anyone, _leave_seat)
-	_in_lobby(RequestKinds.GIVE_STORYTELLER, _is_host, _give_storyteller)
+	_in_lobby(RequestKinds.GIVE_STORYTELLER, _is_host_or_storyteller, _give_storyteller)
 
 	_in_lobby(RequestKinds.MOVE_SEAT, _is_storyteller, _move_seat)
 	_in_lobby(RequestKinds.ASSIGN_ROLE, _is_storyteller, _assign_role)
@@ -157,6 +157,10 @@ func _is_storyteller(sender: Member) -> bool:
 	return sender.id == _room.storyteller_id
 
 
+func _is_host_or_storyteller(sender: Member) -> bool:
+	return _is_host(sender) or _is_storyteller(sender)
+
+
 func _is_player(sender: Member) -> bool:
 	return _room.seat_of(sender) != null
 
@@ -193,6 +197,8 @@ func _give_storyteller(_sender: Member, data: Dictionary) -> StringName:
 	var member := _room.member_by_id(_id(data, "member"))
 	if member == null:
 		return RefuseReasons.BAD_REQUEST
+	if _is_storyteller(member):
+		return RefuseReasons.NOT_NOW
 
 	_room.give_storyteller(member)
 	return RefuseReasons.NONE

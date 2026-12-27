@@ -256,7 +256,6 @@ func test_it_view_12_net_07_host_who_plays() -> void:
 	# Side 5 tells the story, and the host takes the Imp's place
 	await _table.open(5)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(5)})
-	await _table.send(HOST, RequestKinds.TAKE_SEAT)
 	var role_ids := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.UNDERTAKER, Roles.SLAYER]
 	for side in role_ids.size():
 		var data := {"member": _table.id(side), "role": role_ids[side]}

@@ -8,7 +8,7 @@ extends RefCounted
 const TAKE_SEAT := &"REQUEST_TAKE_SEAT"
 const LEAVE_SEAT := &"REQUEST_LEAVE_SEAT"
 
-# In the lobby: the host
+# In the lobby: the host or the Storyteller
 const GIVE_STORYTELLER := &"REQUEST_GIVE_STORYTELLER"
 
 # In the lobby: the Storyteller

@@ -59,7 +59,7 @@ everyone instead (`LOB-02`).
 | ID | Requirement |
 | --- | --- |
 | LOB-01 | The lobby shows the room code, seated players, the Storyteller and spectators. |
-| LOB-02 | The person who creates the room is the **host** and the **Storyteller**. The host can hand the Storyteller role to another person in the lobby and stays the host, and can then take a seat: everyone is warned that the host's computer knows every role. The Storyteller is not a player. If the Storyteller leaves the lobby, or the host who was the Storyteller does, the spot is empty and the game can't start until the host gives it to someone. |
+| LOB-02 | The person who creates the room is the **host** and the **Storyteller**. The Storyteller is not a player. In the lobby, the host or the Storyteller can hand the Storyteller role to another person, and the two **swap places**: the old Storyteller gets that person's seat, or watches if they were watching. The host stays the host, and while they play, everyone is warned that the host's computer knows every role. Whenever the Storyteller changes or steps down, the roles are **taken back**. If the Storyteller leaves the lobby or loses their connection there, the spot is empty and the game can't start until the host gives it to someone. |
 | LOB-03 | The Start button is disabled while there are fewer than **5** or more than **15** players, with a message saying why (`RULE-01`). |
 | LOB-04 | The Storyteller seats the players and gives each one a role. The UI shows the required team counts for the current player count (`RULE-03`). They update at once when a player joins or leaves, or when a setup modifier such as the Baron is given out or taken back (`RULE-07`). The game can't start until they match. |
 | LOB-05 | No two players can have the same role (`RULE-04`). Giving a player a role that someone else has swaps the two. |
@@ -67,6 +67,7 @@ everyone instead (`LOB-02`).
 | LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
 
 **Acceptance**
+- Given roles were dealt, when the Storyteller role is handed to a player, then the old Storyteller has that player's seat, and nobody has a role.
 - Given 4 players, when the Storyteller presses Start, then the game does not start and the reason is shown.
 - Given 7 players, when 1 Outsider is given out, then the game can't start (7 players need 0 Outsiders).
 - Given 7 players, when the Baron is given out, then the counts change to 3 Townsfolk and 2 Outsiders, and they change back when the Baron is taken back.

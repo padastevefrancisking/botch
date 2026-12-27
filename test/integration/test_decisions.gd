@@ -270,6 +270,7 @@ func test_it_ask_15_st_12_net_13_storyteller_returns() -> void:
 	_table.new_transport = service.transport
 	await _table.open(6)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(TELLER)})
+	await _table.send(HOST, RequestKinds.LEAVE_SEAT)
 	await _table.start_game([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.EMPATH, Roles.SLAYER])
 	while _table.view(TELLER).awake().get("player") != _table.id(4):
 		await _table.send(TELLER, RequestKinds.WAKE_NEXT)

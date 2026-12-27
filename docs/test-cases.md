@@ -739,8 +739,8 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-01 | LOB-02 | Room is created | The creator is host and Storyteller | Pass |
 | IT-ROOM-02 | NET-09 | 16th player | Joins as a spectator | Pass |
 | IT-ROOM-03 | NET-12 | Same name, and an empty name | "Name (2)"; refused | Pass |
-| IT-ROOM-04 | LOB-02 | Hand over the Storyteller role, then the host takes a seat | Host stays host; everyone gets the warning | Pass |
-| IT-ROOM-05 | LOB-02 | Someone other than the host hands over the role | Refused | Pass |
+| IT-ROOM-04 | LOB-02 | The host hands the Storyteller role to a player | Host stays host, in that player's seat; everyone gets the warning | Pass |
+| IT-ROOM-05 | LOB-02 | A player hands over the role | Refused | Pass |
 | IT-ROOM-06 | LOB-02 | The Storyteller leaves the lobby | Spot empty, can't start | Pass |
 | IT-ROOM-07 | NET-08 | Host leaves the lobby | Same people, spots and seat order; roles cleared | Pass |
 | IT-ROOM-08 | LOB-04 | A player leaves during setup | Seat removed, needed counts change | Pass |
