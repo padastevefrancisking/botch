@@ -1,4 +1,4 @@
-# Botch: System Requirements
+# BotCh: System Requirements
 
 Status: **v0.3**. Covers everything outside the game rules: networking, the lobby,
 the Storyteller's tools, movement and proximity voice. The game rules are in [rules.md](rules.md).

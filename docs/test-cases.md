@@ -1,4 +1,4 @@
-# Botch: Test Cases
+# BotCh: Test Cases
 
 Status: **v0.2**. Rewritten for the autoload + EventBus layout (`src/autoloads`, `src/rules`,
 `src/info`, …). The v0.1 cases covered the old DDD layer, which was removed. Their history is

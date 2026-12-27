@@ -1,4 +1,4 @@
-# botch
+# BotCh
 
 [![CI](https://github.com/padastevefrancisking/botch/actions/workflows/ci.yml/badge.svg)](https://github.com/padastevefrancisking/botch/actions/workflows/ci.yml)
 
