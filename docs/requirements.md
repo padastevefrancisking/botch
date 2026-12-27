@@ -65,6 +65,7 @@ everyone instead (`LOB-02`).
 | LOB-05 | No two players can have the same role (`RULE-04`). Giving a player a role that someone else has swaps the two. |
 | LOB-06 | The Storyteller can also deal the chosen roles to random players, or fill every seat with a random legal game, and then change it (`RULE-05`). It asks "Are you sure?" before a random game replaces roles they picked themselves. |
 | LOB-07 | When the game starts, each player privately sees their role card. The Drunk's card shows their **shown** role, and nothing on their screen hints otherwise (`RULE-08`). |
+| LOB-08 | The Storyteller sets **how many seats** there are, from 5 to 15, but never fewer than the players already seated. When every seat is taken, whoever joins next watches (`NET-09`). In the lobby, people switch between playing and watching themselves, and a spectator needs a free seat to play. Only the Storyteller changes the **seat order**, because neighbours matter (`rules.md`). *Setting the number of seats isn't built yet: there are always 15.* |
 | LOB-09 | Everyone in the room has a **character**, which is how they look on the map. They get a random free one when they join, and can choose another in the lobby. **No two people have the same one**, so you can always tell them apart. The lists show each person's character. It stays the same when the host changes or when someone returns to a game (`NET-08`, `NET-11`). |
 | LOB-10 | In the lobby, the **host can remove** anyone but themselves, after an "Are you sure?". That person is told why and returns to the main menu, and their seat, role and character are free again. They can join again with the code, because there are no accounts to keep someone out. During a game, only the Storyteller's "mark as gone" removes a player (`RULE-40`). |
 
@@ -85,6 +86,8 @@ everyone instead (`LOB-02`).
 - Given a player has the Fortune Teller, when the game starts, then the Storyteller must pick a good player as the red herring (`RULE-09`).
 - Given a player has the Drunk, then their role card shows the shown role, never "Drunk".
 - Given 5 to 15 players, when the Storyteller asks for a random game, then it can always start.
+- Given 7 seats and 7 players, when someone joins, then they watch, and can't play until a seat is free or added.
+- Given 9 players, when the Storyteller asks for 7 seats, then it is refused and nobody loses their seat.
 
 ---
 
