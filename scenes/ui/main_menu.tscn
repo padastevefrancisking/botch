@@ -7,7 +7,7 @@
 [sub_resource type="ShaderMaterial" id="fog"]
 shader = ExtResource("3")
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "credits_button", "quit_button", "message", "fog")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "credits_button", "quit_button", "message", "fog", "version_label")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,6 +27,7 @@ credits_button = NodePath("Center/Panel/Box/Bottom/CreditsButton")
 quit_button = NodePath("Center/Panel/Box/Bottom/QuitButton")
 message = NodePath("Center/Panel/Box/Message")
 fog = NodePath("Fog")
+version_label = NodePath("Version")
 
 [node name="Fog" type="ColorRect" parent="."]
 material = SubResource("fog")
@@ -127,3 +128,18 @@ text = "Credits"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Quit"
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -4.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"Faint"

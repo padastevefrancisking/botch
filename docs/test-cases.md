@@ -955,6 +955,7 @@ These press the real buttons, with several people connected.
 | IT-LOB-34 | LOB-02, NET-07 | Hand it over after dealing | It asks first; nobody is left with a role, and the new Storyteller was sent none | Pass |
 | IT-LOB-35 | LOB-02 | Hand it to themselves, or to someone who just left | Refused; the roles stay | Pass |
 | IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
+| IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned, next to the other notices; the new host too | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
@@ -972,6 +973,7 @@ Tests run without a window, so full screen itself is checked by hand.
 | IT-MENU-07 | MENU-02 | Press a button, start the game, then go back to the lobby | A click; the music stops, then plays again | Pass |
 | IT-MENU-08 | NET-11 | Return to a room with an empty name field | The remembered name stays | Pass |
 | IT-MENU-09 | MENU-03 | Open the credits, then press Back or Escape, or get into a room | They close | Pass |
+| IT-MENU-11 | MENU-04 | Open the menu | It shows the version from the project settings | Pass |
 | IT-MENU-10 | MENU-02 | The fog behind the menu, with fewer animations and with the menu hidden | It moves; it stands still | Pass |
 
 ### 2.52 Choosing roles and seats (`RolePicker`, `MemberList`): `test/integration/test_lobby_setup.gd`
@@ -1042,6 +1044,16 @@ They need Node.
 | E2E-NET-06 | NET-14 | The room service stops mid-game, then someone new tries to join | The game goes on; the new person is refused | Pass |
 | E2E-NET-07 | NET-01, NET-10 | Wrong codes, and an older version of the game | Refused, each with its reason | Pass |
 | E2E-ASK-01 | ST-12, ST-13, ST-16 | A whole online game with wrong steps sent back or undone | Same winner and deaths as without the mistakes | Pass |
+
+### 3.2 The exported game: `tools/check_export.sh`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| E2E-EXP-01 | § | Export for Windows, Linux and the web, then start the Linux one (in CI) | No errors | Not run yet |
+| E2E-EXP-02 | NET-03, NET-08 | Two exported Windows copies meet over the live room service, then the host closes | Both in the lobby; the other one becomes host | Pass |
+| E2E-EXP-03 | NET-16 | A browser and a Windows copy meet, each hosting once | Both in the lobby; the browser takes over as host | Pass |
+| E2E-EXP-04 | NET-16 | In the browser: music, copy and paste the code, reload | It plays; both work; the name and the last room are still there | Pass |
+| E2E-EXP-05 | NET-16 | The tab of a player, then of the host, stands still for up to a minute | They stay in the room; the others wait for the host; everything goes on afterwards | Pass |
 
 By hand: two computers on different networks, one with the direct route blocked so it uses the
 relay; and the web build together with the Windows build.

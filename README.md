@@ -42,6 +42,7 @@ In development, and not playable yet.
 | `src/reveals/` | What an ability sees about a player: role, team or alignment |
 | `src/ui/` | The scripts of the screens in `scenes/ui/` |
 | `server/room-service/` | The small online service that turns room codes into rooms |
+| `tools/` | Scripts that build the game and check the result |
 | `scenes/`, `assets/` | Screens and their theme, maps, art, shaders and sound |
 | `test/unit/` | Rules on their own, without the autoloads |
 | `test/integration/` | Abilities and rules through `GameManager` and `EventBus` |
@@ -78,14 +79,28 @@ gdformat --check src test constants
 1. Open an issue. Its acceptance criteria become your tests.
 2. Branch from `develop`: `feat/short-name`, `fix/short-name` or `docs/short-name`.
 3. Red: write a failing test named after its case and rule. Green: make it pass. Refactor. Commit.
-4. Open a PR into `develop`. CI runs the lint checks and all three test layers, and the room service's tests.
+4. Open a PR into `develop`. CI runs the lint checks, all three test layers and the room service's
+   tests, and exports the game.
 5. Merge when it's green.
 
-## Releases
+## Building the game
 
-Merging to `main` is set up to publish a web build to GitHub Pages, and pushing a `v*` tag to attach
-a Windows build to a GitHub Release. Both are skipped until `export_presets.cfg` is committed with
-presets named `Web` and `Windows Desktop`.
+This makes `build/BotCh-<version>-windows.zip` and `build/BotCh-<version>-web.zip`, with the game and
+the licences that have to come with it. It needs Godot's export templates (Editor > Manage Export Templates):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Godot "C:\path\to\Godot_console.exe"
+```
+
+- The version is `config/version` in `project.godot`. Raise it for every build you send to someone.
+- `export_presets.cfg` leaves out the tests, tools and unused music. To use another track, remove it
+  from `exclude_filter` there.
+- The web version needs a web server, such as an [itch.io](https://itch.io) page of the kind HTML. Opening its
+  `index.html` from a folder doesn't work.
+- CI exports and starts the game on every pull request.
+
+Builds are only shared with friends for now. The **CD** workflow only starts by hand, and makes a draft
+release that nobody else can see until it's published.
 
 ## Credits
 

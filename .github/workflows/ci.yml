@@ -40,6 +40,20 @@ jobs:
       - name: Check that Cloudflare would accept it
         run: npx wrangler deploy --dry-run
 
+  # The tests run from the project, so they can't notice something missing from the exported game.
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-godot
+        with:
+          templates: "true"
+      - name: Export the game
+        shell: pwsh
+        run: ./tools/build.ps1 -Only windows, linux, web
+      - name: Start the Linux version
+        run: bash tools/check_export.sh build/linux/BotCh.x86_64
+
   test:
     runs-on: ubuntu-latest
     strategy:

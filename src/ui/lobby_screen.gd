@@ -7,6 +7,7 @@ extends Control
 
 const PLAYING_HOST := "The host is playing, and their computer knows every role."
 const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connection, the game ends."
+const BROWSER_HOST := "Keep this tab in view. A hidden tab pauses, and the room needs your game."
 
 @export var code_label: Label
 @export var copy_button: Button
@@ -41,6 +42,9 @@ const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connect
 @export var start_button: Button
 @export var phase_lengths: PhaseLengths
 @export var confirm: ConfirmPanel
+
+## Tests replace this. Browsers pause a game that nobody can see, and with it the room (NET-16).
+var is_in_browser := OS.has_feature("web")
 
 var _network: Main.NetworkScript
 var _chosen: StringName
@@ -94,11 +98,7 @@ func refresh() -> void:
 		var teller := room.member_by_id(room.storyteller_id)
 		status.text = "Waiting for %s to start the game." % teller.display_name
 
-	host_notice.text = ""
-	if room.has_playing_host():
-		host_notice.text = PLAYING_HOST
-	elif _network.is_host() and _is_storyteller():
-		host_notice.text = ONE_FOR_ALL
+	host_notice.text = "\n".join(_host_notices(room))
 
 	seat_button.visible = not _is_storyteller()
 	seat_button.text = "Watch instead" if _is_seated(room) else "Take a seat"
@@ -109,6 +109,17 @@ func refresh() -> void:
 	shuffle_button.disabled = _network.view.setup_roles().is_empty()
 	start_button.visible = _is_storyteller()
 	start_button.disabled = problem != ""
+
+
+func _host_notices(room: Room) -> PackedStringArray:
+	var out := PackedStringArray()
+	if room.has_playing_host():
+		out.append(PLAYING_HOST)
+	elif _network.is_host() and _is_storyteller():
+		out.append(ONE_FOR_ALL)
+	if _network.is_host() and is_in_browser:
+		out.append(BROWSER_HOST)
+	return out
 
 
 func show_message(text: String) -> void:
