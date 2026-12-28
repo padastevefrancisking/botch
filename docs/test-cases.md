@@ -64,6 +64,7 @@ Seat 0 is the Demon in every game.
 | UT-VOTE-02 | RULE-24 | Below the threshold | 2 votes, 5 living, no earlier nomination | Not on the block | Pass |
 | UT-VOTE-03 | RULE-24 | Beats the earlier best | 4 votes after an earlier 3 | On the block | Pass |
 | UT-VOTE-04 | RULE-25 | Ties the earlier best | 3 votes after an earlier 3 | Not on the block | Pass |
+| UT-VOTE-05 | RULE-24, RULE-25 | How many the next nominee needs | 5 living, after 0, 1, 3 and 4 votes | 3, 3, 4, 5 | Pass |
 
 ### 1.3 Who may vote (`src/queries/vote_query.gd`): `test/unit/queries/test_vote_query.gd`
 

@@ -66,6 +66,8 @@ func state_for(member: Member) -> Dictionary:
 		"vote": _vote(),
 		"waiting": _waiting_for(member),
 	}
+	if Phases.is_day(GameManager.phase):
+		state["day"] = GameManager.day.to_view()
 	if _sees_everything(member):
 		state["grimoire"] = GameManager.players.map(
 			func(p: PlayerState) -> Dictionary: return GrimoireEntry.new(p).to_view()

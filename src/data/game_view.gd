@@ -67,6 +67,12 @@ func vote() -> Dictionary:
 	return _state.get("vote", {})
 
 
+## By day, from [method Day.to_view]: "nominators", "nominees", "needed" and "will_be_executed".
+## Empty otherwise.
+func day() -> Dictionary:
+	return _state.get("day", {})
+
+
 ## Who is awake: "player", "pick_count", and "targets" they may pick. Empty while asleep. The
 ## Storyteller sees it for everyone.
 func awake() -> Dictionary:
