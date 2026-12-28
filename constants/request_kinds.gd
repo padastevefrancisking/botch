@@ -4,9 +4,11 @@ extends RefCounted
 ## What someone may ask the host to do (NET-04). Sent with [code]Network.request()[/code] and
 ## answered by [Requests], which says what data each one needs.
 
-# In the lobby: anyone
+# In the lobby: anyone for themselves, or the Storyteller for someone else
 const TAKE_SEAT := &"REQUEST_TAKE_SEAT"
 const LEAVE_SEAT := &"REQUEST_LEAVE_SEAT"
+
+# In the lobby: anyone
 const SET_LOOK := &"REQUEST_SET_LOOK"
 
 # In the lobby: the host or the Storyteller
@@ -16,6 +18,7 @@ const GIVE_STORYTELLER := &"REQUEST_GIVE_STORYTELLER"
 const REMOVE_MEMBER := &"REQUEST_REMOVE_MEMBER"
 
 # In the lobby: the Storyteller
+const SET_SEAT_COUNT := &"REQUEST_SET_SEAT_COUNT"
 const MOVE_SEAT := &"REQUEST_MOVE_SEAT"
 const ASSIGN_ROLE := &"REQUEST_ASSIGN_ROLE"
 const SHUFFLE_ROLES := &"REQUEST_SHUFFLE_ROLES"

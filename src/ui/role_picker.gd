@@ -14,6 +14,8 @@ const TITLES := ["Townsfolk", "Outsiders", "Minions", "Demon"]
 ## By [enum Teams.Kind], like [member lists].
 @export var counts: Array[Label]
 @export var lists: Array[VBoxContainer]
+## Who gets the role.
+@export var player_label: Label
 @export var none_button: Button
 @export var done_button: Button
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 
 ## [param seat] is the chosen player's place in [param setup].
 func update(setup: GameSetup, seat: Seat) -> void:
+	player_label.text = seat.display_name
 	var needed := setup.needed()
 	for team in Teams.ALL:
 		var text := "%s  %d" % [TITLES[team], setup.picked(team)]

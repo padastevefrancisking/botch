@@ -49,6 +49,7 @@ func _init(room: Room) -> void:
 
 	_in_lobby(RequestKinds.REMOVE_MEMBER, _is_host, _remove_member)
 
+	_in_lobby(RequestKinds.SET_SEAT_COUNT, _is_storyteller, _set_seat_count)
 	_in_lobby(RequestKinds.MOVE_SEAT, _is_storyteller, _move_seat)
 	_in_lobby(RequestKinds.ASSIGN_ROLE, _is_storyteller, _assign_role)
 	_in_lobby(RequestKinds.SHUFFLE_ROLES, _is_storyteller, _shuffle_roles)
@@ -178,23 +179,52 @@ func _is_player_or_storyteller(sender: Member) -> bool:
 # In the lobby
 
 
-func _take_seat(sender: Member, _data: Dictionary) -> StringName:
-	if _room.seat_of(sender) != null:
+## With "member", the Storyteller gives someone else a seat.
+func _take_seat(sender: Member, data: Dictionary) -> StringName:
+	var member := _who_moves(sender, data)
+	if member == null:
+		return RefuseReasons.BAD_REQUEST
+	if member != sender and not _is_storyteller(sender):
+		return RefuseReasons.NOT_ALLOWED
+	if _room.seat_of(member) != null:
 		return RefuseReasons.NOT_NOW
 	if not _room.can_sit():
 		return RefuseReasons.ROOM_FULL
 
-	_room.sit(sender)
+	_room.sit(member)
 	return RefuseReasons.NONE
 
 
-func _leave_seat(sender: Member, _data: Dictionary) -> StringName:
-	if _room.seat_of(sender) == null:
+## With "member", the Storyteller lets someone else watch.
+func _leave_seat(sender: Member, data: Dictionary) -> StringName:
+	var member := _who_moves(sender, data)
+	if member == null:
+		return RefuseReasons.BAD_REQUEST
+	if member != sender and not _is_storyteller(sender):
+		return RefuseReasons.NOT_ALLOWED
+	if _room.seat_of(member) == null:
 		return RefuseReasons.NOT_NOW
 	if _room.spectators().size() >= RoomLimits.SPECTATORS:
 		return RefuseReasons.ROOM_FULL
 
-	_room.stand_up(sender)
+	_room.stand_up(member)
+	return RefuseReasons.NONE
+
+
+## Whoever "member" names, or the sender if it isn't there. Null if it names nobody.
+func _who_moves(sender: Member, data: Dictionary) -> Member:
+	return _room.member_by_id(_id(data, "member")) if data.has("member") else sender
+
+
+## Needs "count". Nobody loses their seat over it.
+func _set_seat_count(_sender: Member, data: Dictionary) -> StringName:
+	var count: Variant = data.get("count")
+	if not count is int or count < RoomLimits.MIN_PLAYERS or count > RoomLimits.PLAYERS:
+		return RefuseReasons.BAD_REQUEST
+	if count < _room.game_setup.seats.size():
+		return RefuseReasons.NOT_NOW
+
+	_room.seat_count = count
 	return RefuseReasons.NONE
 
 

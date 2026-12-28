@@ -957,7 +957,7 @@ These press the real buttons, with several people connected.
 | IT-LOB-34 | LOB-02, NET-07 | Hand it over after dealing | It asks first; nobody is left with a role, and the new Storyteller was sent none | Pass |
 | IT-LOB-35 | LOB-02 | Hand it to themselves, or to someone who just left | Refused; the roles stay | Pass |
 | IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
-| IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned, next to the other notices; the new host too | Pass |
+| IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned; so is the new host, next to the warning that the host plays | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
@@ -1018,6 +1018,19 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOB-25 | ST-02 | Phase lengths: typed, with the buttons, too short, too long, or nonsense | Kept within 5 seconds and an hour, or left as they were; everyone sees them; only the Storyteller changes them | Pass |
 | IT-LOB-43 | LOB-06 | Deal random roles after nothing, after random ones, and after picking one | Only asks when a picked role would be lost | Pass |
 | IT-LOB-44 | ST-02 | Someone joins while the Storyteller is typing a length | What they typed stays | Pass |
+
+### 2.55 The number of seats (`Room`, `Requests`, `LobbyScreen`): `test/integration/test_lobby_seats.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-SEATS-01 | LOB-08 | 7 seats, all taken, then someone joins | They watch, until a seat is added or free | Pass |
+| IT-SEATS-02 | LOB-08, RULE-03 | Fewer seats than players, under 5, over 15, or not a number | Refused; nobody loses their seat | Pass |
+| IT-SEATS-03 | LOB-08 | Two spectators want the last seat at once | One gets it; the other is told | Pass |
+| IT-SEATS-04 | LOB-08, NET-09 | The Storyteller moves a player to watching, and back | Works, and their role is free; not into a full table, nor when 10 are watching | Pass |
+| IT-SEATS-05 | LOB-08 | Someone else moves a person or sets the number; the Storyteller moves nobody; during a game | Refused; no buttons for it | Pass |
+| IT-SEATS-06 | NET-08 | The host leaves after the number was set | The new host keeps it | Pass |
+| IT-SEATS-07 | LOB-08 | The buttons for the number | One seat each time; disabled at 5, at 15, and at the number of players | Pass |
+| IT-SEATS-08 | LOB-08 | A player or a spectator is chosen, with 15 players, long names and every notice | It all fits in the smallest window; the name is there once | Pass |
 
 ---
 
