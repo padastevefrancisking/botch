@@ -7,8 +7,9 @@ export const CODE_LENGTH = 6;
 /** 15 players, 1 Storyteller and 10 spectators (NET-09). */
 export const MAX_PEOPLE = 26;
 
-/** How long a lost host may take to come back before someone else hosts (NET-08). */
-export const HOST_WAIT_MS = 20_000;
+/** How long a lost host may take to come back before someone else hosts (NET-08). Getting back online
+ * takes a while after the internet itself has returned. */
+export const HOST_WAIT_MS = 45_000;
 /** How long a room stays open with nobody in it (NET-15). */
 export const EMPTY_WAIT_MS = 60_000;
 /** Games send "ping" every 5 seconds. Someone silent for this long is gone, even if their

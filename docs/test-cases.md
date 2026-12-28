@@ -132,7 +132,7 @@ Run with Node's own test runner, not GUT: `npm test` in `server/room-service`.
 | UT-ROOM-05 | NET-09 | 27th person | "Room is full" | Pass |
 | UT-ROOM-06 | NET-10 | Different version | Refused with the reason | Pass |
 | UT-ROOM-07 | NET-08 | Host presses Leave | Next in join order is host at once, same code | Pass |
-| UT-ROOM-08 | NET-08 | Host drops, back within 20 s | Still host | Pass |
+| UT-ROOM-08 | NET-08 | Host drops, back within 45 s | Still host | Pass |
 | UT-ROOM-09 | NET-08 | Host drops for longer | Next in join order is host; the old host returns as an ordinary member | Pass |
 | UT-ROOM-10 | NET-08 | The next person has dropped too | Skipped | Pass |
 | UT-ROOM-11 | NET-08 | Two hosts leave one after the other | The third person is host | Pass |
@@ -141,10 +141,12 @@ Run with Node's own test runner, not GUT: `npm test` in `server/room-service`.
 | UT-ROOM-14 | NET-11 | Return while the old connection still looks open | The new one replaces it, one person | Pass |
 | UT-ROOM-15 | NET-07 | An introduction to someone in another room, or claiming another sender | Not delivered; the real sender is used | Pass |
 | UT-ROOM-16 | NET-15 | Everyone gone for a minute, and someone back just before | Closed; stays open | Pass |
-| UT-ROOM-17 | NET-08 | The host's computer loses power, so their connection still looks open | A new host 20 s after they were last heard | Pass |
+| UT-ROOM-17 | NET-08 | The host's computer loses power, so their connection still looks open | A new host 45 s after they were last heard | Pass |
 | UT-ROOM-18 | NET-08 | The host restarts their game, with others there and alone | The next person hosts; alone, they host again | Pass |
 | UT-ROOM-19 | NET-14 | The service was down, and the host is the last to be back | Still host, and the game goes on | Pass |
 | UT-ROOM-20 | NET-07 | Broken, empty and huge messages | Ignored | Pass |
+| UT-ROOM-21 | NET-08 | The host is gone, and everyone else reconnects at the same moment, again and again | A new host after 45 s; the wait doesn't start over | Pass |
+| UT-ROOM-22 | NET-08 | The host was silent for too long, but their game still runs | Their connection is closed, so they return: as the host in time, otherwise as an ordinary member | Pass |
 
 ---
 

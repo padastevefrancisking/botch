@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeCode, openWithFreeCode, readCode } from "../src/codes.js";
 import { Reasons } from "../src/config.js";
-import { Keeper, REPLACED } from "../src/keeper.js";
+import { Keeper, REPLACED, SILENT } from "../src/keeper.js";
 
 const CODE = "ABC234";
 const SECOND = 1000;
@@ -153,11 +153,11 @@ test("UT-ROOM-07 the host leaves", async () => {
 	assert.ok(welcome(table.cat).round > welcome(table.ana).round);
 });
 
-test("UT-ROOM-08 the host drops and is back within 20 seconds", async () => {
+test("UT-ROOM-08 the host drops and is back within 45 seconds", async () => {
 	const table = await Table.withPeople("ana", "ben");
 	const { round } = welcome(table.ana);
 	await table.drop(table.ana);
-	await table.wait(19);
+	await table.wait(44);
 	table.ana = await table.join("ana", { round });
 	await table.wait(60);
 	assert.deepEqual(table.hosts(), ["ana"]);
@@ -169,7 +169,7 @@ test("UT-ROOM-09 the host is gone for longer", async () => {
 	const table = await Table.withPeople("ana", "ben", "cat");
 	const { round } = welcome(table.ana);
 	await table.drop(table.ana);
-	await table.wait(19);
+	await table.wait(44);
 	assert.deepEqual(table.hosts(), []);
 	await table.wait(1);
 	assert.deepEqual(table.hosts(), ["ben"]);
@@ -281,8 +281,10 @@ test("UT-ROOM-17 the host's computer loses power, so the connection still looks 
 	table.now = 16 * SECOND;
 	await table.drop(table.cat);
 	table.cat = await table.join("cat");
-	await table.wait(4);
-	assert.equal(welcome(table.ben).is_host, true, "20 seconds after they were last heard");
+	await table.wait(28);
+	assert.equal(welcome(table.ben).is_host, false);
+	await table.wait(1);
+	assert.equal(welcome(table.ben).is_host, true, "45 seconds after they were last heard");
 });
 
 test("UT-ROOM-18 the host restarts their game", async () => {
@@ -328,4 +330,51 @@ test("UT-ROOM-20 messages that make no sense", async () => {
 	}
 	assert.deepEqual(table.hosts(), ["ana"]);
 	assert.equal(table.ana.inbox.length, 1);
+});
+
+test("UT-ROOM-21 the others reconnect at the same moment while the host is away", async () => {
+	for (const [names, isSilent] of [[["ben"], false], [["ben", "cat"], false], [["ben"], true]]) {
+		const table = await Table.withPeople("ana", ...names);
+		const { round } = welcome(table.ana);
+		// Their connection may still look open, as when their internet fails
+		if (isSilent) table.ana.lastHeard = 0;
+		else await table.drop(table.ana);
+
+		// Their games try again every 5 seconds, so the room is empty for a blink each time
+		for (let i = 0; i < 8; i++) {
+			await table.wait(5);
+			for (const name of names) await table.drop(table[name]);
+			for (const name of names) table[name] = await table.join(name, { round });
+		}
+		await table.wait(4);
+		assert.deepEqual(table.hosts(), []);
+		await table.wait(1);
+		assert.deepEqual(table.hosts(), ["ben"]);
+	}
+});
+
+test("UT-ROOM-22 a host who was silent for too long hears about it", async () => {
+	const table = await Table.withPeople("ana", "ben", "cat");
+	const { round } = welcome(table.ana);
+	table.ana.lastHeard = 0;
+	table.now = 16 * SECOND;
+	await table.drop(table.cat);
+	table.cat = await table.join("cat");
+	assert.equal(table.ana.closedWith, SILENT, "so their game knows that it has to come back");
+	assert.equal(table.ben.closedWith, null);
+
+	// In time, they still host. Hearing about the old connection late changes nothing
+	const old = table.ana;
+	table.ana = await table.join("ana", { round });
+	await table.keeper.closed(old, table.now);
+	await table.wait(60);
+	assert.deepEqual(table.hosts(), ["ana"]);
+
+	// Too late, they join as an ordinary person, so there are never two hosts
+	table.ana.lastHeard = table.now - 16 * SECOND;
+	await table.drop(table.cat);
+	table.cat = await table.join("cat");
+	await table.wait(30);
+	table.ana = await table.join("ana", { round });
+	assert.deepEqual(table.hosts(), ["ben"]);
 });
