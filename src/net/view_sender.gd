@@ -74,6 +74,8 @@ func state_for(member: Member) -> Dictionary:
 	if _is_storyteller(member):
 		state["undo"] = _history.next_undo()
 		state["question"] = _history.question()
+		if Phases.is_night(GameManager.phase):
+			state["to_wake"] = PlayerState.ids(GameManager.night.still_to_wake())
 
 	var player := GameManager.player_by_id(member.id)
 	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk

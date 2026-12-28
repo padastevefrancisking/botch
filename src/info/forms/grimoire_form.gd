@@ -32,6 +32,10 @@ func pick_default() -> void:
 		self.entries.append(entry)
 
 
+func kind() -> StringName:
+	return InfoKinds.GRIMOIRE
+
+
 func needs_storyteller() -> bool:
 	return self._poisoned
 

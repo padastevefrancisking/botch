@@ -73,6 +73,12 @@ func awake() -> Dictionary:
 	return _state.get("awake", {})
 
 
+## Who still has to wake tonight after whoever is awake, in order. Empty for everyone but the
+## Storyteller.
+func to_wake() -> Array:
+	return _state.get("to_wake", [])
+
+
 ## Every player's page, from [GrimoireEntry]. Only for the Storyteller until every
 ## role is revealed.
 func grimoire() -> Array:

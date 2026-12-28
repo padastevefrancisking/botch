@@ -21,6 +21,10 @@ func _init(p_receiver: PlayerState, p_reveal: Reveal, p_among: Array[PlayerState
 	self.pick_default()
 
 
+func kind() -> StringName:
+	return InfoKinds.YES_NO
+
+
 func needs_storyteller() -> bool:
 	return self._poisoned
 

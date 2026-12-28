@@ -793,6 +793,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-14 | NET-07 | Someone is awake | Only they and the Storyteller know; they see who they may pick | Pass |
 | IT-VIEW-15 | ST-02, ST-05 | The timer is extended or paused | Everyone's countdown follows | Pass |
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
+| IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
 
 ### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
 

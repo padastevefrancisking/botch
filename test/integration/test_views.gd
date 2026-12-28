@@ -296,6 +296,20 @@ func test_it_view_14_net_07_only_the_awake_player_is_asked() -> void:
 	assert_eq(_table.view(POISONER).awake(), {}, "the Storyteller ended the night")
 
 
+func test_it_view_17_st_06_who_still_has_to_wake() -> void:
+	await _start()
+	var expected := NightOrder.wake_list(GameManager.players, true)
+	assert_eq(_table.view(HOST).to_wake(), PlayerState.ids(expected))
+	for i in expected.size():
+		await _table.send(HOST, RequestKinds.WAKE_NEXT)
+		assert_eq(_table.view(HOST).to_wake(), PlayerState.ids(expected.slice(i + 1)))
+		for side in range(1, _table.sides.size()):
+			assert_eq(_table.view(side).to_wake(), [], "only the Storyteller")
+
+	await _table.next_phase(Phases.DAWN)
+	assert_eq(_table.view(HOST).to_wake(), [])
+
+
 func test_it_view_15_st_02_timer() -> void:
 	await _start()
 	await _table.next_phase(Phases.TALKS)
