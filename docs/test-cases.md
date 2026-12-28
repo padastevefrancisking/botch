@@ -1051,14 +1051,16 @@ They need Node.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
-| E2E-EXP-01 | § | Export for Windows, Linux and the web, then start the Linux one (in CI) | No errors | Not run yet |
+| E2E-EXP-01 | § | Export for Windows, Linux and the web, then start the Linux one (in CI) | No errors | Pass |
 | E2E-EXP-02 | NET-03, NET-08 | Two exported Windows copies meet over the live room service, then the host closes | Both in the lobby; the other one becomes host | Pass |
 | E2E-EXP-03 | NET-16 | A browser and a Windows copy meet, each hosting once | Both in the lobby; the browser takes over as host | Pass |
 | E2E-EXP-04 | NET-16 | In the browser: music, copy and paste the code, reload | It plays; both work; the name and the last room are still there | Pass |
 | E2E-EXP-05 | NET-16 | The tab of a player, then of the host, stands still for up to a minute | They stay in the room; the others wait for the host; everything goes on afterwards | Pass |
+| E2E-EXP-06 | NET-03, NET-08 | By hand: Windows copies on two networks, without the relay, each hosting once; then the host closes the game | They meet; the other one becomes host | Pass |
+| E2E-EXP-07 | LOB-07 | By hand: a game starts with people on two networks | Everyone sees their own role | Pass |
 
-By hand: two computers on different networks, one with the direct route blocked so it uses the
-relay; and the web build together with the Windows build.
+Not run yet, by hand: two computers on different networks, one with the direct route blocked so it uses
+the relay; and the web build together with the Windows build on two networks.
 
 ---
 
