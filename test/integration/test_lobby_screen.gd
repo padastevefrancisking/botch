@@ -157,6 +157,27 @@ func test_it_lob_08_net_08_host_leaves_the_lobby() -> void:
 	assert_eq(_names(next.lobby.storyteller), ["P2"])
 
 
+func test_it_menu_12_net_16_only_a_host_in_a_browser_is_warned() -> void:
+	await _table.open(2)
+	var host := _open_window(_table.sides[HOST]).lobby
+	var next := _open_window(_table.sides[1]).lobby
+	assert_eq(host.host_notice.text, LobbyScreen.ONE_FOR_ALL, "not in a browser")
+
+	next.is_in_browser = true
+	next.refresh()
+	assert_eq(next.host_notice.text, "", "not the host")
+
+	# Next to the other notices, which stay just as important
+	host.is_in_browser = true
+	host.refresh()
+	assert_string_contains(host.host_notice.text, LobbyScreen.BROWSER_HOST)
+	assert_string_contains(host.host_notice.text, LobbyScreen.ONE_FOR_ALL)
+
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(1, [2])
+	assert_string_contains(next.host_notice.text, LobbyScreen.BROWSER_HOST)
+
+
 func test_it_lob_09_net_11_connection_lost_mid_game() -> void:
 	await _table.open(5)
 	await _table.start_game(FIVE)

@@ -28,7 +28,7 @@ given/when/then so they can become tests directly.
 | NET-13 | If the **Storyteller's connection drops** while the host is still there, the game pauses: the timer stops and requests are refused. The host can wait, or end the game with no winner. |
 | NET-14 | If the **room service** goes down, a game in progress goes on. Nobody can join or return until it's back. |
 | NET-15 | A room closes **one minute** after the last person is gone. |
-| NET-16 | The game also runs **in a browser**, together with the Windows version in one room. A browser pauses a game in a hidden tab, so everyone waits while the host's tab is hidden. A player in a hidden tab catches up when they come back. |
+| NET-16 | The game also runs **in a browser**, together with the Windows version in one room. A browser pauses a game in a hidden tab, so everyone waits while the host's tab is hidden. A host in a browser is told so. A player in a hidden tab catches up when they come back. |
 
 **Acceptance**
 - Given a room is open, when a player enters its code, then they join the lobby.
