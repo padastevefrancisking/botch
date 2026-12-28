@@ -28,6 +28,7 @@ given/when/then so they can become tests directly.
 | NET-13 | If the **Storyteller's connection drops** while the host is still there, the game pauses: the timer stops and requests are refused. The host can wait, or end the game with no winner. |
 | NET-14 | If the **room service** goes down, a game in progress goes on. Nobody can join or return until it's back. |
 | NET-15 | A room closes **one minute** after the last person is gone. |
+| NET-16 | The game also runs **in a browser**, together with the Windows version in one room. A browser pauses a game in a hidden tab, so everyone waits while the host's tab is hidden. A host in a browser is told so. A player in a hidden tab catches up when they come back. |
 
 **Acceptance**
 - Given a room is open, when a player enters its code, then they join the lobby.
@@ -75,6 +76,7 @@ everyone instead (`LOB-02`).
 | MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
 | MENU-02 | The settings can be opened from the main menu and the lobby: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. |
 | MENU-03 | The main menu has **credits**, which name everyone whose work the game uses and say that it is a fan game. |
+| MENU-04 | The main menu shows the game's version, so people can see that they have the same one. |
 
 **Acceptance**
 - Given roles were dealt, when the Storyteller role is handed to a player, then the old Storyteller has that player's seat, and nobody has a role.
