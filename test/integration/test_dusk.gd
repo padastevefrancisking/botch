@@ -47,7 +47,7 @@ func test_it_dusk_01_rule_16_after_every_day() -> void:
 	GameManager.next_phase()
 	assert_eq(GameManager.phase, Phases.DUSK, "without an execution")
 	assert_eq(GameManager.night_number, 1)
-	assert_almost_eq(GameManager.timer.time_left, 60.0, 1.0)
+	assert_true(GameManager.timer.is_stopped(), "no timer while people walk home")
 	GameManager.next_phase()
 	assert_eq(GameManager.phase, Phases.NIGHT)
 	assert_eq(GameManager.night_number, 2)

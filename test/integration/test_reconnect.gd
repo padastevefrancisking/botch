@@ -120,7 +120,6 @@ func test_it_conn_06_net_11_player_returns() -> void:
 	assert_eq(
 		_table.view(3).log_entries.map(func(e: LogEntry) -> Dictionary: return e.to_view()), entries
 	)
-	assert_true(_table.view(3).has_timer())
 
 	# And they can play on
 	await _table.next_phase(Phases.NOMINATIONS)
@@ -173,6 +172,7 @@ func test_it_conn_10_net_13_storyteller_drops() -> void:
 
 func test_it_conn_11_net_13_storyteller_returns() -> void:
 	await _start_with_other_storyteller()
+	await _table.next_phase(Phases.TALKS)
 	await _table.drop(TELLER)
 	var left := GameManager.timer.time_left
 	await _table.bring_back(TELLER)

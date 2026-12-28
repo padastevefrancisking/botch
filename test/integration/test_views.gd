@@ -298,6 +298,7 @@ func test_it_view_14_net_07_only_the_awake_player_is_asked() -> void:
 
 func test_it_view_15_st_02_timer() -> void:
 	await _start()
+	await _table.next_phase(Phases.TALKS)
 	assert_almost_eq(_table.view(MONK).time_left(), 300.0, 5.0)
 	await _table.send(HOST, RequestKinds.EXTEND_TIMER, {"seconds": 60})
 	assert_almost_eq(_table.view(MONK).time_left(), 360.0, 5.0)
@@ -311,7 +312,7 @@ func test_it_view_16_st_10_long_log_arrives_whole() -> void:
 	await _start()
 	for i in 100:
 		EventBus.announced.emit(StringName("NEWS_%d" % i))
-	await _table.send(HOST, RequestKinds.RESTART_TIMER)
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
 	var heard := _log(MONK, LogKinds.ANNOUNCED)
 	assert_eq(heard.size(), 100)
 	assert_eq(heard.back().data["announcement"], &"NEWS_99")

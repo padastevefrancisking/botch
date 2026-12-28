@@ -16,17 +16,13 @@ const EXECUTION := &"PHASE_EXECUTION"
 const DUSK := &"PHASE_DUSK"
 const GAME_OVER := &"PHASE_GAMEOVER"
 
-## How long each phase lasts unless the Storyteller changes it. Used by [PhaseTimer].
+## How long each phase lasts unless the Storyteller changes it. Used by [PhaseTimer]. The others
+## have no timer: nights take as long as they take, and the phases in between are short (RULE-13).
 const DEFAULT_SECONDS: Dictionary[StringName, float] = {
-	FIRST_NIGHT: 300.0,
-	NIGHT: 300.0,
-	DAWN: 30.0,
 	TALKS: 300.0,
 	DISCUSSION: 180.0,
 	NOMINATIONS: 60.0,
 	VOTING: 30.0,
-	EXECUTION: 30.0,
-	DUSK: 60.0,
 }
 ## The shortest and longest the Storyteller may make a phase (ST-02).
 const MIN_SECONDS := 5.0

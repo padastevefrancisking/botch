@@ -771,6 +771,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-12 | ST-05 | Pause, extend and restart the timer | The timer follows | Pass |
 | IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
 | IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
+| IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, extend and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
 

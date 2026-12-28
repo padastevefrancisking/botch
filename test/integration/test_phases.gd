@@ -187,27 +187,28 @@ func test_it_phase_10_new_night_and_day_are_ready_when_announced() -> void:
 
 func test_it_phase_11_rule_13_time_running_out_does_not_move_on() -> void:
 	watch_signals(EventBus)
-	GameManager.timer.durations[Phases.FIRST_NIGHT] = 0.05
-	GameManager.next_phase()
+	GameManager.timer.durations[Phases.TALKS] = 0.05
+	_go_to(Phases.TALKS)
 	await wait_for_signal(EventBus.time_up, 2.0)
 	assert_signal_emit_count(EventBus, "time_up", 1)
-	assert_eq(GameManager.phase, Phases.FIRST_NIGHT)
+	assert_eq(GameManager.phase, Phases.TALKS)
 
 	GameManager.timer.extend(20.0)
 	assert_almost_eq(GameManager.timer.time_left, 20.0, 1.0, "more time after it ran out")
 
 
 func test_it_phase_12_pause_does_not_carry_over() -> void:
-	GameManager.next_phase()
+	_go_to(Phases.TALKS)
 	GameManager.timer.paused = true
 	GameManager.timer.extend(20.0)
 	assert_true(GameManager.timer.paused, "more time doesn't unpause it")
 	GameManager.next_phase()
 	assert_false(GameManager.timer.paused)
-	assert_almost_eq(GameManager.timer.time_left, Phases.DEFAULT_SECONDS[Phases.DAWN], 1.0)
+	assert_almost_eq(GameManager.timer.time_left, Phases.DEFAULT_SECONDS[Phases.DISCUSSION], 1.0)
 
 
 func test_it_phase_13_new_game_stops_the_timer() -> void:
-	GameManager.next_phase()
+	_go_to(Phases.TALKS)
+	assert_false(GameManager.timer.is_stopped())
 	GameManager.reset()
 	assert_true(GameManager.timer.is_stopped())

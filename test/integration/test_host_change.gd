@@ -137,4 +137,5 @@ func test_it_conn_21_net_08_back_to_the_lobby_after_a_game() -> void:
 	# The same room plays again
 	await _table.start_game(ROLE_IDS)
 	assert_eq(_table.view(MONK).role_id(), Roles.MONK)
+	await _table.next_phase(Phases.TALKS)
 	assert_true(_table.view(MONK).has_timer())

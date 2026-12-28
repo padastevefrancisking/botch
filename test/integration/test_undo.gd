@@ -265,7 +265,7 @@ func test_it_undo_19_st_13_choices_from_before_the_first_night() -> void:
 	assert_ne(others, bluffs)
 	assert_eq(await _table.confirm(others), OK)
 	assert_eq(_log(IMP, LogKinds.TOLD)[0].data["info"]["bluffs"], others)
-	assert_almost_eq(_table.view(IMP).time_left(), 300.0, 5.0)
+	assert_false(_table.view(IMP).has_timer(), "nights have no timer")
 
 	await _table.next_phase(Phases.TALKS)
 	await _undo()
@@ -350,7 +350,7 @@ func test_it_undo_20_st_13_the_winner_declared_at_night() -> void:
 	assert_eq(await _undo(), OK)
 	assert_eq(_table.view(IMP).phase(), Phases.FIRST_NIGHT)
 	assert_true(_table.player(MONK).has_status(Statuses.POISONED))
-	assert_almost_eq(_table.view(IMP).time_left(), 300.0, 5.0)
+	assert_false(_table.view(IMP).has_timer(), "nights have no timer")
 	assert_eq(_log(IMP, LogKinds.WENT_BACK).size(), 1, "everyone saw the game end")
 
 

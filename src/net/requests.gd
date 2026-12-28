@@ -440,6 +440,8 @@ func _give_info(_player: PlayerState, _data: Dictionary) -> StringName:
 func _pause_timer(_sender: Member, data: Dictionary) -> StringName:
 	if not data.get("is_paused") is bool:
 		return RefuseReasons.BAD_REQUEST
+	if not GameManager.timer.has_timer():
+		return RefuseReasons.NOT_NOW
 
 	GameManager.timer.pause(data["is_paused"])
 	return RefuseReasons.NONE
@@ -453,7 +455,7 @@ func _extend_timer(_sender: Member, data: Dictionary) -> StringName:
 	# Written this way round so that NAN is refused too
 	if not (seconds > 0 and seconds <= MAX_EXTRA_SECONDS):
 		return RefuseReasons.BAD_REQUEST
-	if GameManager.winner != Winners.NONE:
+	if not GameManager.timer.has_timer():
 		return RefuseReasons.NOT_NOW
 
 	GameManager.timer.extend(seconds)
@@ -461,6 +463,9 @@ func _extend_timer(_sender: Member, data: Dictionary) -> StringName:
 
 
 func _restart_timer(_sender: Member, _data: Dictionary) -> StringName:
+	if not GameManager.timer.has_timer():
+		return RefuseReasons.NOT_NOW
+
 	GameManager.timer.restart(GameManager.phase)
 	return RefuseReasons.NONE
 

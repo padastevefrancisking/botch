@@ -154,21 +154,21 @@ func test_it_lob_25_st_02_buttons_for_phase_lengths() -> void:
 		[5, 10, 5], [55, 60, 50], [60, 90, 55], [75.5, 90, 60], [600, 660, 570], [3600, 3600, 3540]
 	]:
 		for is_more: bool in [true, false]:
-			var data := {"phase": Phases.DAWN, "seconds": step[0]}
+			var data := {"phase": Phases.VOTING, "seconds": step[0]}
 			await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
-			var row := lengths.row(Phases.DAWN)
+			var row := lengths.row(Phases.VOTING)
 			var button := row.more_button if is_more else row.less_button
 			button.pressed.emit()
 			await _table.settle()
 			var expected := float(step[1] if is_more else step[2])
-			assert_eq(_table.host_room().phase_seconds[Phases.DAWN], expected, str(step))
+			assert_eq(_table.host_room().phase_seconds[Phases.VOTING], expected, str(step))
 
 
 func test_it_lob_25_st_02_only_the_storyteller_changes_them() -> void:
 	await _table.open(2)
 	var other := _open_window(1).lobby
 	other.phases_button.pressed.emit()
-	var row := other.phase_lengths.row(Phases.NIGHT)
+	var row := other.phase_lengths.row(Phases.TALKS)
 	assert_false(row.edit.editable)
 	assert_false(row.more_button.visible)
 	assert_false(other.phase_lengths.usual_button.visible)

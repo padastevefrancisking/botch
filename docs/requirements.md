@@ -99,10 +99,10 @@ everyone instead (`LOB-02`).
 | --- | --- |
 | ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
 | ST-11 | Whenever a player would learn something, the Grimoire first shows it to the Storyteller, starting from the true answer. They confirm it even when there is nothing to choose, so that a wait doesn't mean the player is poisoned or the Drunk. A false answer is only possible where the rules allow it (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
-| ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
+| ST-02 | Some phases have a **timer** (`RULE-13`), shown to everyone. The Storyteller can set how long each of those lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
-| ST-05 | The Storyteller can pause, extend or reset the timer. |
+| ST-05 | The Storyteller can pause, extend or reset the timer, in a phase that has one. |
 | ST-06 | At night, the Storyteller steps through the **night order** (`rules.md` §8). For each role it shows who to wake and what they may choose, and records the result. The player picks their own targets, from a list with the living first, then the dead. Someone who died tonight stays among the living until dawn (`RULE-12`). |
 | ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Empath) and make public announcements. |
 | ST-08 | The Storyteller opens and closes nominations, and the vote count is computed automatically (`RULE-24`, `RULE-25`). |
