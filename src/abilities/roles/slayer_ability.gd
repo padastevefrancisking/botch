@@ -5,8 +5,6 @@ extends Ability
 
 const TARGET := 1
 
-var _used := false
-
 
 func target_count() -> int:
 	return self.TARGET
@@ -21,11 +19,11 @@ func acts_by_day() -> bool:
 
 
 func act(_target: Array[PlayerState]) -> void:
-	if not Phases.is_day(GameManager.phase) or _used:
+	if not Phases.is_day(GameManager.phase) or self.me.has_status(Statuses.ABILITY_USED):
 		return
 
 	# The shot is spent even if they're poisoned
-	self._used = true
+	GameManager.add_status(self.me, Statuses.ABILITY_USED)
 	if not GameManager.is_working(self.me):
 		return
 

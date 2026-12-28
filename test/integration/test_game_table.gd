@@ -11,7 +11,11 @@ const DRUNK := 5
 const SLAYER := 6
 const ROLE_IDS := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.EMPATH, Roles.DRUNK, Roles.SLAYER]
 const STATUSES: Array[StringName] = [
-	Statuses.POISONED, Statuses.PROTECTED, Statuses.MASTER, Statuses.RED_HERRING
+	Statuses.POISONED,
+	Statuses.PROTECTED,
+	Statuses.MASTER,
+	Statuses.RED_HERRING,
+	Statuses.ABILITY_USED,
 ]
 const MAIN := preload("res://scenes/main.tscn")
 
@@ -150,9 +154,9 @@ func test_it_table_05_hands_and_the_block() -> void:
 
 func test_it_table_06_choosing_players() -> void:
 	await _start()
-	await _choose_players(_open_window(EMPATH).game.table)
+	await _choose_players(_open_table("player_list", EMPATH))
 	await _table.bring_back(IMP)
-	await _choose_players(_open_window(HOST).game.table)
+	await _choose_players(_open_table("player_circle", HOST))
 
 
 func test_it_table_08_clicking_a_player() -> void:
@@ -224,7 +228,7 @@ func test_it_table_10_one_short_note_at_most() -> void:
 		[[PlayerMarks.RECONNECTING, PlayerMarks.DEAD, PlayerMarks.NO_VOTE], "reconnecting"],
 		[
 			[PlayerMarks.ON_BLOCK] + STATUSES,
-			"on the block, poisoned, protected, master, red herring"
+			"on the block, poisoned, protected, master, red herring, ability used"
 		],
 		[[PlayerMarks.DEAD, Statuses.POISONED], "poisoned"],
 	]:
@@ -382,6 +386,18 @@ func _marks(game: GameScreen, side: int) -> String:
 
 func _role(game: GameScreen, side: int) -> String:
 	return game.table.token(_table.id(side)).role_label.text
+
+
+## Only the list or the circle, without the panels that use it.
+func _open_table(scene: String, side: int) -> PlayerTable:
+	var table: PlayerTable = load("res://scenes/ui/game/%s.tscn" % scene).instantiate()
+	add_child_autofree(table)
+	var network := _table.sides[side]
+	var refresh := func() -> void: table.update(network.view, network.room, network.my_id)
+	network.view_changed.connect(refresh)
+	network.room_changed.connect(refresh)
+	refresh.call()
+	return table
 
 
 func _open_window(side: int) -> Main:
