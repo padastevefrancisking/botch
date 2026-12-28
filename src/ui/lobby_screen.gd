@@ -7,7 +7,10 @@ extends Control
 
 const PLAYING_HOST := "The host is playing, and their computer knows every role."
 const ONE_FOR_ALL := "Tip: you host and tell the story. If you lose your connection, the game ends."
-const BROWSER_HOST := "Keep this tab in view. A hidden tab pauses, and the room needs your game."
+const BROWSER_HOST := (
+	"Keep this tab in view, because a hidden tab pauses the game for everyone. "
+	+ "If you lose your connection, it ends."
+)
 
 @export var code_label: Label
 @export var copy_button: Button
@@ -115,10 +118,10 @@ func _host_notices(room: Room) -> PackedStringArray:
 	var out := PackedStringArray()
 	if room.has_playing_host():
 		out.append(PLAYING_HOST)
-	elif _network.is_host() and _is_storyteller():
-		out.append(ONE_FOR_ALL)
 	if _network.is_host() and is_in_browser:
 		out.append(BROWSER_HOST)
+	elif _network.is_host() and _is_storyteller():
+		out.append(ONE_FOR_ALL)
 	return out
 
 

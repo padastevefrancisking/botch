@@ -167,15 +167,15 @@ func test_it_menu_12_net_16_only_a_host_in_a_browser_is_warned() -> void:
 	next.refresh()
 	assert_eq(next.host_notice.text, "", "not the host")
 
-	# Next to the other notices, which stay just as important
+	# It also says what the usual tip does, as there is only space for one
 	host.is_in_browser = true
 	host.refresh()
-	assert_string_contains(host.host_notice.text, LobbyScreen.BROWSER_HOST)
-	assert_string_contains(host.host_notice.text, LobbyScreen.ONE_FOR_ALL)
+	assert_eq(host.host_notice.text, LobbyScreen.BROWSER_HOST)
 
 	_table.sides[HOST].leave_room()
 	await _table.until_hosted_by(1, [2])
 	assert_string_contains(next.host_notice.text, LobbyScreen.BROWSER_HOST)
+	assert_string_contains(next.host_notice.text, LobbyScreen.PLAYING_HOST)
 
 
 func test_it_lob_09_net_11_connection_lost_mid_game() -> void:

@@ -955,7 +955,7 @@ These press the real buttons, with several people connected.
 | IT-LOB-34 | LOB-02, NET-07 | Hand it over after dealing | It asks first; nobody is left with a role, and the new Storyteller was sent none | Pass |
 | IT-LOB-35 | LOB-02 | Hand it to themselves, or to someone who just left | Refused; the roles stay | Pass |
 | IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
-| IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned, next to the other notices; the new host too | Pass |
+| IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned; so is the new host, next to the warning that the host plays | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
