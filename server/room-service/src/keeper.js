@@ -1,9 +1,10 @@
 import { MAX_MESSAGE_LENGTH, Reasons } from "./config.js";
 import { Room } from "./room.js";
 
-/** Close codes. The game doesn't try to reconnect after these. */
+/** Close codes. The game doesn't try to reconnect after the first two. */
 export const REFUSED = 4000;
 export const REPLACED = 4001;
+export const SILENT = 4002;
 
 /**
  * Runs one room: reads what people send, and sends what the room answers. Knows no Cloudflare code
@@ -113,8 +114,13 @@ export class Keeper {
 	}
 
 	#dropSilent(now) {
-		const heard = new Map(this.env.sockets().map((s) => [s.connection, s.lastHeard]));
-		this.room.dropSilent((connection) => heard.get(connection) ?? now, now);
+		const sockets = new Map(this.env.sockets().map((s) => [s.connection, s]));
+		const lastHeard = (connection) => sockets.get(connection)?.lastHeard ?? now;
+		for (const connection of this.room.dropSilent(lastHeard, now)) {
+			// If their game still runs, this makes it come back. Otherwise a host who was replaced
+			// would never know
+			sockets.get(connection)?.close(SILENT);
+		}
 	}
 
 	async #finish(ice) {

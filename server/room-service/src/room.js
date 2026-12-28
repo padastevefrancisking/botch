@@ -53,9 +53,10 @@ export class Room {
 			s.people.push(person);
 		}
 
-		// Nobody was here to wait for the host, so the wait starts now
-		if (this.#online().length === 0 && s.host !== null) {
-			s.hostGoneAt = now;
+		// The wait for the host stood still while nobody was here. It must not start over, because
+		// everyone's game reconnects every few seconds, often at the same moment
+		if (s.hostGoneAt !== null && s.emptySince !== null) {
+			s.hostGoneAt += now - s.emptySince;
 		}
 
 		const replaced = person.isOnline ? person.connection : null;
@@ -82,8 +83,8 @@ export class Room {
 		return { connection: person.connection, replaced };
 	}
 
-	/** This connection is gone. They may come back. */
-	drop(connection, now) {
+	/** This connection is gone, maybe since a while ago. They may come back. */
+	drop(connection, now, goneAt = now) {
 		const person = this.#byConnection(connection);
 		if (!person) {
 			return;
@@ -91,7 +92,7 @@ export class Room {
 
 		person.isOnline = false;
 		if (person.identity === this.state.host) {
-			this.state.hostGoneAt = now;
+			this.state.hostGoneAt = goneAt;
 		}
 		this.#noteIfEmpty(now);
 	}
@@ -131,14 +132,16 @@ export class Room {
 		}
 	}
 
-	/** Drops everyone who has been silent for too long. `lastHeard` gives the time by connection. */
+	/**
+	 * Drops everyone who has been silent for too long, and returns their connections. `lastHeard`
+	 * gives the time by connection.
+	 */
 	dropSilent(lastHeard, now) {
-		for (const person of this.#online()) {
-			const heard = lastHeard(person.connection);
-			if (now - heard > SILENT_MS) {
-				this.drop(person.connection, heard);
-			}
+		const silent = this.connections().filter((c) => now - lastHeard(c) > SILENT_MS);
+		for (const connection of silent) {
+			this.drop(connection, now, lastHeard(connection));
 		}
+		return silent;
 	}
 
 	/** Does what is due by now: finding a new host, or closing the room. */
