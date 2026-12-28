@@ -14,7 +14,7 @@ In development, and not playable yet.
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
-| Networking | In progress: rooms work through the online [room service](server/room-service/README.md), but not yet tested between different networks |
+| Networking | Done, and tried by friends on two different networks. Rooms go through the online [room service](server/room-service/README.md) |
 | Main menu and lobby | In progress: create or join a room, choose the Storyteller, the roles, the number and order of the seats, the phase lengths and your character, and start |
 | Game screens, movement, voice | Not built |
 
