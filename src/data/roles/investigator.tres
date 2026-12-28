@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://db1tftpn45rjr"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_8jw3w"]
+[ext_resource type="Script" uid="uid://tygwmpmnhpsd" path="res://src/abilities/roles/investigator_ability.gd" id="1_hkhxm"]
+
+[sub_resource type="Resource" id="Resource_op0bo"]
+script = ExtResource("1_hkhxm")
+metadata/_custom_type_script = "uid://tygwmpmnhpsd"
+
+[resource]
+script = ExtResource("1_8jw3w")
+id = &"ROLE_INVESTIGATOR"
+display_name = "Investigator"
+ability = SubResource("Resource_op0bo")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

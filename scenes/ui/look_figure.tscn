@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/look_figure.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/Shaders/outline.gdshader" id="2"]
+[ext_resource type="Shader" path="res://assets/Shaders/grey.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="outline"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="grey"]
+shader = ExtResource("3")
+
+[node name="LookFigure" type="TextureRect"]
+custom_minimum_size = Vector2(16, 15)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 2
+script = ExtResource("1")
+outline = SubResource("outline")
+grey = SubResource("grey")

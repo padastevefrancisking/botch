@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://cqg4b0y4bb821"]
+
+[ext_resource type="Script" uid="uid://bnkj5p0h3u15d" path="res://src/abilities/roles/poisoner_ability.gd" id="1_lfjj7"]
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_mo7kb"]
+
+[sub_resource type="Resource" id="Resource_3aqp8"]
+script = ExtResource("1_lfjj7")
+metadata/_custom_type_script = "uid://bnkj5p0h3u15d"
+
+[resource]
+script = ExtResource("1_mo7kb")
+id = &"ROLE_POISONER"
+display_name = "Poisoner"
+team = 2
+ability = SubResource("Resource_3aqp8")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

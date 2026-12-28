@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/settings_panel.gd" id="1"]
+
+[node name="SettingsPanel" type="ColorRect" node_paths=PackedStringArray("panel", "music_slider", "music_label", "sounds_slider", "sounds_label", "full_screen_box", "animations_box", "back_button")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.1, 0.1, 0.85)
+script = ExtResource("1")
+panel = NodePath("Center/Panel")
+music_slider = NodePath("Center/Panel/Box/Volumes/MusicSlider")
+music_label = NodePath("Center/Panel/Box/Volumes/MusicValue")
+sounds_slider = NodePath("Center/Panel/Box/Volumes/SoundsSlider")
+sounds_label = NodePath("Center/Panel/Box/Volumes/SoundsValue")
+full_screen_box = NodePath("Center/Panel/Box/FullScreenBox")
+animations_box = NodePath("Center/Panel/Box/AnimationsBox")
+back_button = NodePath("Center/Panel/Box/BackButton")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "Settings"
+
+[node name="Volumes" type="GridContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+columns = 3
+
+[node name="MusicTitle" type="Label" parent="Center/Panel/Box/Volumes"]
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Box/Volumes"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 60.0
+
+[node name="MusicValue" type="Label" parent="Center/Panel/Box/Volumes"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 2
+text = "60%"
+
+[node name="SoundsTitle" type="Label" parent="Center/Panel/Box/Volumes"]
+layout_mode = 2
+text = "Sounds"
+
+[node name="SoundsSlider" type="HSlider" parent="Center/Panel/Box/Volumes"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 60.0
+
+[node name="SoundsValue" type="Label" parent="Center/Panel/Box/Volumes"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 2
+text = "80%"
+
+[node name="FullScreenBox" type="CheckBox" parent="Center/Panel/Box"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Full screen"
+
+[node name="AnimationsBox" type="CheckBox" parent="Center/Panel/Box"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Fewer animations"
+
+[node name="BackButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Back"

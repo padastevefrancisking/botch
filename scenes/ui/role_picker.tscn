@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/role_picker.gd" id="1"]
+
+[node name="RolePicker" type="PanelContainer" node_paths=PackedStringArray("counts", "lists", "player_label", "none_button", "done_button")]
+script = ExtResource("1")
+counts = [NodePath("Box/Columns/Left/TownsfolkCount"), NodePath("Box/Columns/Right/OutsidersCount"), NodePath("Box/Columns/Right/MinionsCount"), NodePath("Box/Columns/Right/DemonCount")]
+lists = [NodePath("Box/Columns/Left/Townsfolk"), NodePath("Box/Columns/Right/Outsiders"), NodePath("Box/Columns/Right/Minions"), NodePath("Box/Columns/Right/Demon")]
+player_label = NodePath("Box/Top/Player")
+none_button = NodePath("Box/Columns/Right/Buttons/NoneButton")
+done_button = NodePath("Box/Columns/Right/Buttons/DoneButton")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Top" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Box/Top"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Roles"
+
+[node name="Player" type="Label" parent="Box/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+clip_text = true
+text_overrun_behavior = 3
+text = "Ben"
+
+[node name="Columns" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Left" type="VBoxContainer" parent="Box/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Right" type="VBoxContainer" parent="Box/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="TownsfolkCount" type="Label" parent="Box/Columns/Left"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Townsfolk  0 of 1"
+
+[node name="Townsfolk" type="VBoxContainer" parent="Box/Columns/Left"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="OutsidersCount" type="Label" parent="Box/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Outsiders  0 of 1"
+
+[node name="Outsiders" type="VBoxContainer" parent="Box/Columns/Right"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MinionsCount" type="Label" parent="Box/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Minions  0 of 1"
+
+[node name="Minions" type="VBoxContainer" parent="Box/Columns/Right"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="DemonCount" type="Label" parent="Box/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Demon  0 of 1"
+
+[node name="Demon" type="VBoxContainer" parent="Box/Columns/Right"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Space" type="Control" parent="Box/Columns/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Box/Columns/Right"]
+layout_mode = 2
+
+[node name="NoneButton" type="Button" parent="Box/Columns/Right/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "No role"
+
+[node name="DoneButton" type="Button" parent="Box/Columns/Right/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Done"

@@ -10,10 +10,31 @@ config_version=5
 
 [application]
 
-config/name="botch"
-run/main_scene="uid://by236q5iotngh"
+config/name="BotCh"
+config/version="0.1.1"
+run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://assets/icon.png"
+
+[autoload]
+
+EventBus="*uid://dott02igfn28c"
+GameManager="*uid://bb8v6f0bfhmes"
+Network="*uid://c4xx8gw7xsvpv"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/stretch/scale_mode="integer"
+
+[gui]
+
+theme/custom="res://scenes/ui/theme.tres"
 
 [physics]
 
@@ -21,5 +42,7 @@ config/icon="res://icon.svg"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+environment/defaults/default_clear_color=Color(0.078, 0.106, 0.106, 1)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://bp5l0wl2al5yv"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_d6v5l"]
+[ext_resource type="Script" uid="uid://bvcahl6apc5hp" path="res://src/abilities/roles/saint_ability.gd" id="1_f4d5x"]
+
+[sub_resource type="Resource" id="Resource_6ysoe"]
+script = ExtResource("1_f4d5x")
+metadata/_custom_type_script = "uid://bvcahl6apc5hp"
+
+[resource]
+script = ExtResource("1_d6v5l")
+id = &"ROLE_SAINT"
+display_name = "Saint"
+team = 1
+ability = SubResource("Resource_6ysoe")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

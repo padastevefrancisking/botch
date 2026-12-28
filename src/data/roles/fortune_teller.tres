@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://ca4n7p1mkk8k6"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_mxmem"]
+[ext_resource type="Script" uid="uid://cne3s5racf0qd" path="res://src/abilities/roles/fortune_teller_ability.gd" id="1_t3hlg"]
+
+[sub_resource type="Resource" id="Resource_g84ms"]
+script = ExtResource("1_t3hlg")
+metadata/_custom_type_script = "uid://cne3s5racf0qd"
+
+[resource]
+script = ExtResource("1_mxmem")
+id = &"ROLE_FORTUNE_TELLER"
+display_name = "Fortune Teller"
+ability = SubResource("Resource_g84ms")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

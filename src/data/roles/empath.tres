@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoleDef" format=3 uid="uid://upriy3vasvld"]
+
+[ext_resource type="Script" uid="uid://d1slsk6ugh3so" path="res://src/data/role_def.gd" id="1_seilq"]
+[ext_resource type="Script" uid="uid://trbg0ytpmdwy" path="res://src/abilities/roles/empath_ability.gd" id="1_tvort"]
+
+[sub_resource type="Resource" id="Resource_6g7d1"]
+script = ExtResource("1_tvort")
+metadata/_custom_type_script = "uid://trbg0ytpmdwy"
+
+[resource]
+script = ExtResource("1_seilq")
+id = &"ROLE_EMPATH"
+display_name = "Empath"
+ability = SubResource("Resource_6g7d1")
+metadata/_custom_type_script = "uid://d1slsk6ugh3so"

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/phase_row.gd" id="1"]
+
+[node name="PhaseRow" type="HBoxContainer" node_paths=PackedStringArray("title", "less_button", "edit", "more_button")]
+script = ExtResource("1")
+title = NodePath("Title")
+less_button = NodePath("LessButton")
+edit = NodePath("Edit")
+more_button = NodePath("MoreButton")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "First Night"
+
+[node name="LessButton" type="Button" parent="."]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+text = "-"
+
+[node name="Edit" type="LineEdit" parent="."]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "5:00"
+max_length = 6
+alignment = 1
+
+[node name="MoreButton" type="Button" parent="."]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+text = "+"
