@@ -85,8 +85,8 @@ gdformat --check src test constants
 
 ## Building the game
 
-This makes `build/BotCh-<version>-windows.zip`, with the game and the licences that have to come with
-it. It needs Godot's export templates (Editor > Manage Export Templates):
+This makes `build/BotCh-<version>-windows.zip` and `build/BotCh-<version>-web.zip`, with the game and
+the licences that have to come with it. It needs Godot's export templates (Editor > Manage Export Templates):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Godot "C:\path\to\Godot_console.exe"
@@ -95,6 +95,8 @@ powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Godot "C:\path\to\Godo
 - The version is `config/version` in `project.godot`. Raise it for every build you send to someone.
 - `export_presets.cfg` leaves out the tests, tools and unused music. To use another track, remove it
   from `exclude_filter` there.
+- The web version needs a web server, such as an [itch.io](https://itch.io) page of the kind HTML. Opening its
+  `index.html` from a folder doesn't work.
 - CI exports and starts the game on every pull request.
 
 Builds are only shared with friends for now. The **CD** workflow only starts by hand, and makes a draft

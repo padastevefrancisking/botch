@@ -6,8 +6,8 @@
 # "godot" is a command, or if the GODOT environment variable holds the path.
 param(
     [string]$Godot = $(if ($env:GODOT) { $env:GODOT } else { "godot" }),
-    [ValidateSet("windows", "linux")]
-    [string[]]$Only = @("windows")
+    [ValidateSet("windows", "linux", "web")]
+    [string[]]$Only = @("windows", "web")
 )
 
 $ErrorActionPreference = "Stop"
@@ -17,6 +17,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $presets = @{
     windows = @{ Name = "Windows Desktop"; File = "BotCh.exe" }
     linux   = @{ Name = "Linux"; File = "BotCh.x86_64" }
+    web     = @{ Name = "Web"; File = "index.html" }
 }
 $project = Split-Path $PSScriptRoot -Parent
 $build = Join-Path $project "build"
