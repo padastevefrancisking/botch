@@ -12,5 +12,6 @@ script = ExtResource("1_ic861")
 id = &"ROLE_BUTLER"
 display_name = "Butler"
 team = 1
+description = "Each night, choose another player as your Master. The next day, you may only vote if your Master votes too."
 ability = SubResource("Resource_qfodc")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

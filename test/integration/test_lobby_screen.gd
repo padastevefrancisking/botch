@@ -196,7 +196,7 @@ func test_it_lob_09_net_11_connection_lost_mid_game() -> void:
 	await _table.until(func() -> bool: return _table.id(3) != &"")
 	await _table.settle()
 	assert_true(window.game.visible)
-	assert_eq(window.game.role_label.text, "You are the Monk")
+	assert_eq(window.game.card.role_label.text, "You are the Monk")
 
 
 func test_it_lob_10_net_11_cancelling_keeps_the_way_back() -> void:
@@ -215,7 +215,7 @@ func test_it_lob_11_rule_08_drunk_sees_the_shown_role() -> void:
 	var game := _open_window(_table.sides[HOST]).game
 	var drunk := _open_window(_table.sides[6]).game
 	await _table.start_game(FIVE + [Roles.DRUNK], false)
-	assert_eq(drunk.role_label.text, "")
+	assert_false(drunk.card.visible)
 	assert_false(drunk.agree_button.visible)
 
 	while game.agree_button.visible:
@@ -223,7 +223,7 @@ func test_it_lob_11_rule_08_drunk_sees_the_shown_role() -> void:
 	await _table.settle()
 	var shown := _table.player(6).shown_role
 	assert_ne(shown.id, Roles.DRUNK)
-	assert_eq(drunk.role_label.text, "You are the %s" % shown.display_name)
+	assert_eq(drunk.card.role_label.text, "You are the %s" % shown.display_name)
 
 
 func test_it_lob_12_net_08_told_why_the_game_stopped() -> void:
@@ -407,9 +407,10 @@ func test_it_menu_04_menu_01_fonts() -> void:
 
 func test_it_menu_05_every_slot_is_filled() -> void:
 	var paths := ["res://scenes/main.tscn"]
-	for file in DirAccess.get_files_at("res://scenes/ui"):
-		if file.get_extension() == "tscn":
-			paths.append("res://scenes/ui/" + file)
+	for folder: String in ["res://scenes/ui/", "res://scenes/ui/game/"]:
+		for file in DirAccess.get_files_at(folder):
+			if file.get_extension() == "tscn":
+				paths.append(folder + file)
 	assert_gt(paths.size(), 5)
 
 	for path: String in paths:

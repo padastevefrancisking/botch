@@ -1,50 +1,56 @@
 class_name GameScreen
 extends Control
 
-## Stands in for the real player and Storyteller screens until they're built. Shows our role
-## (LOB-07), and lets the Storyteller agree with the suggested choices so the game can begin.
+## The game, as a player, a spectator or the Storyteller sees it. Decides what is shown. The parts
+## that show it are scenes of their own.
+## The Storyteller can't do much yet: only agree with the suggested choices, so the game can begin.
 
-const REVEAL_SECONDS := 0.9
-
-@export var phase_label: Label
-@export var card: Control
-@export var role_label: Label
-## Lies over the card, and burns away.
-@export var cover: ColorRect
+@export var phase_bar: PhaseBar
+## The players, for the Storyteller.
+@export var circle: PlayerCircle
+## The players, for everyone else.
+@export var list: PlayerList
+@export var list_panel: Control
+## What we are, if we have no role.
+@export var status_label: Label
 @export var message: Label
 @export var agree_button: Button
 @export var lobby_button: Button
+## Turns the role card around.
+@export var role_button: Button
 @export var leave_button: Button
+@export var card: RoleCard
 @export var confirm: ConfirmPanel
 
+## The one of the two that we see.
+var table: PlayerTable
+
 var _network: Main.NetworkScript
+## The role on the card, or empty before we have one.
+var _role_id: StringName
 
 
 func setup(network: Main.NetworkScript) -> void:
 	_network = network
 	agree_button.pressed.connect(_on_agree)
 	lobby_button.pressed.connect(_on_lobby)
+	role_button.pressed.connect(_on_role)
 	leave_button.pressed.connect(_on_leave)
 
 
 func open() -> void:
-	role_label.text = ""
+	_role_id = &""
+	card.hide()
 	confirm.hide()
 
 
 func refresh() -> void:
 	var view := _network.view
-	var is_preparing := view.phase() == Phases.SETUP
-	phase_label.text = Messages.phase_name(view.phase())
-	if is_preparing:
-		phase_label.text = "The Storyteller is preparing"
-
-	var text := _role_text(is_preparing)
-	if text != role_label.text:
-		role_label.text = text
-		if text != "":
-			UiTween.play_shader(cover, REVEAL_SECONDS)
-	card.visible = text != ""
+	phase_bar.update(view)
+	show_table(_is_storyteller())
+	table.update(view, _network.room, _network.my_id)
+	_refresh_role(view.role_id())
+	status_label.text = _status()
 
 	var is_waiting := _network.room.is_waiting()
 	message.text = ""
@@ -55,22 +61,50 @@ func refresh() -> void:
 	lobby_button.text = "End the game" if is_waiting else "Back to the lobby"
 
 
+## The circle for the Storyteller, or the list, which leaves room for the rest.
+func show_table(is_storyteller: bool) -> void:
+	table = circle if is_storyteller else list
+	circle.visible = is_storyteller
+	list_panel.visible = not is_storyteller
+
+
 func show_refusal(text: String) -> void:
 	message.text = text
 	UiTween.wobble(message)
 
 
-func _role_text(is_preparing: bool) -> String:
-	if _network.my_id == _network.room.storyteller_id:
-		return "You are the Storyteller"
-	if _network.view.role_id() != &"":
-		return "You are the %s" % RoleDef.load_by_id(_network.view.role_id()).display_name
-	return "" if is_preparing else "You are watching"
+## Opens the card by itself only when there is something new on it: at the start, and for a new Imp.
+func _refresh_role(role_id: StringName) -> void:
+	role_button.visible = role_id != &""
+	if role_id == &"":
+		card.hide()
+	elif role_id != _role_id:
+		_role_id = role_id
+		card.open(RoleDef.load_by_id(role_id))
+
+
+func _is_storyteller() -> bool:
+	return _network.my_id == _network.room.storyteller_id
+
+
+func _status() -> String:
+	if _is_storyteller():
+		return "You are the Storyteller."
+	if _network.view.player(_network.my_id).is_empty() and _network.view.phase() != Phases.SETUP:
+		return "You are watching."
+	return ""
 
 
 func _on_agree() -> void:
 	var number: int = _network.view.question()["number"]
 	_network.request(RequestKinds.CONFIRM, {"question": number})
+
+
+func _on_role() -> void:
+	if card.visible:
+		card.hide()
+	else:
+		card.open(RoleDef.load_by_id(_role_id))
 
 
 func _on_lobby() -> void:

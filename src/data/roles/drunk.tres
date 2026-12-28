@@ -12,5 +12,6 @@ script = ExtResource("1_lnq7c")
 id = &"ROLE_DRUNK"
 display_name = "Drunk"
 team = 1
+description = "You don't know that you are the Drunk. You think you are a Townsfolk, but your ability doesn't work and what you learn may be false."
 ability = SubResource("Resource_avo7w")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

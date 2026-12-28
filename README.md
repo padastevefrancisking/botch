@@ -16,7 +16,8 @@ In development, and not playable yet.
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
 | Networking | Done, and tried by friends on two different networks. Rooms go through the online [room service](server/room-service/README.md) |
 | Main menu and lobby | In progress: create or join a room, choose the Storyteller, the roles, the number and order of the seats, the phase lengths and your character, and start |
-| Game screens, movement, voice | Not built |
+| Game screens | In progress: the table with all players, the time left and your role |
+| Movement, voice | Not built |
 
 ## Docs
 

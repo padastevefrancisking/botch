@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://cvgxs1nqhbyrh"
 script = ExtResource("1_w0b31")
 id = &"ROLE_VIRGIN"
 display_name = "Virgin"
+description = "The first time you are nominated, if a Townsfolk nominated you, they are executed at once."
 ability = SubResource("Resource_la8ew")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

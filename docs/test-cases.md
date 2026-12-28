@@ -1033,6 +1033,27 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-SEATS-07 | LOB-08 | The buttons for the number | One seat each time; disabled at 5, at 15, and at the number of players | Pass |
 | IT-SEATS-08 | LOB-08 | A player or a spectator is chosen, with 15 players, long names and every notice | It all fits in the smallest window; the name is there once | Pass |
 
+### 2.56 The table and the role card (`PlayerList`, `PlayerCircle`, `PlayerMarks`, `PhaseBar`, `RoleCard`): `test/integration/test_game_table.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-TABLE-01 | PLAY-01 | 5 to 15 players with the longest names and every mark at once, as a player and as the Storyteller; every role revealed | All of it fits in 640 x 360; nothing overlaps or is wider than its place | Pass |
+| IT-TABLE-02 | PLAY-01, RULE-12 | Someone dies at night | Only the Storyteller sees it before dawn | Pass |
+| IT-TABLE-03 | PLAY-01, NET-06 | Someone drops, returns, then leaves | Their marks follow; they still look the same | Pass |
+| IT-TABLE-04 | PLAY-02, NET-07 | Roles and statuses, for the Storyteller, players and a spectator | Only the Storyteller sees them, and both roles of the Drunk | Pass |
+| IT-TABLE-05 | PLAY-01 | Hands go up, then the vote closes | Hands show, then who is on the block | Pass |
+| IT-TABLE-06 | PLAY-01 | In the list and in the circle: choose players when nobody asked, more than asked, twice the same, and while someone drops | Nothing; the first one makes room; let go; the choice stays | Pass |
+| IT-TABLE-07 | PLAY-03, RULE-13 | A phase with a timer, paused, time up, and a night | The time, "(paused)", "Time's up", nothing | Pass |
+| IT-TABLE-08 | PLAY-01 | Click players with the mouse, in the list and in the circle | They are chosen; nothing lies in the way | Pass |
+| IT-TABLE-09 | PLAY-01 | A player, a spectator and the Storyteller | The list, with seat numbers, for the first two; the circle for the Storyteller | Pass |
+| IT-TABLE-10 | PLAY-01, PLAY-02 | Every mix of marks and statuses; a hand goes up and down | One note at most, the most important one; every status for the Storyteller | Pass |
+| IT-TABLE-11 | PLAY-01 | Someone is executed; every character when dead | They turn grey and lie down; every character has a picture for it | Pass |
+| IT-CARD-01 | PLAY-04, LOB-07 | Before the start, at the start, hidden, and opened again | Only opens by itself at the start | Pass |
+| IT-CARD-02 | PLAY-04 | The Imp dies by their own hand | The new Imp sees the card again | Pass |
+| IT-CARD-03 | PLAY-04, RULE-08 | The Drunk's card | The role they think they have | Pass |
+| IT-CARD-04 | PLAY-04 | All 22 roles | Each is explained, and fits on the card | Pass |
+| IT-CARD-05 | PLAY-04 | The Storyteller | No card and no button | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -1247,5 +1268,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-The checks by hand in §3.1 need the room service online. The game screens, movement and voice in
-requirements.md have no screen cases yet.
+The checks by hand in §3.1 need the room service online. Playing through a night, a
+day and the end on screen, movement and voice in requirements.md have no cases yet.

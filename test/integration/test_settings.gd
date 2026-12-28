@@ -112,9 +112,9 @@ func test_it_menu_03_menu_02_fewer_animations() -> void:
 
 	await _table.start_game(FIVE)
 	assert_true(window.game.visible)
-	assert_eq(window.game.role_label.text, "You are the Monk")
+	assert_eq(window.game.card.role_label.text, "You are the Monk")
 	assert_false(window.wipe.visible)
-	assert_false(window.game.cover.visible, "the card is open at once")
+	assert_false(window.game.card.cover.visible, "the card is open at once")
 
 
 func test_it_menu_06_menu_02_closing_the_settings() -> void:

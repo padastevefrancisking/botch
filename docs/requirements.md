@@ -70,6 +70,15 @@ everyone instead (`LOB-02`).
 | LOB-09 | Everyone in the room has a **character**, which is how they look on the map. They get a random free one when they join, and can choose another in the lobby. **No two people have the same one**, so you can always tell them apart. The lists show each person's character. It stays the same when the host changes or when someone returns to a game (`NET-08`, `NET-11`). |
 | LOB-10 | In the lobby, the **host can remove** anyone but themselves, after an "Are you sure?". That person is told why and returns to the main menu, and their seat, role and character are free again. They can join again with the code, because there are no accounts to keep someone out. During a game, only the Storyteller's "mark as gone" removes a player (`RULE-40`). |
 
+### The game's screen (PLAY)
+
+| ID | Requirement |
+| --- | --- |
+| PLAY-01 | Everyone who plays is shown in seat order: in a **numbered list** for players and spectators, which leaves most of the screen free, and in a **circle** for the Storyteller, who needs room for more and has to see who sits next to whom. Each has their character and name. Who is **dead** is grey and lies down, our own name has another colour, and at most **one short note** says what matters most now: hand up, on the block, left the game, reconnecting, or no vote (dead, with their last vote used). It all fits with 15 players and long names. Pointing at a player shows the whole name and everything there is to say. |
+| PLAY-02 | The Storyteller's circle also shows everyone's role and, in words, every status (`ST-01`). Nobody else does (`NET-07`). |
+| PLAY-03 | The top of the screen says which phase it is, and the time left if that phase has a timer (`RULE-13`). |
+| PLAY-04 | The role card (`LOB-07`) says the role, its team and what it does. It opens by itself at the start and when the role changes, and otherwise **stays hidden** until the player opens it. |
+
 ### Main menu (MENU)
 
 | ID | Requirement |

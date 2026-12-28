@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://trbg0ytpmdwy"
 script = ExtResource("1_seilq")
 id = &"ROLE_EMPATH"
 display_name = "Empath"
+description = "Each night, you learn how many of your 2 closest living neighbours are evil."
 ability = SubResource("Resource_6g7d1")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

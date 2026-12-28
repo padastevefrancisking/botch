@@ -12,5 +12,6 @@ script = ExtResource("1_8jfqb")
 id = &"ROLE_RECLUSE"
 display_name = "Recluse"
 team = 1
+description = "You may seem evil to other abilities, even as a Minion or the Demon, and even when you are dead."
 ability = SubResource("Resource_57ukd")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

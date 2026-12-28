@@ -8,6 +8,8 @@ const FOLDER := "res://src/data/roles/"
 @export var id: StringName
 @export var display_name: String
 @export var team: Teams.Kind
+## What it does, told to the player who has it.
+@export_multiline var description: String
 ## The original. Players get a copy, so never change this one.
 @export var ability: Ability
 

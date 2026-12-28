@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/player_token.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/look_figure.tscn" id="2"]
+
+[node name="PlayerToken" type="Button" node_paths=PackedStringArray("figure", "name_label", "role_label", "note_label")]
+custom_minimum_size = Vector2(118, 54)
+focus_mode = 0
+theme_type_variation = &"Row"
+script = ExtResource("1")
+figure = NodePath("Box/Top/Figure")
+name_label = NodePath("Box/Top/Name")
+role_label = NodePath("Box/Role")
+note_label = NodePath("Box/Note")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Top" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Figure" parent="Box/Top" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/Top"]
+layout_mode = 2
+text_overrun_behavior = 3
+text = "Ana"
+
+[node name="Role" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+text = "Empath"
+
+[node name="Note" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_constants/line_spacing = 0
+autowrap_mode = 2
+max_lines_visible = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+text = "on the block"

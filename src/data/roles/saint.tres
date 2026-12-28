@@ -12,5 +12,6 @@ script = ExtResource("1_d6v5l")
 id = &"ROLE_SAINT"
 display_name = "Saint"
 team = 1
+description = "If you are executed, evil wins."
 ability = SubResource("Resource_6ysoe")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"
