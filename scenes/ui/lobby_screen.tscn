@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/look_figure.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/ui/phase_lengths.tscn" id="13"]
 
-[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "phases_button", "settings_button", "leave_button", "players_count", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "give_button", "remove_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "phase_lengths", "confirm")]
+[node name="LobbyScreen" type="Control" node_paths=PackedStringArray("code_label", "copy_button", "look_button", "look_figure", "phases_button", "settings_button", "leave_button", "players_count", "fewer_button", "more_button", "players", "storyteller", "spectators", "people", "role_picker", "look_picker", "chosen_panel", "chosen_label", "move_button", "give_button", "remove_button", "host_notice", "message", "status", "seat_button", "deal_button", "shuffle_button", "start_button", "phase_lengths", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,6 +24,8 @@ phases_button = NodePath("Margin/Box/Top/PhasesButton")
 settings_button = NodePath("Margin/Box/Top/SettingsButton")
 leave_button = NodePath("Margin/Box/Top/LeaveButton")
 players_count = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/Count")
+fewer_button = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/FewerButton")
+more_button = NodePath("Margin/Box/Columns/PlayersPanel/Box/Top/MoreButton")
 players = NodePath("Margin/Box/Columns/PlayersPanel/Box/Scroll/Players")
 storyteller = NodePath("Margin/Box/Columns/Side/StorytellerPanel/Box/Storyteller")
 spectators = NodePath("Margin/Box/Columns/Side/SpectatorsPanel/Box/Scroll/Spectators")
@@ -32,8 +34,9 @@ role_picker = NodePath("Margin/Box/Columns/Side/RolePicker")
 look_picker = NodePath("Margin/Box/Columns/Side/LookPicker")
 chosen_panel = NodePath("Margin/Box/Columns/Side/ChosenPanel")
 chosen_label = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Name")
-give_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/GiveButton")
-remove_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/RemoveButton")
+move_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Buttons/MoveButton")
+give_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Buttons/GiveButton")
+remove_button = NodePath("Margin/Box/Columns/Side/ChosenPanel/Box/Buttons/RemoveButton")
 host_notice = NodePath("Margin/Box/HostNotice")
 message = NodePath("Margin/Box/Message")
 status = NodePath("Margin/Box/Bottom/Status")
@@ -128,10 +131,22 @@ size_flags_horizontal = 3
 theme_type_variation = &"Heading"
 text = "Players"
 
+[node name="FewerButton" type="Button" parent="Margin/Box/Columns/PlayersPanel/Box/Top"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+size_flags_vertical = 4
+text = "-"
+
 [node name="Count" type="Label" parent="Margin/Box/Columns/PlayersPanel/Box/Top"]
 layout_mode = 2
 theme_type_variation = &"Faint"
 text = "7 of 15"
+
+[node name="MoreButton" type="Button" parent="Margin/Box/Columns/PlayersPanel/Box/Top"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+size_flags_vertical = 4
+text = "+"
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Box/Columns/PlayersPanel/Box"]
 layout_mode = 2
@@ -203,21 +218,30 @@ size_flags_vertical = 3
 [node name="ChosenPanel" type="PanelContainer" parent="Margin/Box/Columns/Side"]
 layout_mode = 2
 
-[node name="Box" type="HBoxContainer" parent="Margin/Box/Columns/Side/ChosenPanel"]
+[node name="Box" type="VBoxContainer" parent="Margin/Box/Columns/Side/ChosenPanel"]
 layout_mode = 2
+theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
 layout_mode = 2
-size_flags_horizontal = 3
 clip_text = true
 text_overrun_behavior = 3
 text = "Ben"
 
-[node name="GiveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
+[node name="Buttons" type="HBoxContainer" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
 layout_mode = 2
+
+[node name="MoveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "To watching"
+
+[node name="GiveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Make Storyteller"
 
-[node name="RemoveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box"]
+[node name="RemoveButton" type="Button" parent="Margin/Box/Columns/Side/ChosenPanel/Box/Buttons"]
 layout_mode = 2
 text = "Remove"
 

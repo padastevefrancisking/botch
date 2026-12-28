@@ -6,7 +6,7 @@ extends RefCounted
 ## Where the room service is online. To use one on this computer, see server/room-service/README.md.
 const SERVICE_URL := "wss://botch-rooms.alg-wrdo13.workers.dev"
 ## Raise it whenever older games couldn't play with this one any more (NET-10).
-const VERSION := "2"
+const VERSION := "3"
 
 ## The service counts someone as gone after 15 seconds of silence.
 const PING_SECONDS := 5.0

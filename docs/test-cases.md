@@ -1017,6 +1017,19 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOB-43 | LOB-06 | Deal random roles after nothing, after random ones, and after picking one | Only asks when a picked role would be lost | Pass |
 | IT-LOB-44 | ST-02 | Someone joins while the Storyteller is typing a length | What they typed stays | Pass |
 
+### 2.55 The number of seats (`Room`, `Requests`, `LobbyScreen`): `test/integration/test_lobby_seats.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-SEATS-01 | LOB-08 | 7 seats, all taken, then someone joins | They watch, until a seat is added or free | Pass |
+| IT-SEATS-02 | LOB-08, RULE-03 | Fewer seats than players, under 5, over 15, or not a number | Refused; nobody loses their seat | Pass |
+| IT-SEATS-03 | LOB-08 | Two spectators want the last seat at once | One gets it; the other is told | Pass |
+| IT-SEATS-04 | LOB-08, NET-09 | The Storyteller moves a player to watching, and back | Works, and their role is free; not into a full table, nor when 10 are watching | Pass |
+| IT-SEATS-05 | LOB-08 | Someone else moves a person or sets the number; the Storyteller moves nobody; during a game | Refused; no buttons for it | Pass |
+| IT-SEATS-06 | NET-08 | The host leaves after the number was set | The new host keeps it | Pass |
+| IT-SEATS-07 | LOB-08 | The buttons for the number | One seat each time; disabled at 5, at 15, and at the number of players | Pass |
+| IT-SEATS-08 | LOB-08 | A player or a spectator is chosen, with 15 players, long names and every notice | It all fits in the smallest window; the name is there once | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)

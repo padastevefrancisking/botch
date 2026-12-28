@@ -13,6 +13,8 @@ var storyteller_id: StringName
 var members: Array[Member] = []
 ## The seats, in order. Only the host's copy has the roles.
 var game_setup := GameSetup.new()
+## How many can play (LOB-08). Never fewer than the seats that are taken.
+var seat_count := RoomLimits.PLAYERS
 ## How long each phase lasts, for every game in this room (ST-02).
 var phase_seconds: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplicate()
 ## Whether a game is going on. Nobody changes spots until it's over.
@@ -98,7 +100,7 @@ func take_over(member: Member) -> void:
 
 ## Whether there is a free seat to take.
 func can_sit() -> bool:
-	return not self.is_playing and self.game_setup.seats.size() < RoomLimits.PLAYERS
+	return not self.is_playing and self.game_setup.seats.size() < self.seat_count
 
 
 ## Gives [param member] the last seat. Check [method can_sit] first.
@@ -185,6 +187,7 @@ func to_view() -> Dictionary:
 		"host": self.host_id,
 		"storyteller": self.storyteller_id,
 		"is_playing": self.is_playing,
+		"seat_count": self.seat_count,
 		"phase_seconds": self.phase_seconds,
 		"members": people,
 		"seats": self.game_setup.seats.map(func(s: Seat) -> StringName: return s.player_id),
@@ -197,6 +200,7 @@ func load_view(view: Dictionary) -> void:
 	self.host_id = view["host"]
 	self.storyteller_id = view["storyteller"]
 	self.is_playing = view["is_playing"]
+	self.seat_count = view["seat_count"]
 	self.phase_seconds.assign(view["phase_seconds"])
 
 	self.members.clear()

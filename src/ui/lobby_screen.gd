@@ -11,6 +11,8 @@ const BROWSER_HOST := (
 	"Keep this tab in view, because a hidden tab pauses the game for everyone. "
 	+ "If you lose your connection, it ends."
 )
+const TO_WATCHING := "To watching"
+const TO_SEAT := "Give a seat"
 
 @export var code_label: Label
 @export var copy_button: Button
@@ -22,6 +24,9 @@ const BROWSER_HOST := (
 @export var settings_button: Button
 @export var leave_button: Button
 @export var players_count: Label
+## Change the number of seats, for the Storyteller (LOB-08).
+@export var fewer_button: Button
+@export var more_button: Button
 @export var players: MemberList
 @export var storyteller: MemberList
 @export var spectators: MemberList
@@ -32,6 +37,8 @@ const BROWSER_HOST := (
 ## What can be done with whoever is chosen.
 @export var chosen_panel: Control
 @export var chosen_label: Label
+## Between playing and watching, for the Storyteller.
+@export var move_button: Button
 @export var give_button: Button
 @export var remove_button: Button
 ## A warning or tip about who hosts.
@@ -67,6 +74,9 @@ func setup(network: Main.NetworkScript) -> void:
 	deal_button.pressed.connect(_on_deal)
 	shuffle_button.pressed.connect(_ask.bind(RequestKinds.SHUFFLE_ROLES))
 	start_button.pressed.connect(_ask.bind(RequestKinds.START_GAME))
+	fewer_button.pressed.connect(_on_seat_count.bind(-1))
+	more_button.pressed.connect(_on_seat_count.bind(1))
+	move_button.pressed.connect(_on_move)
 	give_button.pressed.connect(_on_give)
 	remove_button.pressed.connect(_on_remove)
 	for list: MemberList in [players, storyteller, spectators]:
@@ -151,7 +161,11 @@ func _show_people(room: Room) -> void:
 		tellers.append(room.member_by_id(room.storyteller_id))
 
 	players.can_reorder = _is_storyteller()
-	players_count.text = "%d of %d" % [seated.size(), RoomLimits.PLAYERS]
+	players_count.text = "%d of %d" % [seated.size(), room.seat_count]
+	fewer_button.visible = _is_storyteller()
+	fewer_button.disabled = room.seat_count <= maxi(seated.size(), RoomLimits.MIN_PLAYERS)
+	more_button.visible = _is_storyteller()
+	more_button.disabled = room.seat_count >= RoomLimits.PLAYERS
 	_fill(players, seated)
 	_fill(storyteller, tellers)
 	_fill(spectators, room.spectators())
@@ -196,9 +210,15 @@ func _show_chosen(room: Room) -> void:
 	chosen_panel.visible = _chosen != &""
 	if chosen_panel.visible:
 		chosen_label.text = member.display_name
+		var is_seated := room.seat_of(member) != null
+		move_button.visible = _is_storyteller() and _chosen != room.storyteller_id
+		move_button.text = TO_WATCHING if is_seated else TO_SEAT
+		move_button.disabled = not is_seated and not room.can_sit()
 		give_button.disabled = _chosen == room.storyteller_id
 		remove_button.visible = _network.is_host() and _chosen != _network.my_id
 	_show_role_picker()
+	# The list of roles needs the height, and has the name on top
+	chosen_label.visible = not role_picker.visible
 
 
 ## Only for the Storyteller, and only while a player is chosen.
@@ -225,9 +245,8 @@ func _start_problem(room: Room) -> String:
 		return "The host has to choose a Storyteller."
 
 	var count := room.game_setup.seats.size()
-	var least: int = Distribution.DISTRIBUTION_BY_PLAYER.keys().min()
-	if count < least:
-		var missing := least - count
+	if count < RoomLimits.MIN_PLAYERS:
+		var missing := RoomLimits.MIN_PLAYERS - count
 		return "%d more %s needed." % [missing, "player is" if missing == 1 else "players are"]
 
 	for m in room.members:
@@ -276,6 +295,16 @@ func _on_copy() -> void:
 func _on_seat() -> void:
 	var is_seated := _is_seated(_network.room)
 	_ask(RequestKinds.LEAVE_SEAT if is_seated else RequestKinds.TAKE_SEAT)
+
+
+func _on_seat_count(by: int) -> void:
+	_ask(RequestKinds.SET_SEAT_COUNT, {"count": _network.room.seat_count + by})
+
+
+func _on_move() -> void:
+	var is_seated := _network.room.seat_of(_network.room.member_by_id(_chosen)) != null
+	var kind := RequestKinds.LEAVE_SEAT if is_seated else RequestKinds.TAKE_SEAT
+	_ask(kind, {"member": _chosen})
 
 
 ## Clicking the same person again lets go of them.
