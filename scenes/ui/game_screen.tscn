@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_panel.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
 
-[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "leave_button", "card", "confirm")]
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "leave_button", "card", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,6 +23,7 @@ list = NodePath("Margin/Box/Table/Columns/ListPanel/PlayerList")
 list_panel = NodePath("Margin/Box/Table/Columns/ListPanel")
 status_label = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Status")
 message = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Message")
+result_label = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Result")
 player_panel = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/PlayerPanel")
 storyteller_panel = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/StorytellerPanel")
 middle = NodePath("Margin/Box/Table/Columns/Side/Center")
@@ -91,6 +92,12 @@ layout_mode = 2
 theme_type_variation = &"Notice"
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="Result" type="Label" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Big"
+horizontal_alignment = 1
 
 [node name="PlayerPanel" parent="Margin/Box/Table/Columns/Side/Center/Middle" instance=ExtResource("6")]
 layout_mode = 2

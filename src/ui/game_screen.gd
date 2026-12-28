@@ -13,7 +13,9 @@ extends Control
 ## What we are, if we have no role.
 @export var status_label: Label
 @export var message: Label
-## What we do at night, as a player or as the Storyteller.
+## Who won.
+@export var result_label: Label
+## What we do, as a player or as the Storyteller.
 @export var player_panel: PlayerPanel
 @export var storyteller_panel: StorytellerPanel
 ## Holds the three above. Hidden while the role card lies over it.
@@ -31,13 +33,16 @@ var table: PlayerTable
 var _network: Main.NetworkScript
 ## The role on the card, or empty before we have one.
 var _role_id: StringName
-var _was_awake := false
+## We were awake, or there was a vote.
+var _was_needed := false
 
 
 func setup(network: Main.NetworkScript) -> void:
 	_network = network
 	player_panel.setup(list)
 	player_panel.chosen.connect(_on_chosen)
+	player_panel.wanted.connect(_network.request)
+	player_panel.wanted_if_sure.connect(_on_wanted_if_sure)
 	storyteller_panel.setup(circle)
 	storyteller_panel.wanted.connect(_network.request)
 	storyteller_panel.wanted_if_sure.connect(_on_wanted_if_sure)
@@ -49,7 +54,7 @@ func setup(network: Main.NetworkScript) -> void:
 
 func open() -> void:
 	_role_id = &""
-	_was_awake = false
+	_was_needed = false
 	player_panel.open()
 	card.hide()
 	confirm.hide()
@@ -63,6 +68,8 @@ func refresh() -> void:
 	_refresh_role(view.role_id())
 	_refresh_panels(view)
 	status_label.text = _status()
+	result_label.text = DayWording.result(view)
+	result_label.visible = result_label.text != ""
 
 	var is_waiting := _network.room.is_waiting()
 	message.text = ""
@@ -105,14 +112,14 @@ func _refresh_panels(view: GameView) -> void:
 	storyteller_panel.visible = _is_storyteller()
 	player_panel.visible = not _is_storyteller()
 	if _is_storyteller():
-		storyteller_panel.update(view)
+		storyteller_panel.update(view, _network.room)
 		return
 
 	# The card would cover what they have to do now
-	var is_awake := not view.awake().is_empty()
-	if is_awake and not _was_awake:
+	var is_needed := not view.awake().is_empty() or view.phase() == Phases.VOTING
+	if is_needed and not _was_needed:
 		card.hide()
-	_was_awake = is_awake
+	_was_needed = is_needed
 	player_panel.update(view, _network.my_id)
 
 
@@ -145,6 +152,8 @@ func _on_lobby() -> void:
 	var back := _network.request.bind(RequestKinds.BACK_TO_LOBBY)
 	if _network.room.is_waiting():
 		confirm.ask("End the game without a winner?", "End the game", back)
+	elif not DayWording.is_all_revealed(_network.view):
+		confirm.ask("Go back before every role is shown?", "Go back", back)
 	else:
 		back.call()
 

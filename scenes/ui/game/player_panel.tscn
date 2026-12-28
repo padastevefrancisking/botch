@@ -1,13 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/game/player_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/day_actions.tscn" id="2"]
 
-[node name="PlayerPanel" type="VBoxContainer" node_paths=PackedStringArray("prompt", "choose_button", "learned", "learned_label", "read_button")]
+[node name="PlayerPanel" type="VBoxContainer" node_paths=PackedStringArray("prompt", "choose_button", "actions", "reminder", "learned", "learned_label", "read_button")]
 custom_minimum_size = Vector2(340, 0)
 mouse_filter = 2
 script = ExtResource("1")
 prompt = NodePath("Prompt")
 choose_button = NodePath("ChooseButton")
+actions = NodePath("DayActions")
+reminder = NodePath("Reminder")
 learned = NodePath("Learned")
 learned_label = NodePath("Learned/Box/Text")
 read_button = NodePath("Learned/Box/ReadButton")
@@ -22,6 +25,17 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Choose Ana"
+
+[node name="Reminder" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="DayActions" parent="." instance=ExtResource("2")]
+visible = false
+layout_mode = 2
 
 [node name="Learned" type="PanelContainer" parent="."]
 visible = false

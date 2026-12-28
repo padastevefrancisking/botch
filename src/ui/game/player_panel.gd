@@ -1,13 +1,20 @@
 class_name PlayerPanel
 extends VBoxContainer
 
-## What a player does and learns at night. Looks the same for everyone who sleeps, whatever happens
-## meanwhile (RULE-12).
+## What a player does and learns. At night, it looks the same for everyone who sleeps, whatever
+## happens meanwhile (RULE-12).
 
+## Who we pick at night.
 signal chosen(targets: Array[StringName])
+## See [DayActions].
+signal wanted(kind: StringName, data: Dictionary)
+signal wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary)
 
 @export var prompt: Label
 @export var choose_button: Button
+@export var actions: DayActions
+## Who the Butler's Master is, during a vote. It doesn't stop them from voting.
+@export var reminder: Label
 @export var learned: Control
 @export var learned_label: Label
 @export var read_button: Button
@@ -19,6 +26,11 @@ var _was_waiting := false
 var _is_choosing := false
 ## What we have read and put away, each with the number of its night.
 var _read := []
+## What we wait for by day, and how much we had done before it. See [method GameView.waiting].
+var _deed := {}
+var _deeds := 0
+## The phase in which the Storyteller sent our nomination or claim back.
+var _sent_back_in: StringName
 
 
 func setup(table: PlayerTable) -> void:
@@ -26,12 +38,18 @@ func setup(table: PlayerTable) -> void:
 	table.selection_changed.connect(_refresh_button)
 	choose_button.pressed.connect(func() -> void: chosen.emit(_table.selection.duplicate()))
 	read_button.pressed.connect(_on_read)
+	actions.setup(table)
+	actions.stopped.connect(table.stop_choosing)
+	actions.wanted.connect(wanted.emit)
+	actions.wanted_if_sure.connect(wanted_if_sure.emit)
 
 
 ## A new game.
 func open() -> void:
 	_read = []
 	_was_waiting = false
+	_deed = {}
+	_sent_back_in = &""
 	_stop_choosing()
 
 
@@ -42,6 +60,9 @@ func update(view: GameView, my_id: StringName) -> void:
 	var waiting := view.waiting()
 	var is_waiting: bool = is_awake and not waiting.is_empty()
 
+	# Before the night takes the list of players
+	actions.update(view, my_id)
+	_follow_deed(waiting)
 	prompt.text = _prompt(is_awake, waiting)
 	if is_awake and not is_waiting and view.awake()["pick_count"] > 0:
 		if _was_waiting:
@@ -52,13 +73,15 @@ func update(view: GameView, my_id: StringName) -> void:
 	# Stays until they are asleep, or a new pick waits
 	_was_waiting = is_waiting or (_was_waiting and is_awake)
 	prompt.visible = prompt.text != ""
+	reminder.text = _reminder()
+	reminder.visible = reminder.text != ""
 	_refresh_button()
 	_show_learned()
 
 
 func _prompt(is_awake: bool, waiting: Dictionary) -> String:
 	if not Phases.is_night(_view.phase()):
-		return ""
+		return _day_prompt(waiting)
 	if not is_awake:
 		return "It's night. Everyone is asleep."
 	if not waiting.is_empty():
@@ -67,6 +90,52 @@ func _prompt(is_awake: bool, waiting: Dictionary) -> String:
 	if _view.awake()["pick_count"] == 0:
 		return "You are awake. Wait for the Storyteller."
 	return "You are awake. " + Wording.PICKS.get(_view.role_id(), "Choose a player.")
+
+
+func _day_prompt(waiting: Dictionary) -> String:
+	if _view.winner() != Winners.NONE:
+		return (
+			""
+			if DayWording.is_all_revealed(_view)
+			else "The Storyteller is about to show the roles."
+		)
+	if not waiting.is_empty() and waiting["player"] == _my_id:
+		return DayWording.of(_view) + " Wait for the Storyteller."
+	if _sent_back_in == _view.phase():
+		return "The Storyteller sent it back.\n" + DayWording.of(_view)
+	return DayWording.of(_view)
+
+
+## Notices when what we asked for by day is gone, and nothing came of it (ST-12).
+func _follow_deed(waiting: Dictionary) -> void:
+	var is_day := Phases.is_day(_view.phase())
+	var deeds := DayWording.count_deeds(_my_id, _view)
+	if is_day and waiting.get("player", &"") == _my_id:
+		_deed = waiting
+		_deeds = deeds
+		_sent_back_in = &""
+	elif not _deed.is_empty():
+		_deed = {}
+		_sent_back_in = _view.phase() if deeds == _deeds else &""
+	elif _view.phase() != _sent_back_in or deeds != _deeds:
+		# The log may arrive just after the rest, so it did happen after all
+		_sent_back_in = &""
+
+
+func _reminder() -> String:
+	var is_voting := _view.phase() == Phases.VOTING
+	if not is_voting or _view.role_id() != Roles.BUTLER or not _view.player(_my_id)["alive"]:
+		return ""
+
+	var master: StringName
+	for entry in _view.log_entries:
+		if entry.kind == LogKinds.PHASE and Phases.is_night(entry.data["phase"]):
+			master = &""
+		if entry.kind == LogKinds.PICKED and entry.data["player"] == _my_id:
+			master = entry.data["targets"][0]
+	if master == &"":
+		return ""
+	return "Your Master is %s: only vote if they do." % Wording.player_name(master, _view)
 
 
 ## Only once, so that nothing chosen is lost when something else changes.

@@ -1094,6 +1094,27 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-WORD-02 | PLAY-05 | Every role that chooses at night | Has its own instruction | Pass |
 | IT-WORD-03 | PLAY-07, PLAY-08 | Every choice and every phase | Has a sentence and a next step, without ids | Pass |
 
+### 2.59 The day and the end on screen (`DayActions`, `DayWording`, `StorytellerPanel`): `test/integration/test_game_day.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-DAY-UI-01 | PLAY-09, PLAY-10, RULE-20 to RULE-23 | Nominate and vote: living, dead, twice, a waiting nomination | The buttons match the rules; the votes follow each hand | Pass |
+| IT-DAY-UI-02 | PLAY-09, PLAY-12, RULE-24, RULE-25 | Enough votes, then a tie | Everyone reads who will be executed; then nobody is | Pass |
+| IT-DAY-UI-03 | PLAY-09, RULE-26 | The day ends with an execution | Everyone reads it | Pass |
+| IT-DAY-UI-04 | PLAY-09, ST-01 | A Townsfolk nominates the Virgin | Executed at once; no more nominations; her ability is marked as used | Pass |
+| IT-DAY-UI-05 | PLAY-10, ST-12 | A nomination is sent back | Only the nominator is told, and can try again | Pass |
+| IT-DAY-UI-06 | PLAY-10, ST-14 | Cancel, say no, someone drops, or the phase ends while choosing | Nothing is sent; the choice stays, or goes with the phase | Pass |
+| IT-DAY-UI-07 | PLAY-10, ST-01 | A bluff, then the real Slayer hits the Imp | "Nothing happened."; good wins; only the Slayer's ability is marked as used | Pass |
+| IT-DAY-UI-08 | PLAY-11 | The Butler votes without their Master; the next day without a new one | A reminder, but no block; then none | Pass |
+| IT-DAY-UI-09 | PLAY-12, ST-16 | The Storyteller nominates, votes and claims for a player | The same rules; that player sees it | Pass |
+| IT-DAY-UI-10 | PLAY-12, NET-06 | Someone drops at dusk, and someone at night | Can be marked as gone after a question; a pick comes first | Pass |
+| IT-DAY-UI-11 | PLAY-09 | A spectator | Reads everything public, without buttons | Pass |
+| IT-DAY-UI-12 | ST-13 | A nomination is undone during the vote | Everyone reads it, and the nominator can nominate again | Pass |
+| IT-DAY-UI-13 | PLAY-04, PLAY-10 | A vote starts with the role card open, then they open it again | It's put away once, then stays | Pass |
+| IT-DAY-UI-14 | PLAY-01 | A day with 15 players, and every button of the Storyteller | Everything fits in 640 x 360, and nothing covers a player | Pass |
+| IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
+| IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -1121,6 +1142,8 @@ They need Node.
 | E2E-NET-06 | NET-14 | The room service stops mid-game, then someone new tries to join | The game goes on; the new person is refused | Pass |
 | E2E-NET-07 | NET-01, NET-10 | Wrong codes, and an older version of the game | Refused, each with its reason | Pass |
 | E2E-ASK-01 | ST-12, ST-13, ST-16 | A whole online game with wrong steps sent back or undone | Same winner and deaths as without the mistakes | Pass |
+| E2E-PLAY-01 | PLAY-05 to PLAY-13 | A whole game with 5 players and a Storyteller, using only the buttons on their screens: good executes the Imp | Everyone reads that good wins, sees every role, and is back in the lobby | Pass |
+| E2E-PLAY-02 | PLAY-05 to PLAY-13 | The same, but evil kills until 2 are left | Everyone reads that evil wins | Pass |
 
 ### 3.2 The exported game: `tools/check_export.sh`
 
@@ -1133,6 +1156,8 @@ They need Node.
 | E2E-EXP-05 | NET-16 | The tab of a player, then of the host, stands still for up to a minute | They stay in the room; the others wait for the host; everything goes on afterwards | Pass |
 | E2E-EXP-06 | NET-03, NET-08 | By hand: Windows copies on two networks, without the relay, each hosting once; then the host closes the game | They meet; the other one becomes host | Pass |
 | E2E-EXP-07 | LOB-07 | By hand: a game starts with people on two networks | Everyone sees their own role | Pass |
+| E2E-EXP-08 | PLAY-05 to PLAY-13, NET-03 | Six Windows copies play a whole game with random roles over the live room service, each pressing only its own buttons | The same winner and roles on every screen, then the lobby | Pass |
+| E2E-EXP-09 | PLAY-05 to PLAY-13, NET-16 | The same, with one of the players in a browser | The same | Pass |
 
 Not run yet, by hand: two computers on different networks, one with the direct route blocked so it uses
 the relay; and the web build together with the Windows build on two networks.
@@ -1308,5 +1333,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-The checks by hand in §3.1 need the room service online. Playing through a day and
-the end on screen, movement and voice in requirements.md have no cases yet.
+The checks by hand in §3.1 need the room service online. Movement and voice in
+requirements.md have no cases yet.

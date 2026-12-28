@@ -82,6 +82,11 @@ everyone instead (`LOB-02`).
 | PLAY-06 | What a player learns is written as a sentence, and stays until they press OK or the next night starts. |
 | PLAY-07 | The Storyteller has **one main button** that always names the next step, such as "Wake Ana (Empath)". Waking someone who doesn't choose anyone opens the question about what they learn at once. If someone can't choose, the Storyteller clicks for them (`ST-16`) or skips them. |
 | PLAY-08 | A question to the Storyteller shows **what the player will read**, with the usual answer already picked, and says whether it's true if it may be false (`ST-11`). Players are clicked in the circle; roles and numbers are picked from lists. An answer that isn't allowed can't be sent, and the screen says why. |
+| PLAY-09 | By day, everyone reads **what happened last** and what it takes to be executed: who died at night, how a vote ended, who will be executed if nothing changes. During a vote, the votes so far and how many are needed are always there. |
+| PLAY-10 | Players **nominate, raise or lower a hand, and claim to be the Slayer** with buttons that only show when the rules allow it. The host still checks. While choosing someone in the list, they can cancel. A nomination or claim that is sent back (`ST-12`) tells only whoever made it. |
+| PLAY-11 | During a vote, the **Butler** is reminded who their Master is. It never stops them from voting. |
+| PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), or to mark them as gone if their connection dropped (`NET-06`). The main button names who is about to be executed. |
+| PLAY-13 | When the game ends, everyone reads who won. The Storyteller then shows the roles, one player at a time or all at once (`ST-15`). The host takes everyone back to the lobby, and is asked first if some roles are still hidden. |
 
 ### Main menu (MENU)
 
