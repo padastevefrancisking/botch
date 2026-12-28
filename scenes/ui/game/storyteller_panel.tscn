@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/storyteller_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/question_panel.tscn" id="2"]
+
+[node name="StorytellerPanel" type="VBoxContainer" node_paths=PackedStringArray("prompt", "order", "next_button", "skip_button", "question")]
+custom_minimum_size = Vector2(360, 0)
+mouse_filter = 2
+script = ExtResource("1")
+prompt = NodePath("Prompt")
+order = NodePath("Order")
+next_button = NodePath("Buttons/NextButton")
+skip_button = NodePath("Buttons/SkipButton")
+question = NodePath("QuestionPanel")
+
+[node name="Prompt" type="Label" parent="."]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="QuestionPanel" parent="." instance=ExtResource("2")]
+visible = false
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="NextButton" type="Button" parent="Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Wake Ana (Poisoner)"
+
+[node name="SkipButton" type="Button" parent="Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Skip"
+
+[node name="Order" type="Label" parent="."]
+mouse_filter = 1
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+autowrap_mode = 2
+

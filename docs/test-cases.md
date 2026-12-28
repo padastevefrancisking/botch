@@ -1055,6 +1055,44 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-CARD-04 | PLAY-04 | All 22 roles | Each is explained, and fits on the card | Pass |
 | IT-CARD-05 | PLAY-04 | The Storyteller | No card and no button | Pass |
 
+### 2.57 The night on screen (`PlayerPanel`, `StorytellerPanel`): `test/integration/test_game_night.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-NIGHT-UI-01 | PLAY-05, PLAY-06, ST-06 | 15 players with every role that wakes: two nights with buttons only | They wake in the night order, act, and read the right thing; last night's news is gone | Pass |
+| IT-NIGHT-UI-02 | PLAY-05, RULE-12 | Compare every sleeping screen, and a spectator's, before and while others act | Exactly the same | Pass |
+| IT-NIGHT-UI-03 | PLAY-05, ST-12 | A pick is sent back | They're told, nothing is chosen anymore, and the new pick counts | Pass |
+| IT-NIGHT-UI-04 | NET-11 | Someone drops while awake and returns | They can still choose | Pass |
+| IT-NIGHT-UI-05 | PLAY-07, ST-16 | The Storyteller clicks for someone | It asks first; it counts as theirs | Pass |
+| IT-NIGHT-UI-06 | PLAY-07 | The Storyteller skips someone, and the next one doesn't choose anyone | It asks first; the next question opens at once | Pass |
+| IT-NIGHT-UI-07 | PLAY-07, ST-13 | Undo what someone learns, or put it off | It doesn't open again by itself, so undo can go further back | Pass |
+| IT-NIGHT-UI-08 | PLAY-07 | The main button through a night and a day | It always names the next step | Pass |
+| IT-NIGHT-UI-09 | PLAY-06 | News isn't read before the day starts, then it is | It stays, then doesn't come back | Pass |
+| IT-NIGHT-UI-10 | PLAY-04, PLAY-05 | Someone wakes with their role card open | The card is put away | Pass |
+| IT-NIGHT-UI-11 | PLAY-01 | A night with 15 players, the Spy and the Fortune Teller | Everything fits in 640 x 360, and the Storyteller's panel covers nobody | Pass |
+
+### 2.58 Questions and sentences (`QuestionPanel`, `Wording`): `test/integration/test_game_questions.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-ASK-UI-01 | PLAY-08, ST-11 | Info with nothing to choose | One tap | Pass |
+| IT-ASK-UI-02 | PLAY-08, RULE-61 | A poisoned Empath is told a wrong number | The sentence follows, and it says that it isn't true | Pass |
+| IT-ASK-UI-03 | PLAY-08, RULE-61 | A poisoned Fortune Teller, who also chose themselves | Yes or no | Pass |
+| IT-ASK-UI-04 | PLAY-08, RULE-61 | A poisoned Ravenkeeper is told a wrong role | Never their own role, which would give it away | Pass |
+| IT-ASK-UI-05 | PLAY-08 | The Washerwoman: another role, too few players, players who don't fit | It suggests players who fit; can't be sent, and says why | Pass |
+| IT-ASK-UI-06 | PLAY-08, RULE-61 | A poisoned Librarian without Outsiders in play | "None in play" is true; an Outsider isn't | Pass |
+| IT-ASK-UI-07 | PLAY-08 | A healthy Librarian without Outsiders in play | One tap | Pass |
+| IT-ASK-UI-08 | PLAY-08, RULE-10 | The Demon's bluffs, twice the same, then different ones | Refused with a reason; then the game starts | Pass |
+| IT-ASK-UI-09 | PLAY-08, RULE-08, RULE-09 | The Drunk's role and the red herring | Both can be changed; only good players can be the red herring | Pass |
+| IT-ASK-UI-10 | PLAY-08, RULE-63 | The Recluse next to the Empath | It says who looks at whom, and for what | Pass |
+| IT-ASK-UI-11 | PLAY-08, RULE-61 | The Grimoire of a poisoned Spy | Any role can be changed but their own | Pass |
+| IT-ASK-UI-12 | PLAY-08 | The Imp attacks the Mayor, then themselves | Someone else dies; the Minion is the new Imp | Pass |
+| IT-ASK-UI-13 | PLAY-08, ST-12 | An attack that ends the game | It says who wins first | Pass |
+| IT-ASK-UI-14 | PLAY-08 | Someone drops and returns during a question | What was picked stays | Pass |
+| IT-WORD-01 | PLAY-06 | Every kind of info, for none, one and more | A correct sentence with names | Pass |
+| IT-WORD-02 | PLAY-05 | Every role that chooses at night | Has its own instruction | Pass |
+| IT-WORD-03 | PLAY-07, PLAY-08 | Every choice and every phase | Has a sentence and a next step, without ids | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
@@ -1269,5 +1307,5 @@ what isn't built, same setup.
 
 ### Not covered yet
 
-The checks by hand in §3.1 need the room service online. Playing through a night, a
-day and the end on screen, movement and voice in requirements.md have no cases yet.
+The checks by hand in §3.1 need the room service online. Playing through a day and
+the end on screen, movement and voice in requirements.md have no cases yet.

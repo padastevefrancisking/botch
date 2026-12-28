@@ -3,7 +3,6 @@ extends Control
 
 ## The game, as a player, a spectator or the Storyteller sees it. Decides what is shown. The parts
 ## that show it are scenes of their own.
-## The Storyteller can't do much yet: only agree with the suggested choices, so the game can begin.
 
 @export var phase_bar: PhaseBar
 ## The players, for the Storyteller.
@@ -14,7 +13,11 @@ extends Control
 ## What we are, if we have no role.
 @export var status_label: Label
 @export var message: Label
-@export var agree_button: Button
+## What we do at night, as a player or as the Storyteller.
+@export var player_panel: PlayerPanel
+@export var storyteller_panel: StorytellerPanel
+## Holds the three above. Hidden while the role card lies over it.
+@export var middle: Control
 @export var lobby_button: Button
 ## Turns the role card around.
 @export var role_button: Button
@@ -28,11 +31,17 @@ var table: PlayerTable
 var _network: Main.NetworkScript
 ## The role on the card, or empty before we have one.
 var _role_id: StringName
+var _was_awake := false
 
 
 func setup(network: Main.NetworkScript) -> void:
 	_network = network
-	agree_button.pressed.connect(_on_agree)
+	player_panel.setup(list)
+	player_panel.chosen.connect(_on_chosen)
+	storyteller_panel.setup(circle)
+	storyteller_panel.wanted.connect(_network.request)
+	storyteller_panel.wanted_if_sure.connect(_on_wanted_if_sure)
+	card.visibility_changed.connect(func() -> void: middle.visible = not card.visible)
 	lobby_button.pressed.connect(_on_lobby)
 	role_button.pressed.connect(_on_role)
 	leave_button.pressed.connect(_on_leave)
@@ -40,6 +49,8 @@ func setup(network: Main.NetworkScript) -> void:
 
 func open() -> void:
 	_role_id = &""
+	_was_awake = false
+	player_panel.open()
 	card.hide()
 	confirm.hide()
 
@@ -50,13 +61,15 @@ func refresh() -> void:
 	show_table(_is_storyteller())
 	table.update(view, _network.room, _network.my_id)
 	_refresh_role(view.role_id())
+	_refresh_panels(view)
 	status_label.text = _status()
 
 	var is_waiting := _network.room.is_waiting()
 	message.text = ""
 	if is_waiting:
 		message.text = "The Storyteller lost their connection. Waiting for them to return."
-	agree_button.visible = not view.question().is_empty()
+	message.visible = message.text != ""
+	status_label.visible = status_label.text != ""
 	lobby_button.visible = _network.is_host() and (is_waiting or view.winner() != Winners.NONE)
 	lobby_button.text = "End the game" if is_waiting else "Back to the lobby"
 
@@ -70,6 +83,7 @@ func show_table(is_storyteller: bool) -> void:
 
 func show_refusal(text: String) -> void:
 	message.text = text
+	message.show()
 	UiTween.wobble(message)
 
 
@@ -87,17 +101,37 @@ func _is_storyteller() -> bool:
 	return _network.my_id == _network.room.storyteller_id
 
 
+func _refresh_panels(view: GameView) -> void:
+	storyteller_panel.visible = _is_storyteller()
+	player_panel.visible = not _is_storyteller()
+	if _is_storyteller():
+		storyteller_panel.update(view)
+		return
+
+	# The card would cover what they have to do now
+	var is_awake := not view.awake().is_empty()
+	if is_awake and not _was_awake:
+		card.hide()
+	_was_awake = is_awake
+	player_panel.update(view, _network.my_id)
+
+
 func _status() -> String:
 	if _is_storyteller():
-		return "You are the Storyteller."
+		return ""
 	if _network.view.player(_network.my_id).is_empty() and _network.view.phase() != Phases.SETUP:
 		return "You are watching."
 	return ""
 
 
-func _on_agree() -> void:
-	var number: int = _network.view.question()["number"]
-	_network.request(RequestKinds.CONFIRM, {"question": number})
+func _on_chosen(targets: Array[StringName]) -> void:
+	var names := Wording.join(targets.map(Wording.player_name.bind(_network.view)))
+	var pick := _network.request.bind(RequestKinds.PICK, {"targets": targets})
+	confirm.ask("Choose %s?" % names, "Choose", pick)
+
+
+func _on_wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary) -> void:
+	confirm.ask(question, yes, _network.request.bind(kind, data))
 
 
 func _on_role() -> void:

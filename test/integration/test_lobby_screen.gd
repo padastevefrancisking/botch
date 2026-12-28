@@ -216,10 +216,10 @@ func test_it_lob_11_rule_08_drunk_sees_the_shown_role() -> void:
 	var drunk := _open_window(_table.sides[6]).game
 	await _table.start_game(FIVE + [Roles.DRUNK], false)
 	assert_false(drunk.card.visible)
-	assert_false(drunk.agree_button.visible)
+	assert_false(drunk.storyteller_panel.visible)
 
-	while game.agree_button.visible:
-		game.agree_button.pressed.emit()
+	while game.storyteller_panel.question.visible:
+		game.storyteller_panel.question.confirm_button.pressed.emit()
 	await _table.settle()
 	var shown := _table.player(6).shown_role
 	assert_ne(shown.id, Roles.DRUNK)

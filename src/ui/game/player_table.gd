@@ -58,11 +58,12 @@ func tokens() -> Array[PlayerToken]:
 	return out
 
 
-## Lets us choose up to [param count] players out of [param allowed], a list of their ids.
-func choose(count: int, allowed: Array) -> void:
+## Lets us choose up to [param count] players out of [param allowed], a list of their ids. Starts
+## with [param chosen].
+func choose(count: int, allowed: Array, chosen := []) -> void:
 	_wanted = count
 	_allowed = allowed
-	selection = []
+	selection.assign(chosen)
 	_show_selection()
 
 

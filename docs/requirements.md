@@ -78,6 +78,10 @@ everyone instead (`LOB-02`).
 | PLAY-02 | The Storyteller's circle also shows everyone's role and, in words, every status (`ST-01`). Nobody else does (`NET-07`). |
 | PLAY-03 | The top of the screen says which phase it is, and the time left if that phase has a timer (`RULE-13`). |
 | PLAY-04 | The role card (`LOB-07`) says the role, its team and what it does. It opens by itself at the start and when the role changes, and otherwise **stays hidden** until the player opens it. |
+| PLAY-05 | At night, whoever is awake is told what to do and chooses players in the list. They can change their choice until they press the button and are sure (`ST-14`). Then they wait, and are told if it was sent back (`ST-12`). Everyone who sleeps sees **the same calm screen** all night, whatever happens (`RULE-12`). |
+| PLAY-06 | What a player learns is written as a sentence, and stays until they press OK or the next night starts. |
+| PLAY-07 | The Storyteller has **one main button** that always names the next step, such as "Wake Ana (Empath)". Waking someone who doesn't choose anyone opens the question about what they learn at once. If someone can't choose, the Storyteller clicks for them (`ST-16`) or skips them. |
+| PLAY-08 | A question to the Storyteller shows **what the player will read**, with the usual answer already picked, and says whether it's true if it may be false (`ST-11`). Players are clicked in the circle; roles and numbers are picked from lists. An answer that isn't allowed can't be sent, and the screen says why. |
 
 ### Main menu (MENU)
 

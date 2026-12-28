@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/player_panel.gd" id="1"]
+
+[node name="PlayerPanel" type="VBoxContainer" node_paths=PackedStringArray("prompt", "choose_button", "learned", "learned_label", "read_button")]
+custom_minimum_size = Vector2(340, 0)
+mouse_filter = 2
+script = ExtResource("1")
+prompt = NodePath("Prompt")
+choose_button = NodePath("ChooseButton")
+learned = NodePath("Learned")
+learned_label = NodePath("Learned/Box/Text")
+read_button = NodePath("Learned/Box/ReadButton")
+
+[node name="Prompt" type="Label" parent="."]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ChooseButton" type="Button" parent="."]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Choose Ana"
+
+[node name="Learned" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Learned"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Learned/Box"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+text = "You learn"
+
+[node name="Text" type="Label" parent="Learned/Box"]
+theme_override_constants/line_spacing = 0
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ReadButton" type="Button" parent="Learned/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "OK"
+

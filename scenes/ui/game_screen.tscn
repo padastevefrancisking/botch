@@ -5,9 +5,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game/player_circle.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/role_card.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/player_list.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/player_panel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_panel.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
 
-[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "agree_button", "lobby_button", "role_button", "leave_button", "card", "confirm")]
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "leave_button", "card", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +23,9 @@ list = NodePath("Margin/Box/Table/Columns/ListPanel/PlayerList")
 list_panel = NodePath("Margin/Box/Table/Columns/ListPanel")
 status_label = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Status")
 message = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Message")
-agree_button = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/AgreeButton")
+player_panel = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/PlayerPanel")
+storyteller_panel = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/StorytellerPanel")
+middle = NodePath("Margin/Box/Table/Columns/Side/Center")
 lobby_button = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/LobbyButton")
 role_button = NodePath("Margin/Box/Bottom/RoleButton")
 leave_button = NodePath("Margin/Box/Bottom/LeaveButton")
@@ -83,16 +87,16 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="Message" type="Label" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
-custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 theme_type_variation = &"Notice"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="AgreeButton" type="Button" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
+[node name="PlayerPanel" parent="Margin/Box/Table/Columns/Side/Center/Middle" instance=ExtResource("6")]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Use the suggested choice"
+
+[node name="StorytellerPanel" parent="Margin/Box/Table/Columns/Side/Center/Middle" instance=ExtResource("7")]
+layout_mode = 2
 
 [node name="LobbyButton" type="Button" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
 layout_mode = 2

@@ -327,7 +327,7 @@ func test_it_card_05_the_storyteller_has_none() -> void:
 	var game := _open_window(HOST).game
 	assert_false(game.card.visible)
 	assert_false(game.role_button.visible)
-	assert_eq(game.status_label.text, "You are the Storyteller.")
+	assert_true(game.storyteller_panel.visible)
 
 
 func _start() -> void:
