@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://b8wb12g65qmjx"
 script = ExtResource("2_d4gf7")
 id = &"ROLE_WASHERWOMAN"
 display_name = "Washerwoman"
+description = "On the first night, you are shown 2 players and a Townsfolk role. One of them has that role."
 ability = SubResource("Resource_3s5ue")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

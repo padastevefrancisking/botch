@@ -12,5 +12,6 @@ script = ExtResource("1_t2mgm")
 id = &"ROLE_IMP"
 display_name = "Imp"
 team = 3
+description = "Each night except the first, choose a player. They die. If you choose yourself, you die and a Minion becomes the new Imp."
 ability = SubResource("Resource_duqyf")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

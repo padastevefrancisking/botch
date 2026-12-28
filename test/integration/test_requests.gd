@@ -92,7 +92,7 @@ func test_it_req_04_net_04_players_cannot_do_the_storytellers_work() -> void:
 		RequestKinds.PAUSE_TIMER: {"is_paused": true},
 		RequestKinds.EXTEND_TIMER: {"seconds": 10},
 		RequestKinds.RESTART_TIMER: {},
-		RequestKinds.SET_PHASE_SECONDS: {"phase": Phases.DAWN, "seconds": 60},
+		RequestKinds.SET_PHASE_SECONDS: {"phase": Phases.TALKS, "seconds": 60},
 		RequestKinds.DECLARE_WINNER: {"winner": Winners.EVIL},
 		RequestKinds.START_GAME: {},
 		RequestKinds.ASSIGN_ROLE: {"member": _table.id(IMP), "role": Roles.CHEF},
@@ -207,6 +207,7 @@ func test_it_req_11_net_04_not_in_the_room() -> void:
 
 
 func test_it_req_12_st_05_timer() -> void:
+	await _table.next_phase(Phases.TALKS)
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": true})
 	assert_true(GameManager.timer.paused)
 	var before := GameManager.timer.time_left
@@ -217,7 +218,35 @@ func test_it_req_12_st_05_timer() -> void:
 	assert_almost_eq(GameManager.timer.time_left, Phases.DEFAULT_SECONDS[GameManager.phase], 1.0)
 
 
+func test_it_timer_01_rule_13_only_some_phases_have_one() -> void:
+	var with_timer: Array[StringName] = [
+		Phases.TALKS, Phases.DISCUSSION, Phases.NOMINATIONS, Phases.VOTING
+	]
+	assert_eq(Phases.DEFAULT_SECONDS.keys(), with_timer)
+
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.vote(MONK, IMP, [])
+	for phase: StringName in [Phases.DUSK, Phases.NIGHT, Phases.DAWN]:
+		await _table.next_phase(phase)
+		assert_false(_table.view(MONK).has_timer(), phase)
+		assert_eq(_table.view(MONK).time_left(), 0.0, phase)
+		assert_true(GameManager.timer.is_stopped(), phase)
+		for kind: StringName in [
+			RequestKinds.EXTEND_TIMER, RequestKinds.RESTART_TIMER, RequestKinds.PAUSE_TIMER
+		]:
+			var data := {"seconds": 10, "is_paused": true}
+			assert_eq(await _table.send(HOST, kind, data), NOT_NOW, phase + kind)
+
+	# Someone who returns gets the countdown again
+	await _table.next_phase(Phases.TALKS)
+	await _table.drop(MONK)
+	await _table.bring_back(MONK)
+	assert_true(_table.view(MONK).has_timer())
+	assert_almost_eq(_table.view(MONK).time_left(), 300.0, 5.0)
+
+
 func test_it_req_13_st_02_phase_length_mid_game() -> void:
+	await _table.next_phase(Phases.TALKS)
 	var before := GameManager.timer.time_left
 	var data := {"phase": GameManager.phase, "seconds": 20}
 	assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), OK)
@@ -226,23 +255,23 @@ func test_it_req_13_st_02_phase_length_mid_game() -> void:
 	assert_almost_eq(GameManager.timer.time_left, 20.0, 1.0)
 
 	# A phase that hasn't started yet
-	data = {"phase": Phases.DAWN, "seconds": 75.5}
+	data = {"phase": Phases.DISCUSSION, "seconds": 75.5}
 	await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
 	await _table.send(HOST, RequestKinds.NEXT_PHASE)
 	assert_almost_eq(_table.view(MONK).time_left(), 75.5, 1.0)
-	assert_eq(_table.sides[MONK].room.phase_seconds[Phases.DAWN], 75.5, "everyone knows")
+	assert_eq(_table.sides[MONK].room.phase_seconds[Phases.DISCUSSION], 75.5, "everyone knows")
 
 
 func test_it_req_14_st_02_nonsense_phase_lengths() -> void:
 	var too_long := Phases.MAX_SECONDS + 1.0
 	for seconds: Variant in [null, "60", true, -5, 0, Phases.MIN_SECONDS - 1.0, too_long, NAN, INF]:
-		var data := {"phase": Phases.DAWN, "seconds": seconds}
+		var data := {"phase": Phases.TALKS, "seconds": seconds}
 		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), BAD_REQUEST)
-	for phase: Variant in [null, 5, "", "PHASE_NAP", Phases.SETUP, Phases.GAME_OVER]:
+	for phase: Variant in [null, 5, "", "PHASE_NAP", Phases.SETUP, Phases.NIGHT, Phases.GAME_OVER]:
 		var data := {"phase": phase, "seconds": 60}
 		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), BAD_REQUEST)
 	assert_eq(_table.host_room().phase_seconds, Phases.DEFAULT_SECONDS)
 
 	for seconds: float in [Phases.MIN_SECONDS, Phases.MAX_SECONDS]:
-		var data := {"phase": Phases.DAWN, "seconds": seconds}
+		var data := {"phase": Phases.TALKS, "seconds": seconds}
 		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), OK)

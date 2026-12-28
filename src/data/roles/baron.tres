@@ -12,5 +12,6 @@ script = ExtResource("1_v7viy")
 id = &"ROLE_BARON"
 display_name = "Baron"
 team = 2
+description = "Because you are in the game, 2 of the Townsfolk were replaced by Outsiders."
 ability = SubResource("Resource_8g2ap")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

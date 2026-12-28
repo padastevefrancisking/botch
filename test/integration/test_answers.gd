@@ -31,6 +31,7 @@ func after_each() -> void:
 ## what it said at first.
 func _check(form: InfoForm, good: Variant, bad: Array) -> Dictionary:
 	var question := InfoQuestion.new(form)
+	assert_eq(question.to_view()["kind"], form.to_info().kind(), "so the screen knows how to ask")
 	var at_first := form.to_info().to_view()
 	for answer: Variant in bad + [null, NAN, Vector2.ZERO, &"", [[]], {1: 2}]:
 		assert_false(question.take(answer), str(answer))

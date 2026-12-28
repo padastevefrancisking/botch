@@ -14,6 +14,7 @@ func _init(p_form: InfoForm) -> void:
 
 func to_view() -> Dictionary:
 	return {
+		"kind": self.form.kind(),
 		"info": self.form.to_info().to_view(),
 		"may_be_false": self.form.may_be_false(),
 		"options": self.form.options_view(),

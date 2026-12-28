@@ -18,6 +18,9 @@ enum Effect {
 ## A [Looks] id, or empty for nobody.
 var look: StringName:
 	set = _set_look
+## Lies on the ground, in grey.
+var is_dead := false:
+	set = _set_is_dead
 var effect := Effect.NONE:
 	set = _set_effect
 
@@ -27,10 +30,23 @@ func _set_look(value: StringName) -> void:
 		return
 
 	look = value
+	_draw_look()
+
+
+func _set_is_dead(value: bool) -> void:
+	if value == is_dead:
+		return
+
+	is_dead = value
+	effect = Effect.GREY if is_dead else Effect.NONE
+	_draw_look()
+
+
+func _draw_look() -> void:
 	texture = null
 	if look != &"":
 		var frame := AtlasTexture.new()
-		frame.atlas = Looks.sheet(look, "Idle")
+		frame.atlas = Looks.sheet(look, "Dead" if is_dead else "Idle")
 		frame.region = Rect2(Vector2.ZERO, Looks.FRAME)
 		texture = frame
 

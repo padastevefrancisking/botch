@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://vkecwdc8xa6m"
 script = ExtResource("1_fkhjo")
 id = &"ROLE_MAYOR"
 display_name = "Mayor"
+description = "If 3 players are alive at the end of a day and nobody was executed, good wins. If you would die at night, someone else might die instead."
 ability = SubResource("Resource_jal7a")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

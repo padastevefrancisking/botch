@@ -70,6 +70,24 @@ everyone instead (`LOB-02`).
 | LOB-09 | Everyone in the room has a **character**, which is how they look on the map. They get a random free one when they join, and can choose another in the lobby. **No two people have the same one**, so you can always tell them apart. The lists show each person's character. It stays the same when the host changes or when someone returns to a game (`NET-08`, `NET-11`). |
 | LOB-10 | In the lobby, the **host can remove** anyone but themselves, after an "Are you sure?". That person is told why and returns to the main menu, and their seat, role and character are free again. They can join again with the code, because there are no accounts to keep someone out. During a game, only the Storyteller's "mark as gone" removes a player (`RULE-40`). |
 
+### The game's screen (PLAY)
+
+| ID | Requirement |
+| --- | --- |
+| PLAY-01 | Everyone who plays is shown in seat order: in a **numbered list** for players and spectators, which leaves most of the screen free, and in a **circle** for the Storyteller, who needs room for more and has to see who sits next to whom. Each has their character and name. Who is **dead** is grey and lies down, our own name has another colour, and at most **one short note** says what matters most now: hand up, on the block, left the game, reconnecting, or no vote (dead, with their last vote used). It all fits with 15 players and long names. Pointing at a player shows the whole name and everything there is to say. |
+| PLAY-02 | The Storyteller's circle also shows everyone's role and, in words, every status (`ST-01`). Nobody else does (`NET-07`). |
+| PLAY-03 | The top of the screen says which phase it is, and the time left if that phase has a timer (`RULE-13`). |
+| PLAY-04 | The role card (`LOB-07`) says the role, its team and what it does. It opens by itself at the start and when the role changes, and otherwise **stays hidden** until the player opens it. |
+| PLAY-05 | At night, whoever is awake is told what to do and chooses players in the list. They can change their choice until they press the button and are sure (`ST-14`). Then they wait, and are told if it was sent back (`ST-12`). Everyone who sleeps sees **the same calm screen** all night, whatever happens (`RULE-12`). |
+| PLAY-06 | What a player learns is written as a sentence, and stays until they press OK or the next night starts. |
+| PLAY-07 | The Storyteller has **one main button** that always names the next step, such as "Wake Ana (Empath)". Waking someone who doesn't choose anyone opens the question about what they learn at once. If someone can't choose, the Storyteller clicks for them (`ST-16`) or skips them. |
+| PLAY-08 | A question to the Storyteller shows **what the player will read**, with the usual answer already picked, and says whether it's true if it may be false (`ST-11`). Players are clicked in the circle; roles and numbers are picked from lists. An answer that isn't allowed can't be sent, and the screen says why. |
+| PLAY-09 | By day, everyone reads **what happened last** and what it takes to be executed: who died at night, how a vote ended, who will be executed if nothing changes. During a vote, the votes so far and how many are needed are always there. |
+| PLAY-10 | Players **nominate, raise or lower a hand, and claim to be the Slayer** with buttons that only show when the rules allow it. The host still checks. While choosing someone in the list, they can cancel. A nomination or claim that is sent back (`ST-12`) tells only whoever made it. |
+| PLAY-11 | During a vote, the **Butler** is reminded who their Master is. It never stops them from voting. |
+| PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), or to mark them as gone if their connection dropped (`NET-06`). The main button names who is about to be executed. |
+| PLAY-13 | When the game ends, everyone reads who won. The Storyteller then shows the roles, one player at a time or all at once (`ST-15`). The host takes everyone back to the lobby, and is asked first if some roles are still hidden. |
+
 ### Main menu (MENU)
 
 | ID | Requirement |
@@ -99,10 +117,10 @@ everyone instead (`LOB-02`).
 | --- | --- |
 | ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
 | ST-11 | Whenever a player would learn something, the Grimoire first shows it to the Storyteller, starting from the true answer. They confirm it even when there is nothing to choose, so that a wait doesn't mean the player is poisoned or the Drunk. A false answer is only possible where the rules allow it (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
-| ST-02 | Each phase has a **timer**, shown to everyone. The Storyteller can set how long each phase lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
+| ST-02 | Some phases have a **timer** (`RULE-13`), shown to everyone. The Storyteller can set how long each of those lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
-| ST-05 | The Storyteller can pause, extend or reset the timer. |
+| ST-05 | The Storyteller can pause, extend or reset the timer, in a phase that has one. |
 | ST-06 | At night, the Storyteller steps through the **night order** (`rules.md` §8). For each role it shows who to wake and what they may choose, and records the result. The player picks their own targets, from a list with the living first, then the dead. Someone who died tonight stays among the living until dawn (`RULE-12`). |
 | ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Empath) and make public announcements. |
 | ST-08 | The Storyteller opens and closes nominations, and the vote count is computed automatically (`RULE-24`, `RULE-25`). |

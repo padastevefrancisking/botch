@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://c5k74kqwd7610"
 script = ExtResource("1_4d51g")
 id = &"ROLE_UNDERTAKER"
 display_name = "Undertaker"
+description = "Each night except the first, you learn the role of the player who was executed that day."
 ability = SubResource("Resource_wq1ro")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

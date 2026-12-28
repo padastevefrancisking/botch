@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/day_actions.gd" id="1"]
+
+[node name="DayActions" type="VBoxContainer" node_paths=PackedStringArray("buttons", "nominate_button", "claim_button", "hand_button", "choosing", "hint", "choose_button", "cancel_button")]
+mouse_filter = 2
+script = ExtResource("1")
+buttons = NodePath("Buttons")
+nominate_button = NodePath("Buttons/NominateButton")
+claim_button = NodePath("Buttons/ClaimButton")
+hand_button = NodePath("Buttons/HandButton")
+choosing = NodePath("Choosing")
+hint = NodePath("Choosing/Hint")
+choose_button = NodePath("Choosing/Row/ChooseButton")
+cancel_button = NodePath("Choosing/Row/CancelButton")
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="NominateButton" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Nominate"
+
+[node name="HandButton" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Raise hand"
+
+[node name="ClaimButton" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Claim Slayer"
+
+[node name="Choosing" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Choosing"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Choosing"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="ChooseButton" type="Button" parent="Choosing/Row"]
+layout_mode = 2
+text = "Nominate Ana"
+
+[node name="CancelButton" type="Button" parent="Choosing/Row"]
+layout_mode = 2
+text = "Cancel"

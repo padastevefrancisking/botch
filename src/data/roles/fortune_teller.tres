@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://cne3s5racf0qd"
 script = ExtResource("1_mxmem")
 id = &"ROLE_FORTUNE_TELLER"
 display_name = "Fortune Teller"
+description = "Each night, choose 2 players. You learn if one of them is the Demon. One good player always looks like the Demon to you."
 ability = SubResource("Resource_g84ms")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

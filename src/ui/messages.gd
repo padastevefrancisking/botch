@@ -25,3 +25,12 @@ const STOPPED: Dictionary[StringName, String] = {
 ## What people call [param phase], a [Phases] id.
 static func phase_name(phase: StringName) -> String:
 	return String(phase).trim_prefix("PHASE_").capitalize()
+
+
+## What the Storyteller reads for [param status], a [Statuses] id.
+static func status_name(status: StringName) -> String:
+	return String(status).trim_prefix("STATUS_").capitalize().to_lower()
+
+
+static func team_name(team: Teams.Kind) -> String:
+	return String(Teams.Kind.find_key(team)).capitalize()

@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://b2mmwmm1kuf4s"
 script = ExtResource("1_s6v1n")
 id = &"ROLE_LIBRARIAN"
 display_name = "Librarian"
+description = "On the first night, you are shown 2 players and an Outsider role. One of them has that role. Or you learn that no Outsider is in play."
 ability = SubResource("Resource_riy64")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

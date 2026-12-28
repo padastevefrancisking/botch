@@ -8,15 +8,16 @@ players walking around a town and talking by proximity voice chat.
 
 ## Status
 
-In development, and not playable yet.
+In development. A whole game can be played on screen, without a town to walk around in or voice yet.
 
 | Part | State |
 | --- | --- |
 | All 22 Trouble Brewing roles | Done |
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
-| Networking | In progress: rooms work through the online [room service](server/room-service/README.md), but not yet tested between different networks |
+| Networking | Done, and tried by friends on two different networks. Rooms go through the online [room service](server/room-service/README.md) |
 | Main menu and lobby | In progress: create or join a room, choose the Storyteller, the roles, the number and order of the seats, the phase lengths and your character, and start |
-| Game screens, movement, voice | Not built |
+| Game screens | In progress: a whole game from the first night to the end. Undo, the timer, notes and announcements for the Storyteller, and the log, come next |
+| Movement, voice | Not built |
 
 ## Docs
 

@@ -22,6 +22,11 @@ func _ready() -> void:
 	EventBus.phase_changed.connect(_on_phase_changed)
 
 
+## Whether the current phase has a timer.
+func has_timer() -> bool:
+	return self.durations.has(GameManager.phase)
+
+
 ## Starts the countdown for [param phase] from the top, even if it was paused.
 func restart(phase: StringName) -> void:
 	self.paused = false
@@ -55,7 +60,7 @@ func restore(view: Dictionary) -> void:
 
 func to_view() -> Dictionary:
 	return {
-		"has_timer": self.durations.has(GameManager.phase),
+		"has_timer": has_timer(),
 		"time_left": self.time_left,
 		"is_paused": self.paused,
 	}

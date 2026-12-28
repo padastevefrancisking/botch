@@ -67,10 +67,22 @@ func vote() -> Dictionary:
 	return _state.get("vote", {})
 
 
+## By day, from [method Day.to_view]: "nominators", "nominees", "needed" and "will_be_executed".
+## Empty otherwise.
+func day() -> Dictionary:
+	return _state.get("day", {})
+
+
 ## Who is awake: "player", "pick_count", and "targets" they may pick. Empty while asleep. The
 ## Storyteller sees it for everyone.
 func awake() -> Dictionary:
 	return _state.get("awake", {})
+
+
+## Who still has to wake tonight after whoever is awake, in order. Empty for everyone but the
+## Storyteller.
+func to_wake() -> Array:
+	return _state.get("to_wake", [])
 
 
 ## Every player's page, from [GrimoireEntry]. Only for the Storyteller until every

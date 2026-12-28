@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://flfrythc4osx"
 script = ExtResource("1_y6ga8")
 id = &"ROLE_MONK"
 display_name = "Monk"
+description = "Each night except the first, choose another player. The Demon can't kill them that night."
 ability = SubResource("Resource_qmtjh")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

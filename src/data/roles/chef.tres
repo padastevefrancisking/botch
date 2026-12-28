@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://dd0vwadpp7uj0"
 script = ExtResource("1_dv42l")
 id = &"ROLE_CHEF"
 display_name = "Chef"
+description = "On the first night, you learn how many pairs of evil players sit next to each other."
 ability = SubResource("Resource_8slam")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

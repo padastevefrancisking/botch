@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/role_card.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/Shaders/dissolve.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="m"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/progress = 0.0
+
+[node name="RoleCard" type="CenterContainer" node_paths=PackedStringArray("panel", "role_label", "team_label", "description_label", "hide_button", "cover")]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+panel = NodePath("Panel")
+role_label = NodePath("Panel/Box/Role")
+team_label = NodePath("Panel/Box/Team")
+description_label = NodePath("Panel/Box/Description")
+hide_button = NodePath("Panel/Box/HideButton")
+cover = NodePath("Panel/Cover")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Role" type="Label" parent="Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "You are the Empath"
+
+[node name="Team" type="Label" parent="Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+text = "Townsfolk, good"
+
+[node name="Description" type="Label" parent="Panel/Box"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Each night, you learn how many of your 2 closest living neighbours are evil."
+
+[node name="HideButton" type="Button" parent="Panel/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Hide"
+
+[node name="Cover" type="ColorRect" parent="Panel"]
+visible = false
+material = SubResource("m")
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.608, 0.318, 0.235, 1)

@@ -31,6 +31,16 @@ func wake_next() -> void:
 		self.current = NightOrder.who_wakes(GameManager.players, _left.pop_front())
 
 
+## Who would still wake after [member current] if nothing changes, in order.
+func still_to_wake() -> Array[PlayerState]:
+	var out: Array[PlayerState] = []
+	for role_id in _left:
+		var player := NightOrder.who_wakes(GameManager.players, role_id)
+		if player != null:
+			out.append(player)
+	return out
+
+
 ## Whether the player who is awake may pick [param targets]: the right number, all different, and
 ## all allowed by their ability.
 func can_pick(targets: Array[PlayerState]) -> bool:
