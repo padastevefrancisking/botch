@@ -60,19 +60,11 @@ static func info(told: Dictionary, view: GameView) -> String:
 			return _count(told, names)
 		InfoKinds.PAIR:
 			return _pairs(told)
-		InfoKinds.IDENTITY:
-			var subject := _name_for(told["subject"], told["receiver"], view)
-			return _sentence("%s is %s." % [subject, _reveal(told)])
-		InfoKinds.ONE_OF:
-			return _sentence("%s is %s." % [join(names, "or"), _reveal(told)])
-		InfoKinds.YES_NO:
-			var answer := "Yes" if told["yes"] else "No"
-			return "Is %s one of %s? %s." % [_reveal(told), join(names), answer]
 		InfoKinds.EVIL:
 			return _evil(told, view)
 		InfoKinds.GRIMOIRE:
 			return "\n".join(told["entries"].map(_page.bind(view)))
-	return ""
+	return _who_is_it(told, names, view)
 
 
 ## What a player did, from [method GameAction.to_view], or an empty text for the Storyteller's own.
@@ -134,6 +126,20 @@ static func _registers(asked: Dictionary, view: GameView) -> String:
 	if asked["beside"] != &"":
 		text += " This is about the pair with %s." % player_name(asked["beside"], view)
 	return text
+
+
+## Info that says who has a role, or whether one of them does.
+static func _who_is_it(told: Dictionary, names: Array, view: GameView) -> String:
+	match told["kind"]:
+		InfoKinds.IDENTITY:
+			var subject := _name_for(told["subject"], told["receiver"], view)
+			return _sentence("%s is %s." % [subject, _reveal(told)])
+		InfoKinds.ONE_OF:
+			return _sentence("%s is %s." % [join(names, "or"), _reveal(told)])
+		InfoKinds.YES_NO:
+			var answer := "Yes" if told["yes"] else "No"
+			return "Is %s one of %s? %s." % [_reveal(told), join(names), answer]
+	return ""
 
 
 static func _count(told: Dictionary, names: Array) -> String:
