@@ -9,7 +9,7 @@ Last updated: 2026-12-29
 
 - [x] Player list, role card, night, day and the end of the game
 - [x] The Storyteller's tools: undo, timer, notes, announcements, ending the game
-- [ ] The log, sounds and the menu during a game: built, waiting for review and commit
+- [x] The log, sounds and the menu during a game
 - [ ] Pull request into `develop`
 - [ ] Raise the version to 0.2.0 and build new zips
 - [ ] Merge `develop` into `main`

@@ -1162,6 +1162,28 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOG-UI-07 | PLAY-18, ST-11, ST-12 | The Storyteller reads the log when a question comes, and a player when their pick is sent back | It closes; it can be opened again, until the next question | Pass |
 | IT-LOG-UI-08 | PLAY-18 | A vote begins while a player and a spectator read the log | It closes only for the player | Pass |
 
+### 2.63 The menu and sounds during a game (`GameMenu`, `GameSounds`): `test/integration/test_game_menu.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-GAME-MENU-01 | MENU-02 | Change the volume during a game | It works at once, while the game goes on behind it | Pass |
+| IT-GAME-MENU-02 | MENU-02 | Leave, say no, then leave | Asks first; then back at the main menu | Pass |
+| IT-GAME-MENU-03 | MENU-02 | Escape with each panel open, with nothing open, and in the lobby | Closes that panel only; opens the menu; does nothing | Pass |
+| IT-GAME-MENU-04 | MENU-02, PLAY-04 | Escape with the role card open, then again | The card is put away; the menu opens | Pass |
+| IT-GAME-MENU-05 | MENU-02 | The log and a question are open when the game ends, then Escape in the lobby | Closes what is open in the lobby | Pass |
+| IT-GAME-MENU-06 | MENU-02, NET-11 | Escape while reconnecting | The menu stays closed | Pass |
+| IT-SOUND-01 | PLAY-19, RULE-12 | The Poisoner wakes, then the Empath | Each hears it once; nobody else hears anything | Pass |
+| IT-SOUND-02 | PLAY-19 | A nomination that waits, then is allowed, an announcement, the end | Quiet at first; then one sound each, for everyone | Pass |
+| IT-SOUND-03 | PLAY-19, ST-03 | Time runs out twice, then the phase ends in time | One sound each time; then none | Pass |
+| IT-SOUND-04 | PLAY-19, NET-11 | Someone returns after an announcement | Quiet | Pass |
+| IT-SOUND-05 | PLAY-19, NET-11 | The connection drops for a moment, with an announcement meanwhile, then another | Quiet; then one sound | Pass |
+| IT-SOUND-06 | PLAY-19, NET-11 | Someone returns to a log that comes in parts | Quiet | Pass |
+| IT-SOUND-07 | PLAY-19 | Someone leaves before time is up | Quiet at the main menu | Pass |
+| IT-SOUND-08 | PLAY-19, ST-13 | Undo back to a phase whose time was up | Quiet, as everyone has heard it | Pass |
+| IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and nobody else in the morning | Pass |
+| IT-SOUND-10 | PLAY-19, ST-15 | Every role is revealed after many announcements, so the log comes again in parts | Quiet | Pass |
+| IT-SOUND-11 | PLAY-19, NET-13 | Time runs out on their screen while reconnecting | Quiet | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)

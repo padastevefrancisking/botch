@@ -92,13 +92,14 @@ everyone instead (`LOB-02`).
 | PLAY-16 | What the Storyteller **announces** (`ST-07`) stands at the top of everyone's screen until the next phase, or the next announcement. |
 | PLAY-17 | What the Storyteller needs only now and then is under **Tools**: announcements, the phase lengths (`ST-02`), and ending the game (`ST-09`). |
 | PLAY-18 | Everyone can open the **log** (`ST-10`) at any time: what everyone knows, and what they learned or chose themselves in another colour. The Storyteller also reads everything secret. Once every role is revealed, everyone reads all of it. It closes by itself when its reader has to do something. |
+| PLAY-19 | A quiet **sound** calls people to the screen: they are awake, a vote begins, time is up, an announcement, or the end of the game. At night, only whoever is awake hears anything. Returning to a game is quiet. |
 
 ### Main menu (MENU)
 
 | ID | Requirement |
 | --- | --- |
 | MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
-| MENU-02 | The settings can be opened from the main menu and the lobby: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. |
+| MENU-02 | The settings can be opened from the main menu, the lobby, and the **menu during a game**, which is also the way to leave it: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. Escape closes whatever is open, or opens the menu during a game. |
 | MENU-03 | The main menu has **credits**, which name everyone whose work the game uses and say that it is a fan game. |
 | MENU-04 | The main menu shows the game's version, so people can see that they have the same one. |
 

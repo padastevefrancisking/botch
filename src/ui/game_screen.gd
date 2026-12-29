@@ -26,7 +26,9 @@ extends Control
 ## Everyone's log and the way out.
 @export var log_button: Button
 @export var log_panel: LogPanel
-@export var leave_button: Button
+@export var menu_button: Button
+@export var menu: GameMenu
+@export var sounds: GameSounds
 ## Names what it takes back. Only for the Storyteller, like the next two.
 @export var undo_button: Button
 @export var tools_button: Button
@@ -68,7 +70,21 @@ func setup(network: Main.NetworkScript) -> void:
 	lobby_button.pressed.connect(_on_lobby)
 	role_button.pressed.connect(_on_role)
 	log_button.pressed.connect(log_panel.open)
-	leave_button.pressed.connect(_on_leave)
+	menu_button.pressed.connect(menu.open)
+	menu.leave_button.pressed.connect(_on_leave)
+	visibility_changed.connect(_on_visibility_changed)
+
+
+## Escape closes what is open first, and only then opens the menu. The panels over the game do that
+## themselves.
+func _unhandled_input(event: InputEvent) -> void:
+	var is_in_room := _network.my_id != &""
+	if is_in_room and is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if card.visible:
+			card.hide()
+		else:
+			menu.open()
 
 
 func open() -> void:
@@ -81,6 +97,8 @@ func open() -> void:
 	tools.hide()
 	phase_lengths.hide()
 	log_panel.clear()
+	menu.hide()
+	sounds.clear()
 
 
 func refresh() -> void:
@@ -89,6 +107,7 @@ func refresh() -> void:
 	show_table(_is_storyteller())
 	table.update(view, _network.room, _network.my_id)
 	log_panel.update(view, _network.my_id)
+	sounds.update(view, _network.my_id)
 	_refresh_role(view.role_id())
 	_refresh_panels(view)
 	status_label.text = _status()
@@ -228,6 +247,12 @@ func _on_lobby() -> void:
 		confirm.ask("Go back before every role is shown?", "Go back", back)
 	else:
 		back.call()
+
+
+## Time doesn't stop for a game we left.
+func _on_visibility_changed() -> void:
+	if not visible:
+		sounds.clear()
 
 
 func _on_leave() -> void:

@@ -221,7 +221,7 @@ func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
 	while out.is_empty() or start < entries.size():
 		var part := entries.slice(start, start + LOG_PART)
 		var views := part.map(func(e: LogEntry) -> Dictionary: return e.to_view())
-		out.append({"log_start": start, "log": views})
+		out.append({"log_start": start, "log": views, "log_size": entries.size()})
 		start += LOG_PART
 	return out
 
