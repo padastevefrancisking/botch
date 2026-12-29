@@ -731,6 +731,7 @@ Seats: 0 Imp, 1 Poisoner, 2 Monk, 3 Slayer, 4 Chef, 5 Recluse, 6 Saint, 7 Drunk.
 | IT-LOG-07 | Saint | Game-ending execution | Execute the Saint | Executed, died, then game over | Pass |
 | IT-LOG-08 | RULE-41 | Ended by hand | Declare good, then evil | Good wins; logged once | Pass |
 | IT-LOG-09 | ST-10 | New game | Reset | An empty log; the last one is still readable | Pass |
+| IT-LOG-10 | RULE-25, RULE-40 | Ties | A tie with whoever is on the block; a tie with someone who left meanwhile | Only the first one says who was saved | Pass |
 
 ### 2.41 People and spots in a room (`Room`): `test/integration/test_room.gd`
 
@@ -1109,7 +1110,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
 | IT-DAY-UI-01 | PLAY-09, PLAY-10, RULE-20 to RULE-23 | Nominate and vote: living, dead, twice, a waiting nomination | The buttons match the rules; the votes follow each hand | Pass |
-| IT-DAY-UI-02 | PLAY-09, PLAY-12, RULE-24, RULE-25 | Enough votes, then a tie | Everyone reads who will be executed; then nobody is | Pass |
+| IT-DAY-UI-02 | PLAY-09, PLAY-12, RULE-24, RULE-25 | Enough votes, then a tie | Everyone reads who will be executed; then who was saved, and that nobody is on the block | Pass |
 | IT-DAY-UI-03 | PLAY-09, RULE-26 | The day ends with an execution | Everyone reads it | Pass |
 | IT-DAY-UI-04 | PLAY-09, ST-01 | A Townsfolk nominates the Virgin | Executed at once; no more nominations; her ability is marked as used | Pass |
 | IT-DAY-UI-05 | PLAY-10, ST-12 | A nomination is sent back | Only the nominator is told, and can try again | Pass |
@@ -1126,6 +1127,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-16 | PLAY-10, ST-14 | Someone drops, then the phase ends, while a player is asked if they are sure of their nomination | The question stays, then closes | Pass |
 | IT-DAY-UI-17 | PLAY-09, RULE-21 | Someone has enough votes, and then nobody can be nominated anymore | Everyone still reads who will be executed | Pass |
 | IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
+| IT-DAY-UI-19 | PLAY-09, RULE-25 | A tie without enough votes, one that clears the block, then the same count again | Only the second one says who was saved | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
 | IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
@@ -1153,7 +1155,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TOOL-UI-05 | PLAY-12, ST-01 | Type a note while something else happens, click someone else, press Enter, let go; at night, on a poisoned player | Saved for the right player; one short note at most in the circle; players see nothing | Pass |
 | IT-TOOL-UI-06 | PLAY-16, ST-07 | Two announcements, then the next phase | Players and spectators read the last one, until the phase ends | Pass |
 | IT-TOOL-UI-07 | PLAY-17, ST-09, ST-13 | End the game while a question waits, then after it, then undo | Not possible; asks first; the game goes on | Pass |
-| IT-TOOL-UI-08 | PLAY-01 | 15 long names, a note, every button and an announcement | Everything fits in 640 x 360, and nothing covers a player | Pass |
+| IT-TOOL-UI-08 | PLAY-01 | 15 long names, a note, every button, an announcement and a tie | Everything fits in 640 x 360, and nothing covers a player | Pass |
 | IT-TOOL-UI-09 | PLAY-14, ST-13, NET-04 | A Storyteller who isn't the host clicks undo just after a player's choice arrived, and twice in a row | Nothing but the step it named is taken back | Pass |
 | IT-TOOL-UI-10 | PLAY-14, ST-13 | A Storyteller who hosts double-clicks undo | One step | Pass |
 | IT-TOOL-UI-11 | PLAY-15, ST-05 | A Storyteller who hosts double-clicks pause | It stays paused | Pass |
@@ -1170,6 +1172,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOG-UI-06 | PLAY-18, RULE-12 | The log is open when someone wakes, when a vote begins, and in a second game | Closes only for whoever is needed; nothing of the first game is left | Pass |
 | IT-LOG-UI-07 | PLAY-18, ST-11, ST-12 | The Storyteller reads the log when a question comes, and a player when their pick is sent back | It closes; it can be opened again, until the next question | Pass |
 | IT-LOG-UI-08 | PLAY-18 | A vote begins while a player and a spectator read the log | It closes only for the player | Pass |
+| IT-LOG-UI-09 | PLAY-18, RULE-25 | A tie clears the block | Everyone reads who it was a tie with | Pass |
 
 ### 2.63 The menu and sounds during a game (`GameMenu`, `GameSounds`): `test/integration/test_game_menu.gd`
 
@@ -1192,6 +1195,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and nobody else in the morning | Pass |
 | IT-SOUND-10 | PLAY-19, ST-15 | Every role is revealed after many announcements, so the log comes again in parts | Quiet | Pass |
 | IT-SOUND-11 | PLAY-19, NET-13 | Time runs out on their screen while reconnecting | Quiet | Pass |
+| IT-SOUND-12 | PLAY-19, RULE-25 | A tie clears the block, the same count again, then every role is revealed | One sound for everyone; then none | Pass |
 
 ---
 

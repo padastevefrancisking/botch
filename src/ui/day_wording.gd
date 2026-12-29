@@ -87,7 +87,11 @@ static func _last_event(view: GameView) -> String:
 				var is_old := view.phase() == Phases.NOMINATIONS
 				text = "" if is_old else night_deaths(data["players"], view)
 			LogKinds.VOTED:
-				text = "%s got %s." % [who, votes(data["count"])]
+				text = "%s got %s" % [who, votes(data["count"])]
+				if data.has("tied_with"):
+					var saved := Wording.player_name(data["tied_with"], view)
+					text += ", a tie with %s. Nobody is on the block now" % saved
+				text += "."
 			LogKinds.CLAIMED:
 				var whom := Wording.player_name(data["target"], view)
 				var is_hit := i + 1 < today.size() and today[i + 1].kind == LogKinds.DIED

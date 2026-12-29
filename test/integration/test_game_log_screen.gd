@@ -77,6 +77,15 @@ func test_it_log_ui_01_st_10_net_07_everyone_reads_their_own_log() -> void:
 	assert_gt(heights[1], heights[2], "Day 1")
 
 
+func test_it_log_ui_09_rule_25_a_tie_that_clears_the_block() -> void:
+	await _start([EMPATH])
+	await _table.vote(IMP, SLAYER, [IMP, EMPATH, MONK])
+	await _table.vote(SLAYER, IMP, [SLAYER, EMPATH, MONK])
+	for side: int in [EMPATH, HOST]:
+		var line := "P1 got 3 votes: P4, P3 and P6. A tie with P4, so nobody is on the block."
+		assert_eq(_lines(side)[-1], line)
+
+
 func test_it_log_ui_02_st_10_the_whole_log_after_the_game() -> void:
 	await _start([EMPATH])
 	await _table.play_night({POISONER: [SLAYER]})

@@ -82,7 +82,7 @@ everyone instead (`LOB-02`).
 | PLAY-06 | What a player learns is written as a sentence, and stays until they press OK or the next night starts. |
 | PLAY-07 | The Storyteller has **one main button** that always names the next step, such as "Wake Ana (Empath)". Waking someone who doesn't choose anyone opens the question about what they learn at once. If someone can't choose, the Storyteller clicks for them (`ST-16`) or skips them. |
 | PLAY-08 | A question to the Storyteller shows **what the player will read**, with the usual answer already picked, and says whether it's true if it may be false (`ST-11`). Players are clicked in the circle; roles and numbers are picked from lists. An answer that isn't allowed can't be sent, and the screen says why. |
-| PLAY-09 | By day, everyone reads **what happened last** and what it takes to be executed: who died at night, how a vote ended, who will be executed if nothing changes. During a vote, the votes so far and how many are needed are always there. |
+| PLAY-09 | By day, everyone reads **what happened last** and what it takes to be executed: who died at night, how a vote ended, who will be executed if nothing changes. When a tie clears the block (`RULE-25`), it says who was saved. During a vote, the votes so far and how many are needed are always there. |
 | PLAY-10 | Players **nominate, raise or lower a hand, and claim to be the Slayer** with buttons that only show when the rules allow it. The host still checks. While choosing someone in the list, they can cancel. A nomination or claim that is sent back (`ST-12`) tells only whoever made it. |
 | PLAY-11 | During a vote, the **Butler** is reminded who their Master is. It never stops them from voting. |
 | PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), to mark them as gone if their connection dropped (`NET-06`), or to write a **note** about them (`ST-01`). The main button names who is about to be executed. |
@@ -92,7 +92,7 @@ everyone instead (`LOB-02`).
 | PLAY-16 | What the Storyteller **announces** (`ST-07`) stands at the top of everyone's screen until the next phase, or the next announcement. |
 | PLAY-17 | What the Storyteller needs only now and then is under **Tools**: announcements, the phase lengths (`ST-02`), and ending the game (`ST-09`). |
 | PLAY-18 | Everyone can open the **log** (`ST-10`) at any time: what everyone knows, and what they learned or chose themselves in another colour. The Storyteller also reads everything secret. Once every role is revealed, everyone reads all of it. It closes by itself when its reader has to do something. |
-| PLAY-19 | A quiet **sound** calls people to the screen: they are awake, a vote begins, time is up, an announcement, or the end of the game. At night, only whoever is awake hears anything. Returning to a game is quiet. |
+| PLAY-19 | A quiet **sound** calls people to the screen: they are awake, a vote begins, a tie clears the block, time is up, an announcement, or the end of the game. At night, only whoever is awake hears anything. Returning to a game is quiet. |
 
 ### Main menu (MENU)
 

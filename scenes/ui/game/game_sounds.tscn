@@ -6,11 +6,13 @@
 [ext_resource type="AudioStream" path="res://assets/Sounds/Game/Alert.wav" id="4"]
 [ext_resource type="AudioStream" path="res://assets/Sounds/Menu/Menu9.wav" id="5"]
 [ext_resource type="AudioStream" path="res://assets/Sounds/Game/Success3.wav" id="6"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Game/Strange.wav" id="7"]
 
-[node name="GameSounds" type="Node" node_paths=PackedStringArray("awake", "nomination", "time_up", "announcement", "end")]
+[node name="GameSounds" type="Node" node_paths=PackedStringArray("awake", "nomination", "tie", "time_up", "announcement", "end")]
 script = ExtResource("1")
 awake = NodePath("Awake")
 nomination = NodePath("Nomination")
+tie = NodePath("Tie")
 time_up = NodePath("TimeUp")
 announcement = NodePath("Announcement")
 end = NodePath("End")
@@ -22,6 +24,11 @@ bus = &"Sounds"
 
 [node name="Nomination" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3")
+volume_db = -5.0
+bus = &"Sounds"
+
+[node name="Tie" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
 volume_db = -5.0
 bus = &"Sounds"
 

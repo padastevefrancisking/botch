@@ -7,6 +7,8 @@ extends Node
 @export var awake: AudioStreamPlayer
 ## A vote begins.
 @export var nomination: AudioStreamPlayer
+## A tie saved whoever was on the block.
+@export var tie: AudioStreamPlayer
 @export var time_up: AudioStreamPlayer
 @export var announcement: AudioStreamPlayer
 @export var end: AudioStreamPlayer
@@ -17,6 +19,7 @@ var _phase := Phases.SETUP
 var _was_awake := false
 var _had_time := false
 var _heard := 0
+var _ties := 0
 ## What arrives now may be old, so it's quiet.
 var _is_quiet := true
 
@@ -33,6 +36,7 @@ func clear() -> void:
 	_was_awake = false
 	_had_time = false
 	_heard = 0
+	_ties = 0
 	_is_quiet = true
 
 
@@ -52,6 +56,7 @@ func update(view: GameView, my_id: StringName) -> void:
 	_phase = phase
 	_follow_time()
 	_follow_announcements(is_awake)
+	_follow_ties()
 	_is_quiet = view.is_catching_up
 
 
@@ -76,3 +81,12 @@ func _follow_announcements(is_awake: bool) -> void:
 	if is_new and (is_awake or not Phases.is_night(_phase)):
 		_play(announcement)
 	_heard = said.size()
+
+
+func _follow_ties() -> void:
+	var is_tie := func(e: LogEntry) -> bool:
+		return e.kind == LogKinds.VOTED and e.data.has("tied_with")
+	var ties := _view.log_entries.filter(is_tie).size()
+	if ties > _ties:
+		_play(tie)
+	_ties = ties

@@ -149,7 +149,11 @@ static func _votes(data: Dictionary, view: GameView) -> String:
 	if data["count"] == 0:
 		return "%s got no votes." % who
 	var voters := Wording.join(data["voters"].map(Wording.player_name.bind(view)))
-	return "%s got %s: %s." % [who, DayWording.votes(data["count"]), voters]
+	var text := "%s got %s: %s." % [who, DayWording.votes(data["count"]), voters]
+	if data.has("tied_with"):
+		var saved := Wording.player_name(data["tied_with"], view)
+		text += " A tie with %s, so nobody is on the block." % saved
+	return text
 
 
 static func _choice(data: Dictionary, view: GameView) -> String:

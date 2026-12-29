@@ -271,7 +271,26 @@ func test_it_tool_ui_08_everything_fits_on_the_screen() -> void:
 		assert_lte(needed.y, 360.0, part.name)
 	var heard := game.phase_bar.announcement_label
 	assert_gte(heard.size.x, heard.get_theme_font("font").get_string_size(heard.text).x)
-	# The buttons in the middle don't lie over the players
+	_assert_players_are_free()
+
+	# The longest text: a tie with a long name
+	game.tools.hide()
+	for nominee: int in [CHEF, IMP]:
+		if nominee == IMP:
+			await _table.act(POISONER, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
+		for side in range(6, 15):
+			await _table.send(side, RequestKinds.RAISE_HAND)
+		await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	await _play.click(HOST, CHEF)
+	assert_string_contains(_play.teller().prompt.text, "a tie with")
+	await wait_process_frames(3)
+	assert_lte(game.get_node("Margin").get_combined_minimum_size().y, 360.0)
+	_assert_players_are_free()
+
+
+## The buttons in the middle don't lie over the players.
+func _assert_players_are_free() -> void:
+	var game := _play.game(HOST)
 	var middle := _play.teller().get_global_rect()
 	for token in game.table.tokens():
 		assert_false(middle.intersects(token.get_global_rect()), token.name_label.text)
