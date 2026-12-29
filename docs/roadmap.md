@@ -36,6 +36,27 @@ Last updated: 2026-12-29
 
 Voice and the journal come after the town. Whether voice goes before the mood and the lights isn't decided.
 
+## Look for old bugs
+
+Each one in a new session, with the fixes on their own branch. A folder review finds mistakes inside a part.
+Following one action through the game finds mistakes between the parts.
+
+Before friends get 0.2.0:
+
+- [ ] `src/net`: who may see what
+- [ ] A night pick, from the player to the Storyteller and back
+
+Before the town:
+
+- [ ] `src/autoloads`: nearly everything depends on it
+- [ ] `server/room-service`
+- [ ] `src/abilities`, compared with [rules.md](rules.md)
+- [ ] `src/data`: days, votes, nights and undo
+- [ ] A nomination and vote, up to the execution
+- [ ] A player who drops out and returns
+
+For a folder: `/code-review medium --include-pre-existing src/net`
+
 ## Whenever there's time
 
 - [ ] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12). Try five first: Empath, Butler, Imp, raised
