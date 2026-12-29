@@ -317,6 +317,7 @@ func test_it_word_01_every_info() -> void:
 			"There are 2 pairs of evil players next to each other."
 		],
 		[InfoKinds.IDENTITY, chef, {"subject": &"p1"}, "Ben is the Chef."],
+		[InfoKinds.IDENTITY, chef, {"subject": &"p2"}, "You are the Chef."],
 		[InfoKinds.ONE_OF, chef, {"among": [0, 1]}, "Ana or Ben is the Chef."],
 		[
 			InfoKinds.YES_NO,

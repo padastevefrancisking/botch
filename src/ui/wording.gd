@@ -133,7 +133,8 @@ static func _who_is_it(told: Dictionary, names: Array, view: GameView) -> String
 	match told["kind"]:
 		InfoKinds.IDENTITY:
 			var subject := _name_for(told["subject"], told["receiver"], view)
-			return _sentence("%s is %s." % [subject, _reveal(told)])
+			var verb := "are" if told["subject"] == told["receiver"] else "is"
+			return _sentence("%s %s %s." % [subject, verb, _reveal(told)])
 		InfoKinds.ONE_OF:
 			return _sentence("%s is %s." % [join(names, "or"), _reveal(told)])
 		InfoKinds.YES_NO:
