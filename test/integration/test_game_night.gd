@@ -220,7 +220,7 @@ func test_it_night_ui_08_st_06_the_button_names_the_next_step() -> void:
 	assert_eq(teller.order.text, "After that: Chef, Empath, Fortune Teller and 1 more")
 	assert_eq(teller.order.tooltip_text, "P7 (Chef)\nP4 (Empath)\nP6 (Fortune Teller)\nP9 (Butler)")
 	await _play_night({POISONER: [5], FORTUNE_TELLER: [5, 8], 9: [1]}, false)
-	assert_eq(teller.order.text, "")
+	assert_eq(teller.order.text, "Click a player for more.")
 	assert_eq(teller.next_button.text, "End the night")
 	var seen := []
 	for i in 6:

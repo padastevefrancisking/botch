@@ -11,6 +11,8 @@ const RECONNECTING := &"MARK_RECONNECTING"
 const DEAD := &"MARK_DEAD"
 ## Dead, and their last vote is used.
 const NO_VOTE := &"MARK_NO_VOTE"
+## The Storyteller wrote a note about them.
+const NOTE := &"MARK_NOTE"
 
 const WORDS: Dictionary[StringName, String] = {
 	HAND_UP: "hand up",
@@ -19,6 +21,7 @@ const WORDS: Dictionary[StringName, String] = {
 	RECONNECTING: "reconnecting",
 	DEAD: "dead",
 	NO_VOTE: "no vote",
+	NOTE: "note",
 }
 
 
@@ -46,6 +49,8 @@ static func of(
 	var out: Array[StringName] = []
 	out.assign(marks.keys().filter(func(mark: StringName) -> bool: return marks[mark]))
 	out.append_array(page.get("statuses", []))
+	if page.get("note", "") != "":
+		out.append(NOTE)
 	return out
 
 

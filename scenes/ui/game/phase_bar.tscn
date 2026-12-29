@@ -2,10 +2,17 @@
 
 [ext_resource type="Script" path="res://src/ui/game/phase_bar.gd" id="1"]
 
-[node name="PhaseBar" type="HBoxContainer" node_paths=PackedStringArray("phase_label", "time_label")]
+[node name="PhaseBar" type="HBoxContainer" node_paths=PackedStringArray("phase_label", "time_label", "controls", "less_button", "more_button", "pause_button", "reset_button", "announcement_label")]
+custom_minimum_size = Vector2(0, 19)
 script = ExtResource("1")
 phase_label = NodePath("Phase")
 time_label = NodePath("Time")
+controls = NodePath("Controls")
+less_button = NodePath("Controls/LessButton")
+more_button = NodePath("Controls/MoreButton")
+pause_button = NodePath("Controls/PauseButton")
+reset_button = NodePath("Controls/ResetButton")
+announcement_label = NodePath("Announcement")
 
 [node name="Phase" type="Label" parent="."]
 layout_mode = 2
@@ -15,3 +22,36 @@ text = "Day 1: Talks"
 layout_mode = 2
 theme_type_variation = &"Notice"
 text = "4:32"
+
+[node name="Controls" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="LessButton" type="Button" parent="Controls"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+tooltip_text = "30 seconds less"
+text = "-"
+
+[node name="MoreButton" type="Button" parent="Controls"]
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+tooltip_text = "30 seconds more"
+text = "+"
+
+[node name="PauseButton" type="Button" parent="Controls"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "Pause"
+
+[node name="ResetButton" type="Button" parent="Controls"]
+layout_mode = 2
+tooltip_text = "Start this phase's time again"
+text = "Reset"
+
+[node name="Announcement" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Notice"
+horizontal_alignment = 2
+text_overrun_behavior = 3

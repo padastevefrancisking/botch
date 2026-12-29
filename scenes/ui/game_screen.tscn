@@ -7,9 +7,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game/player_list.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/player_panel.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_panel.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_tools.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/phase_lengths.tscn" id="10"]
 
-[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "leave_button", "card", "confirm")]
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "leave_button", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,6 +32,10 @@ middle = NodePath("Margin/Box/Table/Columns/Side/Center")
 lobby_button = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/LobbyButton")
 role_button = NodePath("Margin/Box/Bottom/RoleButton")
 leave_button = NodePath("Margin/Box/Bottom/LeaveButton")
+undo_button = NodePath("Margin/Box/Bottom/UndoButton")
+tools_button = NodePath("Margin/Box/Bottom/ToolsButton")
+tools = NodePath("StorytellerTools")
+phase_lengths = NodePath("PhaseLengths")
 card = NodePath("Margin/Box/Table/Columns/Side/RoleCard")
 confirm = NodePath("ConfirmPanel")
 
@@ -121,10 +127,26 @@ layout_mode = 2
 layout_mode = 2
 text = "My role"
 
+[node name="UndoButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Undo"
+
+[node name="ToolsButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Tools"
+
 [node name="LeaveButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
 size_flags_horizontal = 10
 text = "Leave"
+
+[node name="StorytellerTools" parent="." instance=ExtResource("8")]
+visible = false
+layout_mode = 1
+
+[node name="PhaseLengths" parent="." instance=ExtResource("10")]
+visible = false
+layout_mode = 1
 
 [node name="ConfirmPanel" parent="." instance=ExtResource("9")]
 visible = false

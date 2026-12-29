@@ -21,6 +21,7 @@ const SHOWN_ROLES := 3
 ## What we can do for or about the player we clicked.
 @export var person: Control
 @export var person_label: Label
+@export var note: NoteEdit
 @export var actions: DayActions
 @export var gone_button: Button
 @export var reveal_button: Button
@@ -52,6 +53,7 @@ func setup(table: PlayerTable) -> void:
 	actions.stopped.connect(_on_stopped)
 	actions.wanted.connect(wanted.emit)
 	actions.wanted_if_sure.connect(wanted_if_sure.emit)
+	note.written.connect(_on_written)
 	gone_button.pressed.connect(_on_gone)
 	reveal_button.pressed.connect(
 		func() -> void: wanted.emit(RequestKinds.REVEAL_ROLES, {"player": _person})
@@ -179,18 +181,11 @@ func _update_people(is_free: bool) -> void:
 	_show_person()
 
 
-## Those we may do something for. At night, that is only of use if someone is gone.
+## Everyone, as we can at least write a note about them. Once every role is shown, that's of no use.
 func _find_people() -> Array:
-	var players := _view.players()
-	var is_over := _view.winner() != Winners.NONE
-	if is_over and DayWording.is_all_revealed(_view):
+	if _view.phase() == Phases.SETUP or DayWording.is_all_revealed(_view):
 		return []
-	if not is_over:
-		players = players.filter(func(p: Dictionary) -> bool: return not p["departed"])
-	var ids := players.map(func(p: Dictionary) -> StringName: return p["id"])
-	if is_over or Phases.is_day(_view.phase()) or ids.any(_is_offline):
-		return ids if _view.phase() != Phases.SETUP else []
-	return []
+	return _view.players().map(func(p: Dictionary) -> StringName: return p["id"])
 
 
 func _is_offline(id: StringName) -> bool:
@@ -214,8 +209,15 @@ func _show_person() -> void:
 	)
 	reveal_button.visible = _view.winner() != Winners.NONE and player["role"] == &""
 	person_label.text = "%s:" % player["name"]
-	if not (actions.visible or gone_button.visible or reveal_button.visible):
-		person_label.text = "%s can't do anything now." % player["name"]
+	note.visible = not actions.is_choosing()
+	note.show_note(_person, player["name"], _note_about(_person))
+
+
+func _note_about(id: StringName) -> String:
+	for page: Dictionary in _view.grimoire():
+		if page["player"] == id:
+			return page["note"]
+	return ""
 
 
 func _on_selected() -> void:
@@ -239,6 +241,10 @@ func _on_stopped() -> void:
 		_offer_people()
 	_show_person()
 	_refresh_button()
+
+
+func _on_written(id: StringName, text: String) -> void:
+	wanted.emit(RequestKinds.SET_NOTE, {"player": id, "text": text})
 
 
 func _on_gone() -> void:

@@ -85,8 +85,12 @@ everyone instead (`LOB-02`).
 | PLAY-09 | By day, everyone reads **what happened last** and what it takes to be executed: who died at night, how a vote ended, who will be executed if nothing changes. During a vote, the votes so far and how many are needed are always there. |
 | PLAY-10 | Players **nominate, raise or lower a hand, and claim to be the Slayer** with buttons that only show when the rules allow it. The host still checks. While choosing someone in the list, they can cancel. A nomination or claim that is sent back (`ST-12`) tells only whoever made it. |
 | PLAY-11 | During a vote, the **Butler** is reminded who their Master is. It never stops them from voting. |
-| PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), or to mark them as gone if their connection dropped (`NET-06`). The main button names who is about to be executed. |
+| PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), to mark them as gone if their connection dropped (`NET-06`), or to write a **note** about them (`ST-01`). The main button names who is about to be executed. |
 | PLAY-13 | When the game ends, everyone reads who won. The Storyteller then shows the roles, one player at a time or all at once (`ST-15`). The host takes everyone back to the lobby, and is asked first if some roles are still hidden. |
+| PLAY-14 | The Storyteller always sees an **undo** button that names what it takes back, such as "Undo: Ana's nomination" (`ST-13`). |
+| PLAY-15 | Next to the time, the Storyteller has buttons for **30 seconds less or more, pause and reset** (`ST-05`), only in a phase that has a timer. |
+| PLAY-16 | What the Storyteller **announces** (`ST-07`) stands at the top of everyone's screen until the next phase, or the next announcement. |
+| PLAY-17 | What the Storyteller needs only now and then is under **Tools**: announcements, the phase lengths (`ST-02`), and ending the game (`ST-09`). |
 
 ### Main menu (MENU)
 

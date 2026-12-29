@@ -247,16 +247,19 @@ func test_it_day_ui_10_net_06_marking_someone_as_gone() -> void:
 	await _start([])
 	await _play.next_until(Phases.DUSK)
 	var teller := _play.teller()
-	assert_false(await _play.click(HOST, CHEF) and teller.person.visible, "nothing to do at dusk")
+	await _play.click(HOST, CHEF)
+	assert_eq(_play.seen_buttons(HOST), [], "nothing to do at dusk")
+	assert_false(teller.gone_button.visible)
+	await _play.click(HOST, CHEF)
 	await _table.drop(CHEF)
 	await _play.click(HOST, IMP)
-	assert_eq(teller.person_label.text, "P1 can't do anything now.")
+	assert_false(teller.gone_button.visible, "P1 is still here")
 	await _play.click(HOST, CHEF)
 	assert_true(await _play.press(teller.gone_button))
 	assert_false(GameManager.player_by_id(_play.id(CHEF)).departed, "it asks first")
 	await _play.sure(HOST)
 	assert_true(GameManager.player_by_id(_play.id(CHEF)).departed)
-	assert_false(teller.person.visible)
+	assert_false(teller.gone_button.visible)
 
 	# At night too, but a pick comes first
 	await _play.next()
@@ -370,7 +373,6 @@ func test_it_end_ui_01_st_15_showing_the_roles() -> void:
 	for side: int in [IMP, SPECTATOR]:
 		assert_eq(_role_text(side, POISONER), "Poisoner")
 		assert_eq(_role_text(side, IMP), "")
-	assert_eq(_play.teller().person_label.text, "P2 can't do anything now.")
 	assert_false(_play.teller().reveal_button.visible)
 
 	# Then the rest

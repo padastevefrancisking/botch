@@ -1125,6 +1125,19 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TOOL-04 | ST-01, ST-13, NET-13, NET-08 | Undo, the Storyteller returns, a second game, a new host | Kept; kept; gone; gone | Pass |
 | IT-TOOL-05 | ST-07, ST-13 | Announce by day, before the first night and while an action waits, then undo; nonsense, and a player who tries | Everyone hears it; undo takes back the step before it; refused | Pass |
 
+### 2.61 The Storyteller's tools on screen (`StorytellerTools`, `PhaseBar`, `NoteEdit`, `UndoWording`): `test/integration/test_game_tools.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-TOOL-UI-01 | PLAY-14, ST-13 | Every kind of step through a night and a day | The undo button names each one; players don't have it | Pass |
+| IT-TOOL-UI-02 | ST-13, ST-14 | Undo something nobody saw, something seen, and while a new step comes in | At once; asks first; takes nothing back and says so | Pass |
+| IT-TOOL-UI-03 | PLAY-15, ST-05 | Pause, less, more, reset, and time that ran out | Everyone's time follows; no buttons at night or for players | Pass |
+| IT-TOOL-UI-04 | PLAY-17, ST-02 | Change a phase length during the game | The next phase uses it | Pass |
+| IT-TOOL-UI-05 | PLAY-12, ST-01 | Type a note while something else happens, click someone else, press Enter, let go; at night, on a poisoned player | Saved for the right player; one short note at most in the circle; players see nothing | Pass |
+| IT-TOOL-UI-06 | PLAY-16, ST-07 | Two announcements, then the next phase | Players and spectators read the last one, until the phase ends | Pass |
+| IT-TOOL-UI-07 | PLAY-17, ST-09, ST-13 | End the game while a question waits, then after it, then undo | Not possible; asks first; the game goes on | Pass |
+| IT-TOOL-UI-08 | PLAY-01 | 15 long names, a note, every button and an announcement | Everything fits in 640 x 360, and nothing covers a player | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
