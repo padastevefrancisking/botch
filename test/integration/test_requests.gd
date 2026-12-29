@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-REQ: what the host lets people do. Side 0 is the host and the Storyteller, and the players
 ## are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer.
@@ -275,3 +276,27 @@ func test_it_req_14_st_02_nonsense_phase_lengths() -> void:
 	for seconds: float in [Phases.MIN_SECONDS, Phases.MAX_SECONDS]:
 		var data := {"phase": Phases.TALKS, "seconds": seconds}
 		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), OK)
+
+
+func test_it_req_15_net_04_extra_data_changes_nothing() -> void:
+	# What everyone reads while it waits must be what happens once it's confirmed
+	await _table.next_phase(Phases.NOMINATIONS)
+	for kind: StringName in [RequestKinds.NOMINATE, RequestKinds.CLAIM]:
+		for targets: Variant in [[_table.id(SLAYER)], [], "x", 7, null]:
+			var data := _target(IMP)
+			data["targets"] = targets
+			assert_eq(await _table.send(MONK, kind, data), OK)
+			for side: int in [HOST, UNDERTAKER]:
+				var shown: Array = _table.view(side).waiting()["targets"]
+				assert_eq(shown, [_table.id(IMP)], "%s with %s" % [kind, targets])
+			await _table.send_back()
+
+
+func test_it_req_19_net_04_nonsense_with_the_storytellers_own_step() -> void:
+	await _table.vote(MONK, IMP, [MONK, UNDERTAKER, SLAYER])
+	for nonsense: Dictionary in [{"targets": 5}, {"target": [7]}, {"targets": [null]}]:
+		assert_eq(await _table.send(HOST, RequestKinds.NEXT_PHASE, nonsense), OK)
+		var question := _table.view(HOST).question()
+		assert_eq(question["winner"], Winners.GOOD)
+		assert_eq(question["action"]["targets"], [], str(nonsense))
+		await _table.send_back()

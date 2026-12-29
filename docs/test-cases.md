@@ -773,6 +773,8 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-12 | ST-05 | Pause, add time and restart the timer | The timer follows | Pass |
 | IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
 | IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
+| IT-REQ-15 | NET-04 | A nomination or claim with extra data that names someone else, or is nonsense | Everyone reads the real target while it waits | Pass |
+| IT-REQ-19 | NET-04 | The Storyteller's own step comes with nonsense as extra data | The question arrives as usual, without targets | Pass |
 | IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, change and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
@@ -1402,6 +1404,8 @@ what isn't built, same setup.
 | D-11 | `NightOrder.wake_list` | Resolved: a living Ravenkeeper woke every night, because every living player with a place in the night order did. `wakes()` now lets a role stay asleep. | IT-NIGHT-05, IT-NIGHT-10 |
 | D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
 | D-13 | `GameManager.reveal_role`, `ViewSender`, `PlayerToken` | Resolved: a player who became the Imp was revealed as the Imp, not as the role they started with (ST-15). `PlayerState` now keeps `starting_role`. | IT-END-09, IT-TABLE-13 |
+| D-14 | `Requests` | Resolved: extra data in a nomination or claim made everyone read another target than the real one. Only what an action needs is kept now. | IT-REQ-15 |
+| D-22 | `GameAction.to_view` | Resolved: nonsense sent along with the Storyteller's own step caused an error on the host. | IT-REQ-19 |
 
 ### Observations
 
