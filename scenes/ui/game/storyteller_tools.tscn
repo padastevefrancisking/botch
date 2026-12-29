@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/storyteller_tools.gd" id="1"]
+
+[node name="StorytellerTools" type="ColorRect" node_paths=PackedStringArray("panel", "announcements", "ending", "ending_hint", "good_button", "evil_button", "lengths_button", "back_button")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.1, 0.1, 0.85)
+script = ExtResource("1")
+panel = NodePath("Center/Panel")
+announcements = NodePath("Center/Panel/Box/Announcements")
+ending = NodePath("Center/Panel/Box/Ending")
+ending_hint = NodePath("Center/Panel/Box/Ending/Hint")
+good_button = NodePath("Center/Panel/Box/Ending/Buttons/GoodButton")
+evil_button = NodePath("Center/Panel/Box/Ending/Buttons/EvilButton")
+lengths_button = NodePath("Center/Panel/Box/Buttons/LengthsButton")
+back_button = NodePath("Center/Panel/Box/Buttons/BackButton")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "Tell everyone"
+
+[node name="Announcements" type="GridContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+columns = 2
+
+[node name="Ending" type="VBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Box/Ending"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "End the game"
+
+[node name="Hint" type="Label" parent="Center/Panel/Box/Ending"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+text = "Answer the question first."
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Box/Ending"]
+layout_mode = 2
+alignment = 1
+
+[node name="GoodButton" type="Button" parent="Center/Panel/Box/Ending/Buttons"]
+layout_mode = 2
+text = "Good wins"
+
+[node name="EvilButton" type="Button" parent="Center/Panel/Box/Ending/Buttons"]
+layout_mode = 2
+text = "Evil wins"
+
+[node name="Gap" type="Control" parent="Center/Panel/Box"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+alignment = 1
+
+[node name="LengthsButton" type="Button" parent="Center/Panel/Box/Buttons"]
+layout_mode = 2
+text = "Phase lengths"
+
+[node name="BackButton" type="Button" parent="Center/Panel/Box/Buttons"]
+layout_mode = 2
+text = "Back"

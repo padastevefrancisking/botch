@@ -234,7 +234,7 @@ func test_it_ask_09_st_11_choices_before_the_first_night() -> void:
 	assert_eq(_table.view(DRUNK).role_id(), Roles.CHEF)
 	assert_true(_table.player(MONK).has_status(Statuses.RED_HERRING))
 	assert_eq(_told(IMP)[0]["bluffs"], [Roles.SAINT, Roles.MAYOR, Roles.EMPATH])
-	assert_almost_eq(_table.view(DRUNK).time_left(), 300.0, 5.0, "the night's timer runs")
+	assert_eq(_table.view(DRUNK).phase(), Phases.FIRST_NIGHT)
 	assert_false(var_to_str(_table.seen[DRUNK]).contains(Roles.DRUNK))
 
 

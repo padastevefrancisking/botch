@@ -72,8 +72,13 @@ func _on_player_nominated(p_id: StringName, n_id: StringName) -> void:
 	_add(LogKinds.NOMINATED, {"player": p_id, "nominator": n_id})
 
 
-func _on_vote_closed(p_id: StringName, voters: Array[StringName], count: int) -> void:
-	_add(LogKinds.VOTED, {"player": p_id, "voters": voters, "count": count})
+func _on_vote_closed(
+	p_id: StringName, voters: Array[StringName], count: int, saved_id: StringName
+) -> void:
+	var data := {"player": p_id, "voters": voters, "count": count}
+	if saved_id != &"":
+		data["tied_with"] = saved_id
+	_add(LogKinds.VOTED, data)
 
 
 func _on_player_executed(p_id: StringName) -> void:

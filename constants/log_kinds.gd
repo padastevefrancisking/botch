@@ -9,7 +9,8 @@ extends RefCounted
 const PHASE := &"LOG_PHASE"
 ## [code]player[/code], [code]nominator[/code].
 const NOMINATED := &"LOG_NOMINATED"
-## [code]player[/code], [code]voters[/code], [code]count[/code].
+## [code]player[/code], [code]voters[/code], [code]count[/code]. Only if a tie cleared the block:
+## [code]tied_with[/code], who was on it.
 const VOTED := &"LOG_VOTED"
 ## [code]player[/code]. They may have been dead already.
 const EXECUTED := &"LOG_EXECUTED"

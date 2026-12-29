@@ -31,6 +31,10 @@ func pick_default() -> void:
 	self.bluffs = options().slice(0, BLUFFS) if _is_demon() else ([] as Array[RoleDef])
 
 
+func kind() -> StringName:
+	return InfoKinds.EVIL
+
+
 func needs_storyteller() -> bool:
 	return _is_demon()
 

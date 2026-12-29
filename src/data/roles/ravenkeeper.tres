@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://doywjg0g5mb1p"
 script = ExtResource("1_762pm")
 id = &"ROLE_RAVENKEEPER"
 display_name = "Ravenkeeper"
+description = "If you die at night, you wake up and choose a player. You learn their role."
 ability = SubResource("Resource_sq3oe")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

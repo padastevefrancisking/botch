@@ -12,5 +12,6 @@ script = ExtResource("1_mo7kb")
 id = &"ROLE_POISONER"
 display_name = "Poisoner"
 team = 2
+description = "Each night, choose a player. Their ability doesn't work that night and the next day, and what they learn may be false."
 ability = SubResource("Resource_3aqp8")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

@@ -12,5 +12,6 @@ script = ExtResource("1_51t7a")
 id = &"ROLE_SCARLET_WOMAN"
 display_name = "Scarlet Woman"
 team = 2
+description = "If the Demon dies while 5 or more players are alive, you become the Demon."
 ability = SubResource("Resource_nxxna")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

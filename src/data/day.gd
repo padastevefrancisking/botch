@@ -16,15 +16,31 @@ var executed: PlayerState
 ## Whether [param nominator] may nominate [param nominee] right now. Dead players can be nominated,
 ## but can't nominate (RULE-20).
 func can_nominate(nominator: PlayerState, nominee: PlayerState) -> bool:
-	# Only one execution a day, so nominations end after the Virgin's
-	if GameManager.phase != Phases.NOMINATIONS or self.executed != null:
-		return false
-	if not nominator.is_in_play() or nominee.departed:
-		return false
+	return nominators().has(nominator) and nominees().has(nominee)
 
-	# Once a day each: make a nomination, and be nominated (RULE-21)
-	return not self.votes.any(
-		func(v: VoteRound) -> bool: return v.nominator == nominator or v.nominee == nominee
+
+## Everyone who may nominate right now. Once a day each (RULE-21).
+func nominators() -> Array[PlayerState]:
+	if not _is_open():
+		return []
+	return GameManager.players.filter(
+		func(p: PlayerState) -> bool:
+			return (
+				p.is_in_play()
+				and self.votes.all(func(v: VoteRound) -> bool: return v.nominator != p)
+			)
+	)
+
+
+## Everyone who may be nominated right now, dead or alive. Once a day each (RULE-21).
+func nominees() -> Array[PlayerState]:
+	if not _is_open():
+		return []
+	return GameManager.players.filter(
+		func(p: PlayerState) -> bool:
+			return (
+				not p.departed and self.votes.all(func(v: VoteRound) -> bool: return v.nominee != p)
+			)
 	)
 
 
@@ -70,13 +86,15 @@ func close_vote() -> void:
 	self.current.final_count = count
 
 	# A tie clears the block, and the next nomination must still beat that count (RULE-25)
+	var saved: StringName
 	if Voting.is_on_block(count, _living(), best):
 		self.on_block = self.current.nominee
 	elif count == best:
+		saved = self.on_block.id if _has_execution() else &""
 		self.on_block = null
 
 	EventBus.vote_closed.emit(
-		self.current.nominee.id, PlayerState.ids(self.current.hands), self.current.final_count
+		self.current.nominee.id, PlayerState.ids(self.current.hands), count, saved
 	)
 	self.current = null
 	GameManager.set_phase(Phases.NOMINATIONS)
@@ -94,6 +112,22 @@ func end() -> void:
 		GameManager.execute(self.on_block)
 
 	GameManager.check_win(DayEndContext.new(self.executed != null))
+
+
+## What everyone may know about the day: who may still nominate and be nominated, the "needed" votes
+## to be executed, and who "will_be_executed" if nothing changes, or empty.
+func to_view() -> Dictionary:
+	return {
+		"nominators": PlayerState.ids(nominators()),
+		"nominees": PlayerState.ids(nominees()),
+		"needed": Voting.to_beat(_living(), _best_count()),
+		"will_be_executed": self.on_block.id if _has_execution() else &"",
+	}
+
+
+## Only one execution a day, so nominations end after the Virgin's.
+func _is_open() -> bool:
+	return GameManager.phase == Phases.NOMINATIONS and self.executed == null
 
 
 ## Whether someone is still waiting to be executed. They may have left since the vote.

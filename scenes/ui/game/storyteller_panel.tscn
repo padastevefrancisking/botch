@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/storyteller_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/question_panel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/day_actions.tscn" id="3"]
+[ext_resource type="Script" path="res://src/ui/game/note_edit.gd" id="4"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="5"]
+
+[node name="StorytellerPanel" type="VBoxContainer" node_paths=PackedStringArray("prompt", "order", "next_button", "skip_button", "question", "person", "person_label", "note", "actions", "gone_button", "reveal_button")]
+custom_minimum_size = Vector2(360, 0)
+mouse_filter = 2
+script = ExtResource("1")
+prompt = NodePath("Prompt")
+order = NodePath("Order")
+next_button = NodePath("Buttons/NextButton")
+skip_button = NodePath("Buttons/SkipButton")
+question = NodePath("QuestionPanel")
+person = NodePath("Person")
+person_label = NodePath("Person/Name")
+note = NodePath("Person/Note")
+actions = NodePath("Person/DayActions")
+gone_button = NodePath("Person/GoneButton")
+reveal_button = NodePath("Person/RevealButton")
+
+[node name="Prompt" type="Label" parent="."]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="QuestionPanel" parent="." instance=ExtResource("2")]
+visible = false
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="NextButton" type="Button" parent="Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Wake Ana (Poisoner)"
+script = ExtResource("5")
+
+[node name="SkipButton" type="Button" parent="Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Skip"
+
+[node name="Order" type="Label" parent="."]
+mouse_filter = 1
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Person" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Person"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+
+[node name="DayActions" parent="Person" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Note" type="LineEdit" parent="Person"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("4")
+
+[node name="GoneButton" type="Button" parent="Person"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Mark as gone"
+
+[node name="RevealButton" type="Button" parent="Person"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Show their role"

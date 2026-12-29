@@ -405,6 +405,7 @@ func _on_host_lost() -> void:
 		return
 
 	my_id = &""
+	view.is_catching_up = true
 	connection_lost.emit()
 	_transport.lost_host()
 

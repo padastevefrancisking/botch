@@ -22,4 +22,5 @@ func kind() -> StringName:
 func to_view() -> Dictionary:
 	var view := super()
 	view["yes"] = self.yes
+	view["among"] = PlayerState.ids(self.among)
 	return view

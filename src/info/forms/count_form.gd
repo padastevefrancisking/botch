@@ -37,6 +37,10 @@ func pick_default() -> void:
 	self.pick(self.truth)
 
 
+func kind() -> StringName:
+	return InfoKinds.COUNT
+
+
 func needs_storyteller() -> bool:
 	return self._poisoned and self.highest > 0
 

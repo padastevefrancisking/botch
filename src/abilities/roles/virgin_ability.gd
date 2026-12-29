@@ -3,19 +3,17 @@ extends Ability
 
 ## The first time the Virgin is nominated, a Townsfolk nominator is executed immediately.
 
-var _used := false
-
 
 func connect_signals() -> void:
 	self.listen(EventBus.player_nominated, _on_player_nominated)
 
 
 func _on_player_nominated(p_id: StringName, n_id: StringName) -> void:
-	if p_id != self.me.id or self._used:
+	if p_id != self.me.id or self.me.has_status(Statuses.ABILITY_USED):
 		return
 
 	# The first nomination uses it up, whoever nominated and even if the Virgin is poisoned
-	self._used = true
+	GameManager.add_status(self.me, Statuses.ABILITY_USED)
 	if not GameManager.is_working(self.me):
 		return
 

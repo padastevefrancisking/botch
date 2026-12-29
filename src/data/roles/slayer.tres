@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://b4d84cqdko861"
 script = ExtResource("1_1vvdj")
 id = &"ROLE_SLAYER"
 display_name = "Slayer"
+description = "Once per game, during the day, choose a player in front of everyone. If they are the Demon, they die."
 ability = SubResource("Resource_xerb3")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

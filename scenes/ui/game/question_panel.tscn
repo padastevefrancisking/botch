@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/question_panel.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="2"]
+
+[node name="QuestionPanel" type="PanelContainer" node_paths=PackedStringArray("action_label", "question_label", "preview", "hint", "lists", "confirm_button", "back_button")]
+visible = false
+custom_minimum_size = Vector2(360, 0)
+script = ExtResource("1")
+action_label = NodePath("Box/Action")
+question_label = NodePath("Box/Question")
+preview = NodePath("Box/Preview")
+hint = NodePath("Box/Hint")
+lists = [NodePath("Box/Lists/First"), NodePath("Box/Lists/Second"), NodePath("Box/Lists/Third")]
+confirm_button = NodePath("Box/Buttons/ConfirmButton")
+back_button = NodePath("Box/Buttons/BackButton")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Action" type="Label" parent="Box"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Question" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Preview" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"Notice"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Lists" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+alignment = 1
+
+[node name="First" type="OptionButton" parent="Box/Lists"]
+layout_mode = 2
+
+[node name="Second" type="OptionButton" parent="Box/Lists"]
+layout_mode = 2
+
+[node name="Third" type="OptionButton" parent="Box/Lists"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Tell Ana"
+script = ExtResource("2")
+
+[node name="BackButton" type="Button" parent="Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Send back"
+

@@ -16,3 +16,5 @@ const MASTER := &"STATUS_MASTER"
 ## The good player who looks like the Demon to the Fortune Teller. Chosen at setup, and lasts all
 ## game.
 const RED_HERRING := &"STATUS_RED_HERRING"
+## Their once-per-game ability is spent, whether or not it worked.
+const ABILITY_USED := &"STATUS_ABILITY_USED"

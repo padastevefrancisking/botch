@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://ce3bjbi1gfj2n"
 script = ExtResource("1_4iku2")
 id = &"ROLE_SOLDIER"
 display_name = "Soldier"
+description = "The Demon can't kill you."
 ability = SubResource("Resource_m0102")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

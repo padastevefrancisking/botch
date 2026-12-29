@@ -66,14 +66,16 @@ func state_for(member: Member) -> Dictionary:
 		"vote": _vote(),
 		"waiting": _waiting_for(member),
 	}
+	if Phases.is_day(GameManager.phase):
+		state["day"] = GameManager.day.to_view()
 	if _sees_everything(member):
-		state["grimoire"] = GameManager.players.map(
-			func(p: PlayerState) -> Dictionary: return GrimoireEntry.new(p).to_view()
-		)
+		state["grimoire"] = GameManager.players.map(_page.bind(_is_storyteller(member)))
 
 	if _is_storyteller(member):
 		state["undo"] = _history.next_undo()
 		state["question"] = _history.question()
+		if Phases.is_night(GameManager.phase):
+			state["to_wake"] = PlayerState.ids(GameManager.night.still_to_wake())
 
 	var player := GameManager.player_by_id(member.id)
 	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk
@@ -117,6 +119,14 @@ func _setup_for(member: Member) -> Dictionary:
 		if seat.role != null:
 			roles[seat.player_id] = seat.role.id
 	return {"setup_roles": roles}
+
+
+## A page of the Grimoire. The notes on it are only for the Storyteller, even after the game.
+func _page(player: PlayerState, has_note: bool) -> Dictionary:
+	var page := GrimoireEntry.new(player).to_view()
+	if has_note:
+		page["note"] = _room.notes.get(player.id, "")
+	return page
 
 
 func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
@@ -211,7 +221,7 @@ func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
 	while out.is_empty() or start < entries.size():
 		var part := entries.slice(start, start + LOG_PART)
 		var views := part.map(func(e: LogEntry) -> Dictionary: return e.to_view())
-		out.append({"log_start": start, "log": views})
+		out.append({"log_start": start, "log": views, "log_size": entries.size()})
 		start += LOG_PART
 	return out
 

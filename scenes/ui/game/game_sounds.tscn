@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/game_sounds.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Game/Magic1.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Menu/Menu12.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Game/Alert.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Menu/Menu9.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Game/Success3.wav" id="6"]
+[ext_resource type="AudioStream" path="res://assets/Sounds/Game/Strange.wav" id="7"]
+
+[node name="GameSounds" type="Node" node_paths=PackedStringArray("awake", "nomination", "tie", "time_up", "announcement", "end")]
+script = ExtResource("1")
+awake = NodePath("Awake")
+nomination = NodePath("Nomination")
+tie = NodePath("Tie")
+time_up = NodePath("TimeUp")
+announcement = NodePath("Announcement")
+end = NodePath("End")
+
+[node name="Awake" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+volume_db = -3.0
+bus = &"Sounds"
+
+[node name="Nomination" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+volume_db = -5.0
+bus = &"Sounds"
+
+[node name="Tie" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+volume_db = -5.0
+bus = &"Sounds"
+
+[node name="TimeUp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+bus = &"Sounds"
+
+[node name="Announcement" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -6.0
+bus = &"Sounds"
+
+[node name="End" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+volume_db = -5.0
+bus = &"Sounds"

@@ -89,6 +89,10 @@ func pick_default() -> void:
 		pick(reveals[0], players.slice(0, shown))
 
 
+func kind() -> StringName:
+	return InfoKinds.ONE_OF
+
+
 func needs_storyteller() -> bool:
 	# With players to spare, each reveal can be shown in more than one way
 	var ways := 2 if players.size() > shown else 1
@@ -109,6 +113,7 @@ func options_view() -> Dictionary:
 		seen_ids[p.id] = _seen[p].role_id
 
 	return {
+		"none_of": none_of.id() if none_of != null else &"",
 		"reveals": reveals.map(func(r: Reveal) -> StringName: return r.id()),
 		"players": PlayerState.ids(players),
 		"seen": seen_ids,

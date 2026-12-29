@@ -45,6 +45,10 @@ func pick_default() -> void:
 		pick(first, self.truths[first])
 
 
+func kind() -> StringName:
+	return InfoKinds.IDENTITY
+
+
 func needs_storyteller() -> bool:
 	return self._poisoned or self.truths.size() > 1
 

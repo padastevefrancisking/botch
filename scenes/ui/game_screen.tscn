@@ -1,15 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/game_screen.gd" id="1"]
-[ext_resource type="Shader" path="res://assets/Shaders/dissolve.gdshader" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/phase_bar.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/player_circle.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/role_card.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/player_list.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/player_panel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_panel.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_tools.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/phase_lengths.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/log_panel.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/game_menu.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/game_sounds.tscn" id="13"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="14"]
 
-[sub_resource type="ShaderMaterial" id="m"]
-resource_local_to_scene = true
-shader = ExtResource("3")
-shader_parameter/progress = 0.0
-
-[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_label", "card", "role_label", "cover", "message", "agree_button", "lobby_button", "leave_button", "confirm")]
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "log_button", "log_panel", "menu_button", "menu", "sounds", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,69 +23,153 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
-phase_label = NodePath("Center/Box/Phase")
-card = NodePath("Center/Box/Card")
-role_label = NodePath("Center/Box/Card/Role")
-cover = NodePath("Center/Box/Card/Cover")
-message = NodePath("Center/Box/Message")
-agree_button = NodePath("Center/Box/AgreeButton")
-lobby_button = NodePath("Center/Box/LobbyButton")
-leave_button = NodePath("Center/Box/LeaveButton")
+phase_bar = NodePath("Margin/Box/PhaseBar")
+circle = NodePath("Margin/Box/Table/PlayerCircle")
+list = NodePath("Margin/Box/Table/Columns/ListPanel/PlayerList")
+list_panel = NodePath("Margin/Box/Table/Columns/ListPanel")
+status_label = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Status")
+message = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Message")
+result_label = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/Result")
+player_panel = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/PlayerPanel")
+storyteller_panel = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/StorytellerPanel")
+middle = NodePath("Margin/Box/Table/Columns/Side/Center")
+lobby_button = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/LobbyButton")
+role_button = NodePath("Margin/Box/Bottom/RoleButton")
+log_button = NodePath("Margin/Box/Bottom/LogButton")
+log_panel = NodePath("LogPanel")
+menu_button = NodePath("Margin/Box/Bottom/MenuButton")
+menu = NodePath("GameMenu")
+sounds = NodePath("GameSounds")
+undo_button = NodePath("Margin/Box/Bottom/UndoButton")
+tools_button = NodePath("Margin/Box/Bottom/ToolsButton")
+tools = NodePath("StorytellerTools")
+phase_lengths = NodePath("PhaseLengths")
+card = NodePath("Margin/Box/Table/Columns/Side/RoleCard")
 confirm = NodePath("ConfirmPanel")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
 
-[node name="Box" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(300, 0)
+[node name="Box" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 
-[node name="Phase" type="Label" parent="Center/Box"]
-layout_mode = 2
-horizontal_alignment = 1
-text = "First Night"
-
-[node name="Card" type="PanelContainer" parent="Center/Box"]
-custom_minimum_size = Vector2(0, 80)
+[node name="PhaseBar" parent="Margin/Box" instance=ExtResource("2")]
 layout_mode = 2
 
-[node name="Role" type="Label" parent="Center/Box/Card"]
+[node name="Table" type="MarginContainer" parent="Margin/Box"]
 layout_mode = 2
-theme_type_variation = &"Heading"
-horizontal_alignment = 1
-vertical_alignment = 1
-text = "You are the Empath"
+size_flags_vertical = 3
 
-[node name="Cover" type="ColorRect" parent="Center/Box/Card"]
-visible = false
-material = SubResource("m")
+[node name="PlayerCircle" parent="Margin/Box/Table" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Margin/Box/Table"]
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.608, 0.318, 0.235, 1)
 
-[node name="Message" type="Label" parent="Center/Box"]
-custom_minimum_size = Vector2(0, 28)
+[node name="ListPanel" type="PanelContainer" parent="Margin/Box/Table/Columns"]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="PlayerList" parent="Margin/Box/Table/Columns/ListPanel" instance=ExtResource("5")]
+layout_mode = 2
+
+[node name="Side" type="MarginContainer" parent="Margin/Box/Table/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="Margin/Box/Table/Columns/Side"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Middle" type="VBoxContainer" parent="Margin/Box/Table/Columns/Side/Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
 layout_mode = 2
 theme_type_variation = &"Notice"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="AgreeButton" type="Button" parent="Center/Box"]
+[node name="Result" type="Label" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
+visible = false
 layout_mode = 2
-text = "Use the suggested choice"
+theme_type_variation = &"Big"
+horizontal_alignment = 1
 
-[node name="LobbyButton" type="Button" parent="Center/Box"]
+[node name="PlayerPanel" parent="Margin/Box/Table/Columns/Side/Center/Middle" instance=ExtResource("6")]
 layout_mode = 2
+
+[node name="StorytellerPanel" parent="Margin/Box/Table/Columns/Side/Center/Middle" instance=ExtResource("7")]
+layout_mode = 2
+
+[node name="LobbyButton" type="Button" parent="Margin/Box/Table/Columns/Side/Center/Middle"]
+layout_mode = 2
+size_flags_horizontal = 4
 text = "Back to the lobby"
 
-[node name="LeaveButton" type="Button" parent="Center/Box"]
+[node name="RoleCard" parent="Margin/Box/Table/Columns/Side" instance=ExtResource("4")]
+visible = false
 layout_mode = 2
-text = "Leave"
+
+[node name="Bottom" type="HBoxContainer" parent="Margin/Box"]
+layout_mode = 2
+
+[node name="RoleButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "My role"
+
+[node name="UndoButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Undo"
+script = ExtResource("14")
+
+[node name="ToolsButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Tools"
+
+[node name="LogButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+text = "Log"
+
+[node name="MenuButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "Menu"
+
+[node name="StorytellerTools" parent="." instance=ExtResource("8")]
+visible = false
+layout_mode = 1
+
+[node name="PhaseLengths" parent="." instance=ExtResource("10")]
+visible = false
+layout_mode = 1
+
+[node name="LogPanel" parent="." instance=ExtResource("11")]
+visible = false
+layout_mode = 1
+
+[node name="GameMenu" parent="." instance=ExtResource("12")]
+visible = false
+layout_mode = 1
+
+[node name="GameSounds" parent="." instance=ExtResource("13")]
 
 [node name="ConfirmPanel" parent="." instance=ExtResource("9")]
 visible = false

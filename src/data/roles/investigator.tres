@@ -11,5 +11,6 @@ metadata/_custom_type_script = "uid://tygwmpmnhpsd"
 script = ExtResource("1_8jw3w")
 id = &"ROLE_INVESTIGATOR"
 display_name = "Investigator"
+description = "On the first night, you are shown 2 players and a Minion role. One of them has that role."
 ability = SubResource("Resource_op0bo")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

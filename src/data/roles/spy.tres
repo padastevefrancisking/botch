@@ -12,5 +12,6 @@ script = ExtResource("1_1ve17")
 id = &"ROLE_SPY"
 display_name = "Spy"
 team = 2
+description = "Each night, you see everyone's role and what is affecting them. You may seem good to other abilities, even when you are dead."
 ability = SubResource("Resource_f5p11")
 metadata/_custom_type_script = "uid://d1slsk6ugh3so"

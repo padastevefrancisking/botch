@@ -15,6 +15,11 @@ func is_valid() -> bool:
 	return _is_on_offer() and (_poisoned or is_true())
 
 
+## An [InfoKinds] id: what this form usually leads to, so the screen knows how to ask it. "None in
+## play" is still [constant InfoKinds.ONE_OF].
+@abstract func kind() -> StringName
+
+
 ## Whether the Storyteller may pick something that isn't true.
 func may_be_false() -> bool:
 	return _poisoned

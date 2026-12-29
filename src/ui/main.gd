@@ -43,6 +43,7 @@ func _ready() -> void:
 	give_up_button.pressed.connect(network.leave_room)
 	menu.settings_button.pressed.connect(settings_panel.open)
 	lobby.settings_button.pressed.connect(settings_panel.open)
+	game.menu.settings_button.pressed.connect(settings_panel.open)
 	menu.credits_button.pressed.connect(credits_panel.open)
 	UiTween.liven_buttons(self)
 	_add_clicks()
