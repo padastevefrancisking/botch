@@ -3,7 +3,7 @@
 What's being worked on, what comes next and what waits. This is the only checklist: tick or move a line
 here when it changes. What each feature must do is in [requirements.md](requirements.md).
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Now: version 0.2.0, a whole game on screen
 
@@ -13,8 +13,8 @@ Last updated: 2026-12-29
 - [x] A message and a sound when a tie clears the block
 - [x] Pull request into `develop`
 - [x] Raise the version to 0.2.0
-- [ ] Build new zips
-- [ ] Merge `develop` into `main`
+- [x] Build new zips
+- [x] Merge `develop` into `main`
 
 ### Test with real people
 
