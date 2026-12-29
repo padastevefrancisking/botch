@@ -63,15 +63,16 @@ static func _voting(view: GameView) -> String:
 ## Who will be executed, and what it takes to change that (RULE-24, RULE-25).
 static func _block(view: GameView) -> String:
 	var day := view.day()
+	var doomed := Wording.player_name(day["will_be_executed"], view)
 	if day["nominators"].is_empty() or day["nominees"].is_empty():
-		return "There are no more nominations today."
+		var text := "There are no more nominations today."
+		return (
+			text if day["will_be_executed"] == &"" else "%s will be executed. %s" % [doomed, text]
+		)
 	if day["will_be_executed"] == &"":
 		return "%s are needed to execute someone." % votes(day["needed"])
 	# As many are enough, because a tie saves them
-	return (
-		"%s will be executed, unless someone else gets %s."
-		% [Wording.player_name(day["will_be_executed"], view), votes(day["needed"] - 1)]
-	)
+	return "%s will be executed, unless someone else gets %s." % [doomed, votes(day["needed"] - 1)]
 
 
 ## The last thing that happened today, or empty.

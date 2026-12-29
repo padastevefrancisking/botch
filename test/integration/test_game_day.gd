@@ -467,6 +467,25 @@ func test_it_day_ui_16_the_question_closes_with_the_phase() -> void:
 	assert_false(_play.game(IMP).confirm.visible)
 
 
+func test_it_day_ui_17_who_will_be_executed_after_the_last_nomination() -> void:
+	await _start([CHEF])
+	await _play.next_until(Phases.NOMINATIONS)
+	var everyone := [IMP, POISONER, VIRGIN, SLAYER, CHEF, BUTLER]
+	# The Virgin is nominated by the Imp, so nobody is executed at once
+	var nominees := [VIRGIN, IMP, POISONER, SLAYER, CHEF, BUTLER]
+	for i in everyone.size():
+		var data := {"target": _table.id(nominees[i])}
+		await _table.act(everyone[i], RequestKinds.NOMINATE, data)
+		if nominees[i] == IMP:
+			for side: int in [VIRGIN, SLAYER, CHEF]:
+				await _table.send(side, RequestKinds.RAISE_HAND)
+		await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_eq(_play.teller().next_button.text, "Execute P1")
+	var text := "P6 got 0 votes.\nP1 will be executed. There are no more nominations today."
+	assert_eq(_text(CHEF), text)
+	assert_eq(_play.teller().prompt.text, text)
+
+
 ## Six players in the first night, with the host as the last one. Returns who tells the story.
 func _start_with_playing_host() -> int:
 	var teller_side := 6
