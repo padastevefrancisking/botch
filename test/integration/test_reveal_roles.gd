@@ -172,9 +172,5 @@ func test_it_end_09_st_15_the_role_they_started_with() -> void:
 	await _end()
 	await _reveal(SCARLET_WOMAN)
 	var in_log: StringName = _table.view(MONK).log_entries.back().data["role"]
-	if _roles(MONK)[SCARLET_WOMAN - 1] == Roles.IMP and in_log == Roles.IMP:
-		pending("D-13: the reveal shows the role they changed into")
-		return
-
 	assert_eq(_roles(MONK)[SCARLET_WOMAN - 1], Roles.SCARLET_WOMAN)
 	assert_eq(in_log, Roles.SCARLET_WOMAN)

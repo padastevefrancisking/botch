@@ -228,6 +228,10 @@ func depart(player: PlayerState) -> void:
 
 	# Ends what their ability was still doing, such as the Poisoner's poison
 	player.ability.stop_listening()
+
+	# Nobody can choose for them anymore, so the night goes on with the next one
+	if night.current == player:
+		night.current = null
 	check_win()
 
 
@@ -383,13 +387,13 @@ func declare_winner(p_winner: StringName) -> void:
 	end_game(p_winner)
 
 
-## Shows everyone the role of [param player]. Only once the game is over.
+## Shows everyone the role [param player] started with. Only once the game is over.
 func reveal_role(player: PlayerState) -> void:
 	if self.winner == Winners.NONE or self.revealed.has(player):
 		return
 
 	self.revealed.append(player)
-	EventBus.role_revealed.emit(player.id, player.role.id)
+	EventBus.role_revealed.emit(player.id, player.starting_role.id)
 
 
 ## Whether the game is over and nothing is secret anymore.
