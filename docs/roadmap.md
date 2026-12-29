@@ -10,6 +10,7 @@ Last updated: 2026-12-29
 - [x] Player list, role card, night, day and the end of the game
 - [x] The Storyteller's tools: undo, timer, notes, announcements, ending the game
 - [x] The log, sounds and the menu during a game
+- [x] A message and a sound when a tie clears the block
 - [ ] Pull request into `develop`
 - [ ] Raise the version to 0.2.0 and build new zips
 - [ ] Merge `develop` into `main`

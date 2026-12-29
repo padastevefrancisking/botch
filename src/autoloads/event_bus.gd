@@ -14,8 +14,11 @@ signal player_died(player_id: StringName, cause: StringName)
 signal night_deaths_announced(player_ids: Array[StringName])
 signal player_executed(player_id: StringName)
 signal player_nominated(player_id: StringName, nominator_id: StringName)
-## [param voter_ids] are the hands that counted (RULE-27).
-signal vote_closed(player_id: StringName, voter_ids: Array[StringName], count: int)
+## [param voter_ids] are the hands that counted (RULE-27). [param saved_id] is who was about to be
+## executed until this tie (RULE-25), or empty.
+signal vote_closed(
+	player_id: StringName, voter_ids: Array[StringName], count: int, saved_id: StringName
+)
 ## They left the game, which isn't a death (RULE-40).
 signal player_departed(player_id: StringName)
 ## Someone claimed to use a day ability, such as the Slayer's shot. It may be a bluff.

@@ -110,6 +110,28 @@ func test_it_log_03_rule_27_votes_show_the_hands_that_counted() -> void:
 	assert_eq(_seen(LogKinds.VOTED), [{"player": &"p2", "voters": [&"p4", &"p0"], "count": 2}])
 
 
+func test_it_log_10_rule_25_a_tie_says_who_is_saved() -> void:
+	_go_to(Phases.NOMINATIONS)
+	_vote(CHEF, IMP, 4)
+	_vote(IMP, CHEF, 4)
+	# Whoever left was no longer about to be executed
+	_vote(MONK, SLAYER, 5)
+	GameManager.depart(_players[SLAYER])
+	_vote(POISONER, MONK, 5)
+	var saved := _seen(LogKinds.VOTED).map(
+		func(data: Dictionary) -> StringName: return data.get("tied_with", &"")
+	)
+	assert_eq(saved, [&"", &"p0", &"", &""])
+
+
+## Hands go up from the last seat on, so that the Slayer never votes.
+func _vote(nominator: int, nominee: int, count: int) -> void:
+	GameManager.day.nominate(_players[nominator], _players[nominee])
+	for seat: int in [DRUNK, SAINT, RECLUSE, CHEF, MONK].slice(0, count):
+		GameManager.day.raise_hand(_players[seat])
+	GameManager.next_phase()
+
+
 func test_it_log_04_failed_shot_looks_like_a_bluff() -> void:
 	_go_to(Phases.TALKS)
 	var before := GameManager.game_log.for_players().size()

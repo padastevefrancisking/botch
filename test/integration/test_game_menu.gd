@@ -291,6 +291,29 @@ func test_it_sound_11_net_13_time_runs_out_while_reconnecting() -> void:
 	assert_eq(_heard(SLAYER), [], "the time may have changed meanwhile")
 
 
+func test_it_sound_12_rule_25_a_tie_clears_the_block() -> void:
+	var everyone := [HOST, POISONER, SLAYER]
+	for side: int in everyone:
+		_play.open(side)
+	await _table.vote(IMP, CHEF, [IMP, POISONER, SLAYER])
+	for side: int in everyone:
+		_heard(side)
+	await _table.vote(CHEF, IMP, [CHEF, POISONER, SLAYER])
+	for side: int in everyone:
+		assert_eq(_heard(side), ["Nomination", "Tie"])
+	# The same count again saves nobody
+	await _table.vote(SLAYER, POISONER, [CHEF, POISONER, SLAYER])
+	for side: int in everyone:
+		assert_eq(_heard(side), ["Nomination"])
+	await _table.send(HOST, RequestKinds.UNDO)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	for side: int in everyone:
+		_heard(side)
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES)
+	for side: int in everyone:
+		assert_eq(_heard(side), [], "it's an old tie")
+
+
 ## The internet of the Slayer fails, so they see that the game is reconnecting.
 func _lose_connection() -> void:
 	var member := _table.host_room().member_by_id(_play.id(SLAYER))

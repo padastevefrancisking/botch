@@ -83,7 +83,12 @@ func test_it_day_ui_02_rule_24_25_on_the_block() -> void:
 
 	# A tie saves them, and now 4 are needed
 	await _play.vote(CHEF, IMP, [CHEF, VIRGIN, SLAYER])
-	assert_eq(_text(IMP), "P1 got 3 votes.\n4 votes are needed to execute someone.")
+	text = (
+		"P1 got 3 votes, a tie with P5. Nobody is on the block now."
+		+ "\n4 votes are needed to execute someone."
+	)
+	assert_eq(_text(IMP), text)
+	assert_eq(_play.teller().prompt.text, text)
 	assert_eq(_play.teller().next_button.text, "End the day")
 	await _play.next()
 	assert_eq(_table.view(IMP).phase(), Phases.DUSK)
@@ -499,6 +504,19 @@ func test_it_day_ui_18_rule_40_the_chosen_one_leaves_during_the_question() -> vo
 	await _table.settle()
 	assert_false(_play.game(IMP).confirm.visible, "it would be refused")
 	assert_true(_play.actions(IMP).is_choosing(), "they can choose someone else")
+
+
+func test_it_day_ui_19_rule_25_ties_that_save_nobody() -> void:
+	await _start([BUTLER])
+	var needed := "\n%d votes are needed to execute someone."
+	await _table.vote(IMP, CHEF, [IMP, SLAYER])
+	await _table.vote(POISONER, SLAYER, [IMP, SLAYER])
+	assert_eq(_text(BUTLER), "P4 got 2 votes." + needed % 3, "nobody was on the block")
+	await _table.vote(SLAYER, IMP, [IMP, SLAYER, CHEF])
+	await _table.vote(CHEF, POISONER, [IMP, SLAYER, CHEF])
+	assert_string_starts_with(_text(BUTLER), "P2 got 3 votes, a tie with P1.")
+	await _table.vote(BUTLER, BUTLER, [IMP, SLAYER, CHEF])
+	assert_eq(_text(BUTLER), "P6 got 3 votes." + needed % 4, "the block was already empty")
 
 
 ## Six players in the first night, with the host as the last one. Returns who tells the story.

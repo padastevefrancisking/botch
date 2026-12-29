@@ -86,13 +86,15 @@ func close_vote() -> void:
 	self.current.final_count = count
 
 	# A tie clears the block, and the next nomination must still beat that count (RULE-25)
+	var saved: StringName
 	if Voting.is_on_block(count, _living(), best):
 		self.on_block = self.current.nominee
 	elif count == best:
+		saved = self.on_block.id if _has_execution() else &""
 		self.on_block = null
 
 	EventBus.vote_closed.emit(
-		self.current.nominee.id, PlayerState.ids(self.current.hands), self.current.final_count
+		self.current.nominee.id, PlayerState.ids(self.current.hands), count, saved
 	)
 	self.current = null
 	GameManager.set_phase(Phases.NOMINATIONS)
