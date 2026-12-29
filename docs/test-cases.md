@@ -803,6 +803,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
 | IT-VIEW-18 | NET-07 | Count the room messages a sleeping player gets during a night, then change something | None; then one for each change | Pass |
 | IT-VIEW-19 | RULE-08 | The Imp leaves while the Storyteller still prepares the Drunk | Good wins; the Drunk is never sent "Drunk" | Pass |
+| IT-VIEW-20 | RULE-26 | The Virgin's ability takes the execution while someone is on the block | Nobody is shown on the block anymore, before dusk too | Pass |
 | IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
 
 ### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
@@ -1421,6 +1422,7 @@ what isn't built, same setup.
 | D-16 | `History.add` | Resolved: "Wait for the Storyteller" told players that the Storyteller was being asked something secret. | IT-ASK-35 |
 | D-17 | `Network`, `ViewSender` | Resolved: sleeping players got the room again after every step of the night, and could count them. | IT-VIEW-18 |
 | D-18 | `ViewSender` | Resolved: the Drunk's card said "Drunk" if the game ended before the first night. | IT-VIEW-19 |
+| D-19 | `ViewSender` | Resolved: "on the block" stayed after the Virgin's ability had used the execution. | IT-VIEW-20 |
 | D-20 | `Network`, `ViewSender` | Resolved: a spectator who returned was sent nothing, and a player marked as gone returned with a player's secrets. | IT-CONN-22, IT-CONN-23 |
 | D-21 | `History` | Resolved: after undoing a nomination and then the vote before it, hands from the later vote went up in the earlier one. Raising and lowering a hand in turns also filled the history. | IT-UNDO-21, IT-REQ-18 |
 | D-22 | `GameAction.to_view` | Resolved: nonsense sent along with the Storyteller's own step caused an error on the host. | IT-REQ-19 |

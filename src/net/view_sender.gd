@@ -168,7 +168,7 @@ func _looks_alive(player: PlayerState) -> bool:
 
 
 func _on_block() -> StringName:
-	if not Phases.is_day(GameManager.phase) or GameManager.day.on_block == null:
+	if not Phases.is_day(GameManager.phase) or not GameManager.day.has_execution():
 		return &""
 	return GameManager.day.on_block.id
 

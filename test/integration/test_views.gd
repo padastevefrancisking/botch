@@ -377,6 +377,15 @@ func test_it_view_19_rule_08_the_game_ends_before_the_first_night() -> void:
 	assert_false(var_to_str(_table.seen[DRUNK]).contains("DRUNK"))
 
 
+func test_it_view_20_rule_26_nobody_is_on_the_block_after_the_virgin() -> void:
+	await _start([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.VIRGIN, Roles.CHEF, Roles.SAINT])
+	await _table.vote(1, MONK, [1, 2, 3, 4])
+	await _table.act(5, RequestKinds.NOMINATE, {"target": _table.id(4)})
+	assert_eq(_table.view(2).phase(), Phases.NOMINATIONS)
+	assert_eq(_table.view(2).day()["will_be_executed"], &"")
+	assert_eq(_table.view(2).on_block(), &"", "today's execution is already used")
+
+
 func test_it_view_21_net_11_an_empty_log_is_sent_too() -> void:
 	# Whoever returns may still have the log of the game before this one
 	var role_ids := [Roles.IMP, Roles.POISONER, Roles.DRUNK, Roles.MONK, Roles.CHEF, Roles.SLAYER]
