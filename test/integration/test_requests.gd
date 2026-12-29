@@ -344,3 +344,23 @@ func test_it_req_19_net_04_nonsense_with_the_storytellers_own_step() -> void:
 		assert_eq(question["winner"], Winners.GOOD)
 		assert_eq(question["action"]["targets"], [], str(nonsense))
 		await _table.send_back()
+
+
+func test_it_req_20_net_04_a_hand_for_the_vote_before() -> void:
+	await _table.vote(MONK, POISONER, [])
+	await _table.act(UNDERTAKER, RequestKinds.NOMINATE, _target(IMP))
+	var before := {"nominee": _table.id(POISONER)}
+	var now := {"nominee": _table.id(IMP)}
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND, before), NOT_NOW)
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND, {"nominee": [7]}), NOT_NOW)
+	assert_eq(_table.view(IMP).vote()["hands"], [])
+
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND, now), OK)
+	assert_eq(await _table.send(SLAYER, RequestKinds.LOWER_HAND, before), NOT_NOW)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER)])
+
+	# Undoing something else plays it all again
+	await _table.act(MONK, RequestKinds.CLAIM, _target(UNDERTAKER))
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER)])
+	assert_eq(await _table.send(SLAYER, RequestKinds.LOWER_HAND, now), OK)

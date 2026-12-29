@@ -62,8 +62,8 @@ func _init(room: Room) -> void:
 	_any_time(RequestKinds.SET_PHASE_SECONDS, _is_storyteller, _set_phase_seconds)
 
 	_player_action(RequestKinds.NOMINATE, _nominate, "target")
-	_player_action(RequestKinds.RAISE_HAND, _raise_hand)
-	_player_action(RequestKinds.LOWER_HAND, _lower_hand)
+	_player_action(RequestKinds.RAISE_HAND, _raise_hand, "nominee")
+	_player_action(RequestKinds.LOWER_HAND, _lower_hand, "nominee")
 	_player_action(RequestKinds.CLAIM, _claim, "target")
 	_player_action(RequestKinds.PICK, _pick, "targets")
 
@@ -347,9 +347,10 @@ func _nominate(player: PlayerState, data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
+## With "nominee", only if the vote is still about them, so a late hand stays out of the next one.
 ## Refused if it's already up, so that sending it again and again doesn't fill the [History].
-func _raise_hand(player: PlayerState, _data: Dictionary) -> StringName:
-	if not _is_voting() or not GameManager.day.can_vote(player):
+func _raise_hand(player: PlayerState, data: Dictionary) -> StringName:
+	if not _is_voting(data) or not GameManager.day.can_vote(player):
 		return RefuseReasons.NOT_NOW
 	if GameManager.day.current.hands.has(player):
 		return RefuseReasons.NOT_NOW
@@ -358,8 +359,9 @@ func _raise_hand(player: PlayerState, _data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
-func _lower_hand(player: PlayerState, _data: Dictionary) -> StringName:
-	if not _is_voting() or not GameManager.day.current.hands.has(player):
+## With "nominee", like [method _raise_hand].
+func _lower_hand(player: PlayerState, data: Dictionary) -> StringName:
+	if not _is_voting(data) or not GameManager.day.current.hands.has(player):
 		return RefuseReasons.NOT_NOW
 
 	GameManager.day.lower_hand(player)
@@ -367,8 +369,11 @@ func _lower_hand(player: PlayerState, _data: Dictionary) -> StringName:
 
 
 ## The vote itself stays open when the game ends in the middle of it, in case that is undone.
-func _is_voting() -> bool:
-	return GameManager.phase == Phases.VOTING and GameManager.day.current != null
+func _is_voting(data: Dictionary) -> bool:
+	var current := GameManager.day.current
+	if GameManager.phase != Phases.VOTING or current == null:
+		return false
+	return not data.has("nominee") or _id(data, "nominee") == current.nominee.id
 
 
 ## Needs "target", a player's id.

@@ -778,6 +778,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-17 | NET-04 | Raise a hand that is up, or lower one that isn't, again and again | Refused, and not kept in the history | Pass |
 | IT-REQ-18 | NET-04, ST-13 | Raise and lower a hand many times, then undo a claim | Only the last one is kept in the history; the hands stay as they are | Pass |
 | IT-REQ-19 | NET-04 | The Storyteller's own step comes with nonsense as extra data | The question arrives as usual, without targets | Pass |
+| IT-REQ-20 | NET-04, RULE-22 | Raise or lower a hand for the vote before, then for this one | Refused; allowed, and still there after an undo | Pass |
 | IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, change and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
@@ -1146,6 +1147,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-17 | PLAY-09, RULE-21 | Someone has enough votes, and then nobody can be nominated anymore | Everyone still reads who will be executed | Pass |
 | IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
 | IT-DAY-UI-19 | PLAY-09, RULE-25 | A tie without enough votes, one that clears the block, then the same count again | Only the second one says who was saved | Pass |
+| IT-DAY-UI-20 | NET-04, RULE-22 | Press "Raise hand" just as that vote closes and the next one opens | The hand isn't up in the next vote, until they press it again | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
 | IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
@@ -1433,6 +1435,7 @@ what isn't built, same setup.
 | D-26 | `GameManager.depart` | Resolved: someone who was marked as gone while awake stayed awake, and choosing for them was always refused. | IT-ASK-36 |
 | D-27 | `ViewSender._vote` | Resolved: the votes shown during a vote included players who had left, although their hands aren't counted. | IT-VIEW-22 |
 | D-28 | `History.add` | Resolved: if the Imp left while the game was being prepared, the Storyteller was asked to allow an ending that had already happened. | IT-VIEW-19 |
+| D-29 | `Requests._raise_hand` | Resolved: a hand raised or lowered as a vote closed could count in the next one. | IT-REQ-20, IT-DAY-UI-20 |
 
 ### Observations
 

@@ -150,10 +150,11 @@ func _is_hand_up() -> bool:
 	return _view.vote().get("hands", []).has(_actor)
 
 
-## Not something to be sure about first, as they can lower it again.
+## Not something to be sure about first, as they can lower it again. Says which vote it's for, as
+## that one may close before the host hears of it.
 func _on_hand() -> void:
 	var kind := RequestKinds.LOWER_HAND if _is_hand_up() else RequestKinds.RAISE_HAND
-	wanted.emit(kind, _for_actor({}))
+	wanted.emit(kind, _for_actor({"nominee": _view.vote().get("nominee", &"")}))
 
 
 func _on_choose() -> void:
