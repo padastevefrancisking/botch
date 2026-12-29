@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/game/phase_bar.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="2"]
 
 [node name="PhaseBar" type="HBoxContainer" node_paths=PackedStringArray("phase_label", "time_label", "controls", "less_button", "more_button", "pause_button", "reset_button", "announcement_label")]
 custom_minimum_size = Vector2(0, 19)
@@ -43,6 +44,7 @@ text = "+"
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 text = "Pause"
+script = ExtResource("2")
 
 [node name="ResetButton" type="Button" parent="Controls"]
 layout_mode = 2

@@ -67,6 +67,29 @@ func click(side: int, target: int) -> bool:
 	return await press(game(side).table.token(_ids[target]))
 
 
+## Double-clicks the middle of [param button] in [param window] with the mouse, wherever it is by
+## then. [param viewport] is its own, or the clicks land on what the tests show. With
+## [param second], that button is under the mouse by the second click.
+static func double_click(
+	viewport: SubViewport, window: Main, button: Button, second: Button = null
+) -> void:
+	if window.get_parent() != viewport:
+		viewport.size = Vector2i(640, 360)
+		window.reparent(viewport)
+	for is_second: bool in [false, true]:
+		await window.get_tree().process_frame
+		await window.get_tree().process_frame
+		var target := second if is_second and second != null else button
+		for is_down: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = is_down
+			click.double_click = is_second and is_down
+			click.position = target.get_global_rect().get_center()
+			click.global_position = click.position
+			viewport.push_input(click, true)
+
+
 ## Answers "Are you sure?".
 func sure(side: int) -> bool:
 	return await press(game(side).confirm.yes_button)

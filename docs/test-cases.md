@@ -1075,6 +1075,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-NIGHT-UI-13 | PLAY-07, ST-13 | Skip, say no, then undo twice | The question about what someone learns doesn't open by itself | Pass |
 | IT-NIGHT-UI-14 | PLAY-07, NET-04 | A Storyteller who isn't the host clicks the main button twice, at night and by day | One step each time | Pass |
 | IT-NIGHT-UI-15 | PLAY-07, ST-13 | Skip the last one who wakes, then undo until someone who learned something | The question about what they learn doesn't open by itself | Pass |
+| IT-NIGHT-UI-16 | PLAY-07 | A Storyteller who hosts double-clicks the main button | One step each time | Pass |
 
 ### 2.58 Questions and sentences (`QuestionPanel`, `Wording`): `test/integration/test_game_questions.gd`
 
@@ -1094,6 +1095,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-ASK-UI-12 | PLAY-08 | The Imp attacks the Mayor, then themselves | Someone else dies; the Minion is the new Imp | Pass |
 | IT-ASK-UI-13 | PLAY-08, ST-12 | An attack that ends the game | It says who wins first | Pass |
 | IT-ASK-UI-14 | PLAY-08 | Someone drops and returns during a question | What was picked stays | Pass |
+| IT-ASK-UI-15 | PLAY-08, ST-11 | A Storyteller who hosts double-clicks the answer, with another question after it | Only the first one is answered | Pass |
 | IT-WORD-01 | PLAY-06 | Every kind of info, for none, one and more | A correct sentence with names | Pass |
 | IT-WORD-02 | PLAY-05 | Every role that chooses at night | Has its own instruction | Pass |
 | IT-WORD-03 | PLAY-07, PLAY-08 | Every choice and every phase | Has a sentence and a next step, without ids | Pass |
@@ -1116,8 +1118,10 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-12 | ST-13 | A nomination is undone during the vote | Everyone reads it, and the nominator can nominate again | Pass |
 | IT-DAY-UI-13 | PLAY-04, PLAY-10 | A vote starts with the role card open, then they open it again | It's put away once, then stays | Pass |
 | IT-DAY-UI-14 | PLAY-01 | A day with 15 players, and every button of the Storyteller | Everything fits in 640 x 360, and nothing covers a player | Pass |
+| IT-DAY-UI-15 | PLAY-10 | A host who plays double-clicks to raise their hand | It stays up | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
+| IT-END-UI-05 | PLAY-13, ST-14 | The Storyteller double-clicks to show every role, with "Show" under the mouse by the second click | The question stays open, and no role is shown | Pass |
 
 ### 2.60 The Storyteller's tools (`Requests`, `ViewSender`, `Room`): `test/integration/test_storyteller_tools.gd`
 
@@ -1142,6 +1146,8 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TOOL-UI-07 | PLAY-17, ST-09, ST-13 | End the game while a question waits, then after it, then undo | Not possible; asks first; the game goes on | Pass |
 | IT-TOOL-UI-08 | PLAY-01 | 15 long names, a note, every button and an announcement | Everything fits in 640 x 360, and nothing covers a player | Pass |
 | IT-TOOL-UI-09 | PLAY-14, ST-13, NET-04 | A Storyteller who isn't the host clicks undo just after a player's choice arrived, and twice in a row | Nothing but the step it named is taken back | Pass |
+| IT-TOOL-UI-10 | PLAY-14, ST-13 | A Storyteller who hosts double-clicks undo | One step | Pass |
+| IT-TOOL-UI-11 | PLAY-15, ST-05 | A Storyteller who hosts double-clicks pause | It stays paused | Pass |
 
 ---
 

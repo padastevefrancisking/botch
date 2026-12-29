@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game/storyteller_tools.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/ui/phase_lengths.tscn" id="10"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="14"]
 
 [node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "leave_button", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
 layout_mode = 3
@@ -130,6 +131,7 @@ text = "My role"
 [node name="UndoButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
 text = "Undo"
+script = ExtResource("14")
 
 [node name="ToolsButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2

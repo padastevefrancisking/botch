@@ -313,6 +313,23 @@ func test_it_tool_ui_09_st_13_undo_only_takes_back_what_it_names() -> void:
 	assert_eq(GameManager.phase, Phases.DISCUSSION)
 
 
+func test_it_tool_ui_10_st_13_a_double_click_when_the_storyteller_hosts() -> void:
+	await _start([])
+	await _table.next_phase(Phases.NOMINATIONS)
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _play.windows[HOST], _play.game(HOST).undo_button)
+	assert_eq(GameManager.phase, Phases.DISCUSSION)
+
+
+func test_it_tool_ui_11_st_05_a_double_click_pauses_once() -> void:
+	await _start([])
+	await _table.next_phase(Phases.TALKS)
+	var button := _play.game(HOST).phase_bar.pause_button
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _play.windows[HOST], button)
+	assert_true(GameManager.timer.paused)
+
+
 ## Five players in the first night. Opens a window for the Storyteller and for each of
 ## [param sides].
 func _start(sides: Array) -> void:

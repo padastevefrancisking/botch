@@ -404,6 +404,43 @@ func test_it_end_ui_02_lob_08_back_to_the_lobby_and_again() -> void:
 	assert_eq(_table.view(IMP).phase(), Phases.FIRST_NIGHT)
 
 
+func test_it_end_ui_05_st_14_a_double_click_does_not_say_yes() -> void:
+	await _start([])
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	# The question opens over the button, so its "yes" can be under the mouse
+	var confirm := _play.game(HOST).confirm
+	var button := _play.teller().next_button
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _play.windows[HOST], button, confirm.yes_button)
+	assert_true(confirm.visible, "they haven't read it yet")
+	assert_eq(GameManager.revealed.size(), 0)
+
+
+func test_it_day_ui_15_a_double_click_keeps_the_hand_up() -> void:
+	await _start_with_playing_host()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(IMP, RequestKinds.NOMINATE, {"target": _table.id(POISONER)})
+	_play.open(HOST)
+	var hand := _play.panel(HOST).actions.hand_button
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _play.windows[HOST], hand)
+	assert_eq(_table.view(HOST).vote()["hands"], [_table.id(HOST)])
+
+
+## Six players in the first night, with the host as the last one. Returns who tells the story.
+func _start_with_playing_host() -> int:
+	var teller_side := 6
+	await _table.open(teller_side)
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(teller_side)})
+	var seats := [IMP, POISONER, VIRGIN, SLAYER, CHEF, HOST]
+	for i in seats.size():
+		var data := {"member": _table.id(seats[i]), "role": ROLE_IDS[i]}
+		await _table.send(teller_side, RequestKinds.ASSIGN_ROLE, data)
+	await _table.send(teller_side, RequestKinds.START_GAME)
+	await _table.confirm_all()
+	return teller_side
+
+
 ## Six players and a spectator, at the first dawn. Opens a window for the Storyteller and for each
 ## of [param sides].
 func _start(sides: Array, picks := {}) -> void:

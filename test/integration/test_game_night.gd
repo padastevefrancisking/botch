@@ -361,6 +361,15 @@ func test_it_night_ui_15_st_13_undo_after_skipping_the_last_one() -> void:
 	assert_false(_teller().question.visible, "undo doesn't tell them again by itself")
 
 
+func test_it_night_ui_16_a_double_click_when_the_storyteller_hosts() -> void:
+	await _start(ROLE_IDS, [])
+	await _table.next_phase(Phases.DAWN)
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	for phase: StringName in [Phases.TALKS, Phases.DISCUSSION]:
+		await GameWindows.double_click(viewport, _windows[HOST], _teller().next_button)
+		assert_eq(GameManager.phase, phase, "one step, though the host sees it at once")
+
+
 ## Until [param side] is awake. Whoever comes before them learns or picks something.
 func _wake_up_to(side: int) -> void:
 	await _table.send(HOST, RequestKinds.WAKE_NEXT)

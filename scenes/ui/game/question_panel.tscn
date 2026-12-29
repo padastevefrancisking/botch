@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/game/question_panel.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="2"]
 
 [node name="QuestionPanel" type="PanelContainer" node_paths=PackedStringArray("action_label", "question_label", "preview", "hint", "lists", "confirm_button", "back_button")]
 visible = false
@@ -61,6 +62,7 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Tell Ana"
+script = ExtResource("2")
 
 [node name="BackButton" type="Button" parent="Box/Buttons"]
 layout_mode = 2

@@ -273,6 +273,25 @@ func test_it_ask_ui_14_changes_stay_while_others_come_and_go() -> void:
 	assert_eq(_told(4)["count"], 2)
 
 
+func test_it_ask_ui_15_a_double_click_answers_one_question() -> void:
+	await _open(
+		[
+			Roles.IMP,
+			Roles.POISONER,
+			Roles.DRUNK,
+			Roles.FORTUNE_TELLER,
+			Roles.MONK,
+			Roles.EMPATH,
+		]
+	)
+	await _table.start_game(_roles, false)
+	assert_eq(_table.view(HOST).question()["reason"], ChoiceReasons.DRUNK_FAKE_ROLE)
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _window, _panel().confirm_button)
+	assert_eq(_table.view(HOST).question().get("reason", &""), ChoiceReasons.RED_HERRING)
+	assert_true(_panel().visible, "they haven't read this one yet")
+
+
 func test_it_word_01_every_info() -> void:
 	var view := _view_of(["Ana", "Ben", "Cy"])
 	var evil := {"reveal_id": &"EVIL"}
