@@ -200,14 +200,14 @@ func _status() -> String:
 func _on_chosen(targets: Array[StringName]) -> void:
 	var names := Wording.join(targets.map(Wording.player_name.bind(_network.view)))
 	var pick := _network.request.bind(RequestKinds.PICK, {"targets": targets})
-	confirm.ask("Choose %s?" % names, "Choose", pick, player_panel.is_choosing)
+	confirm.ask("Choose %s?" % names, "Choose", pick, player_panel.has_choice)
 
 
 ## The same as [method _on_wanted_if_sure], but only while we can still nominate or claim.
 func _on_player_wanted_if_sure(
 	question: String, yes: String, kind: StringName, data: Dictionary
 ) -> void:
-	confirm.ask(question, yes, _network.request.bind(kind, data), player_panel.is_choosing)
+	confirm.ask(question, yes, _network.request.bind(kind, data), player_panel.has_choice)
 
 
 func _on_wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary) -> void:

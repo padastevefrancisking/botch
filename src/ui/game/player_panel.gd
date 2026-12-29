@@ -79,9 +79,12 @@ func update(view: GameView, my_id: StringName) -> void:
 	_show_learned()
 
 
-## Whether we choose a player now, at night or by day.
-func is_choosing() -> bool:
-	return _is_choosing or actions.is_choosing()
+## Whether we choose now, at night or by day, and have everyone we need. Not anymore if one of them
+## leaves.
+func has_choice() -> bool:
+	if _is_choosing:
+		return not choose_button.disabled
+	return actions.is_choosing() and not actions.choose_button.disabled
 
 
 func _prompt(is_awake: bool, waiting: Dictionary) -> String:
@@ -143,11 +146,13 @@ func _reminder() -> String:
 	return "Your Master is %s: only vote if they do." % Wording.player_name(master, _view)
 
 
-## Only once, so that nothing chosen is lost when something else changes.
+## Starts only once, so that nothing chosen is lost when something else changes.
 func _start_choosing(awake: Dictionary) -> void:
-	if not _is_choosing:
-		_is_choosing = true
-		_table.choose(awake["pick_count"], awake["targets"])
+	if _is_choosing:
+		_table.allow(awake["targets"])
+		return
+	_is_choosing = true
+	_table.choose(awake["pick_count"], awake["targets"])
 
 
 func _stop_choosing() -> void:

@@ -128,7 +128,9 @@ func _choose_for(awake: Dictionary) -> void:
 	# After a skip, the next one may have to choose right away
 	if is_needed and who != _choosing_for:
 		_table.choose(awake["pick_count"], awake["targets"])
-	elif not is_needed and _is_choosing and _view.question().is_empty():
+	elif is_needed:
+		_table.allow(awake["targets"])
+	elif _is_choosing and _view.question().is_empty():
 		_table.stop_choosing()
 	_is_choosing = is_needed
 	_choosing_for = who

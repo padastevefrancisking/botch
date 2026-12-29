@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-NIGHT-UI: the night, played with the buttons on each person's screen. Side 0 is the host and
 ## the Storyteller.
@@ -391,6 +392,49 @@ func test_it_night_ui_17_the_question_closes_when_the_turn_ends() -> void:
 	game.menu.leave_button.pressed.emit()
 	await _table.send(HOST, RequestKinds.WAKE_NEXT)
 	assert_true(game.confirm.visible, "they may still want to leave")
+
+
+func test_it_night_ui_18_rule_40_someone_leaves_while_another_chooses() -> void:
+	await _start(ROLE_IDS, [FORTUNE_TELLER])
+	await _wake_up_to(FORTUNE_TELLER)
+	var gone := _table.id(BUTLER)
+	var stays := _table.id(IMP)
+	var dropped := _table.id(CHEF)
+	var tables: Array[PlayerTable] = [_game(FORTUNE_TELLER).list, _game(HOST).circle]
+	for table in tables:
+		table.token(stays).pressed.emit()
+		table.token(gone).pressed.emit()
+
+	# Whoever only lost their connection can still be chosen
+	await _table.drop(CHEF)
+	for table in tables:
+		assert_eq(table.selection, [stays, gone])
+		assert_false(table.token(dropped).disabled)
+
+	_table.sides[BUTLER].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().member_by_id(gone) == null)
+	await _table.settle()
+	for table in tables:
+		assert_true(table.token(gone).disabled)
+		assert_eq(table.selection, [stays], "the rest of the choice stays")
+	assert_true(_game(FORTUNE_TELLER).player_panel.choose_button.disabled)
+	assert_true(_teller().next_button.disabled)
+
+
+func test_it_night_ui_19_rule_40_the_chosen_one_leaves_during_the_question() -> void:
+	await _start(ROLE_IDS, [POISONER])
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	var game := _game(POISONER)
+	var gone := _table.id(BUTLER)
+	game.list.token(gone).pressed.emit()
+	game.player_panel.choose_button.pressed.emit()
+	assert_true(game.confirm.visible)
+	await _table.drop(CHEF)
+	assert_true(game.confirm.visible, "that changes nothing for them")
+	_table.sides[BUTLER].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().member_by_id(gone) == null)
+	await _table.settle()
+	assert_false(game.confirm.visible, "it would be refused")
 
 
 ## Until [param side] is awake. Whoever comes before them learns or picks something.

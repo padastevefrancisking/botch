@@ -486,6 +486,21 @@ func test_it_day_ui_17_who_will_be_executed_after_the_last_nomination() -> void:
 	assert_eq(_play.teller().prompt.text, text)
 
 
+func test_it_day_ui_18_rule_40_the_chosen_one_leaves_during_the_question() -> void:
+	await _start([IMP])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _play.press(_play.actions(IMP).nominate_button)
+	await _play.click(IMP, CHEF)
+	await _play.press(_play.actions(IMP).choose_button)
+	assert_true(_play.game(IMP).confirm.visible)
+	var gone := _table.id(CHEF)
+	_table.sides[CHEF].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().member_by_id(gone) == null)
+	await _table.settle()
+	assert_false(_play.game(IMP).confirm.visible, "it would be refused")
+	assert_true(_play.actions(IMP).is_choosing(), "they can choose someone else")
+
+
 ## Six players in the first night, with the host as the last one. Returns who tells the story.
 func _start_with_playing_host() -> int:
 	var teller_side := 6

@@ -1078,6 +1078,8 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-NIGHT-UI-15 | PLAY-07, ST-13 | Skip the last one who wakes, then undo until someone who learned something | The question about what they learn doesn't open by itself | Pass |
 | IT-NIGHT-UI-16 | PLAY-07 | A Storyteller who hosts double-clicks the main button | One step each time | Pass |
 | IT-NIGHT-UI-17 | PLAY-05, PLAY-07 | A player is skipped while they are asked if they are sure of their choice, or if they want to leave | The question about their choice closes; the one about leaving stays | Pass |
+| IT-NIGHT-UI-18 | PLAY-05, PLAY-07, RULE-40 | While someone chooses at night, one player drops and another leaves | Whoever dropped can still be chosen; whoever left can't, for the player and the Storyteller; the rest of the choice stays | Pass |
+| IT-NIGHT-UI-19 | PLAY-05, RULE-40 | The chosen player leaves while someone is asked if they are sure | The question closes | Pass |
 
 ### 2.58 Questions and sentences (`QuestionPanel`, `Wording`): `test/integration/test_game_questions.gd`
 
@@ -1123,6 +1125,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-15 | PLAY-10 | A host who plays double-clicks to raise their hand | It stays up | Pass |
 | IT-DAY-UI-16 | PLAY-10, ST-14 | Someone drops, then the phase ends, while a player is asked if they are sure of their nomination | The question stays, then closes | Pass |
 | IT-DAY-UI-17 | PLAY-09, RULE-21 | Someone has enough votes, and then nobody can be nominated anymore | Everyone still reads who will be executed | Pass |
+| IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
 | IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
