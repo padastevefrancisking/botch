@@ -66,6 +66,23 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 - [ ] Use the same fixed `gdtoolkit` version in CI and on our own computers
 - [ ] Protect `develop` and `main`, so only green pull requests can be merged
 
+## Where to find more sounds
+
+Look in `assets/Sounds/` first: the Ninja Adventure pack also made our music, so its sounds fit best. Check the
+licence on the page before downloading, and that the sounds weren't made with AI. CC0 needs no credit.
+
+- [ ] Listen to these and note which ones fit:
+  - [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style): the
+    biggest choice, CC0
+  - [7 Assorted Sound Effects](https://opengameart.org/content/7-assorted-sound-effects-menu-level-up): menu
+    and level up, CC0
+  - [GUI Sound Effects](https://opengameart.org/content/gui-sound-effects): clicks, positive and negative, CC0
+  - [JRPG Style UI Sounds](https://opengameart.org/content/jrpg-style-ui-sounds): CC-BY 3.0, so the credits
+    must name the author
+  - [Kenney's Interface Sounds](https://kenney.nl/assets/interface-sounds): cleaner and more modern, CC0
+  - [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack): newer versions may have more
+    sounds, CC0
+
 ## Later, or maybe
 
 - The town, with a slowly moving camera, behind the main menu. Needs the town first
