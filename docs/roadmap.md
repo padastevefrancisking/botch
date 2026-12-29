@@ -63,8 +63,9 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 
 - [ ] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12). Try five first: Empath, Butler, Imp, raised
       hand, poisoned. Words are used until then
-- [ ] Look at the five open Dependabot pull requests, which update the tools CI uses
-- [ ] Use the same fixed `gdtoolkit` version in CI and on our own computers
+- [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
+      tools CI no longer uses
+- [x] Use the same fixed `gdtoolkit` version in CI and on our own computers
 - [ ] Protect `develop` and `main`, so only green pull requests can be merged
 
 ## Where to find more sounds

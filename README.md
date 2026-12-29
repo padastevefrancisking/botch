@@ -70,7 +70,7 @@ A pending test is for something that isn't built yet. It's reported without fail
 CI also checks the code style:
 
 ```bash
-pip install "gdtoolkit==4.*"
+pip install "gdtoolkit==4.8.0"
 gdlint src test constants
 gdformat --check src test constants
 ```
