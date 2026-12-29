@@ -228,6 +228,10 @@ func depart(player: PlayerState) -> void:
 
 	# Ends what their ability was still doing, such as the Poisoner's poison
 	player.ability.stop_listening()
+
+	# Nobody can choose for them anymore, so the night goes on with the next one
+	if night.current == player:
+		night.current = null
 	check_win()
 
 

@@ -461,3 +461,8 @@ func test_it_ask_36_st_12_rule_40_the_picker_is_marked_as_gone() -> void:
 	assert_eq(_question(), {})
 	assert_eq(_table.view(HOST).waiting(), {})
 	assert_false(_table.player(MONK).has_status(Statuses.POISONED))
+
+	# Nobody can choose for them anymore, so the night goes on without them
+	assert_eq(_table.view(HOST).awake(), {})
+	assert_eq(await _table.send(HOST, RequestKinds.WAKE_NEXT, {"awake": &""}), OK)
+	assert_eq(_table.view(HOST).awake()["player"], _table.id(EMPATH))

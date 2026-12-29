@@ -921,7 +921,7 @@ players do, and doing it for them, is in `test_confirming.gd`.
 | IT-ASK-33 | ST-12, RULE-40 | The Imp leaves while a pick waits | Good wins; nothing waits anymore | Pass |
 | IT-ASK-34 | ST-12, NET-11 | Someone whose pick waits drops and returns | Still waiting | Pass |
 | IT-ASK-35 | ST-12, NET-07 | A player nominates or claims while the Storyteller's own step waits | "Not now", without saying that something waits; the Storyteller is told to wait | Pass |
-| IT-ASK-36 | ST-12, RULE-40 | Someone whose pick waits is marked as gone | Nothing waits anymore, and nobody is poisoned | Pass |
+| IT-ASK-36 | ST-12, RULE-40 | Someone whose pick waits is marked as gone | Nothing waits anymore, and nobody is poisoned; the next player can be woken | Pass |
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 
@@ -1429,6 +1429,7 @@ what isn't built, same setup.
 | D-23 | `Network` | Resolved: a host who plays kept the timer of a game that was ended early. | IT-CONN-24 |
 | D-24 | `Requests._pick` | Resolved: the pick of someone who was marked as gone still waited for the Storyteller. | IT-ASK-36 |
 | D-25 | `ViewSender._log_news` | Resolved: an empty log was never sent, so someone who returned in a new game could still read the log of the last one. | IT-VIEW-21 |
+| D-26 | `GameManager.depart` | Resolved: someone who was marked as gone while awake stayed awake, and choosing for them was always refused. | IT-ASK-36 |
 
 ### Observations
 
