@@ -1,5 +1,5 @@
 class_name StorytellerTools
-extends Control
+extends Overlay
 
 ## What the Storyteller needs only now and then, over the game: telling everyone something (ST-07),
 ## the phase lengths (ST-02), and ending the game (ST-09).
@@ -8,7 +8,6 @@ signal wanted(kind: StringName, data: Dictionary)
 ## The same, but only after "Are you sure?" (ST-14).
 signal wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary)
 
-@export var panel: Control
 ## Holds a button for each of [Announcements].
 @export var announcements: Container
 @export var ending: Control
@@ -17,10 +16,10 @@ signal wanted_if_sure(question: String, yes: String, kind: StringName, data: Dic
 @export var good_button: Button
 @export var evil_button: Button
 @export var lengths_button: Button
-@export var back_button: Button
 
 
 func _ready() -> void:
+	super()
 	for kind in Announcements.ALL:
 		var button := Button.new()
 		button.text = Messages.ANNOUNCEMENTS[kind]
@@ -29,19 +28,6 @@ func _ready() -> void:
 		announcements.add_child(button)
 	good_button.pressed.connect(_on_end.bind(Winners.GOOD))
 	evil_button.pressed.connect(_on_end.bind(Winners.EVIL))
-	back_button.pressed.connect(hide)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		hide()
-
-
-func open() -> void:
-	show()
-	UiTween.appear(panel)
-	back_button.grab_focus()
 
 
 func update(view: GameView) -> void:
