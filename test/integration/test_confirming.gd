@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-ASK: what players do waits until the Storyteller confirms it (ST-12), and the Storyteller can
 ## do it for them (ST-16). Side 0 is the host and the Storyteller. Unless a test says otherwise, the
@@ -435,3 +436,15 @@ func test_it_ask_34_st_12_a_reconnecting_picker_still_waits() -> void:
 	assert_eq(_table.view(POISONER).waiting(), _waiting(RequestKinds.PICK, POISONER, MONK))
 	assert_eq(await _table.confirm(), OK)
 	assert_true(_table.player(MONK).has_status(Statuses.POISONED))
+
+
+func test_it_ask_36_st_12_rule_40_the_picker_is_marked_as_gone() -> void:
+	await _start()
+	await _wake(POISONER)
+	assert_eq(await _table.send(POISONER, RequestKinds.PICK, _picks(MONK)), OK)
+	var poisoner := {"member": _table.id(POISONER)}
+	await _table.drop(POISONER)
+	assert_eq(await _table.send(HOST, RequestKinds.MARK_GONE, poisoner), OK)
+	assert_eq(_question(), {})
+	assert_eq(_table.view(HOST).waiting(), {})
+	assert_false(_table.player(MONK).has_status(Statuses.POISONED))

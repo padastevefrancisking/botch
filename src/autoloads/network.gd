@@ -235,7 +235,11 @@ func _become_client() -> void:
 
 
 func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
+	var was_playing := room.is_playing
 	var reason := _requests.handle(sender, kind, data)
+	# What we knew was about a game that is over, its timer too
+	if was_playing and not room.is_playing:
+		view = GameView.new()
 	if reason == RefuseReasons.NONE:
 		_update_everyone()
 	return reason
@@ -297,7 +301,8 @@ func _receive_join(display_name: Variant, secret: Variant) -> void:
 	var member := room.member_by_id(_id_from(secret))
 	if member == null:
 		var wanted: String = display_name if display_name is String else ""
-		var reason := room.join(Member.new(_id_from(secret), wanted, peer_id))
+		member = Member.new(_id_from(secret), wanted, peer_id)
+		var reason := room.join(member)
 		if reason != RefuseReasons.NONE:
 			_receive_refusal.rpc_id(peer_id, &"", reason)
 			return
@@ -305,6 +310,8 @@ func _receive_join(display_name: Variant, secret: Variant) -> void:
 		return
 	else:
 		_bring_back(member, peer_id)
+	# Also for someone new: a spectator who dropped is forgotten by the room, but has the same id
+	_views.forget(member)
 	_update_everyone()
 
 
@@ -313,7 +320,6 @@ func _bring_back(member: Member, peer_id: int) -> void:
 	var old_peer := member.peer_id
 	var was_online := member.is_online
 	room.bring_back(member, peer_id)
-	_views.forget(member)
 	if was_online:
 		(multiplayer as SceneMultiplayer).disconnect_peer(old_peer)
 

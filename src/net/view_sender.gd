@@ -7,6 +7,7 @@ extends RefCounted
 
 ## What one person has been sent so far.
 class Sent:
+	var was_log_sent := false
 	var state := {}
 	var entries: Array[LogEntry] = []
 	var timer_version := 0
@@ -77,7 +78,7 @@ func state_for(member: Member) -> Dictionary:
 		if Phases.is_night(GameManager.phase):
 			state["to_wake"] = PlayerState.ids(GameManager.night.still_to_wake())
 
-	var player := GameManager.player_by_id(member.id)
+	var player := GameManager.player_by_id(member.id) if _is_playing(member) else null
 	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk
 	if player != null and GameManager.phase != Phases.SETUP:
 		state["role"] = player.shown_role.id
@@ -102,6 +103,12 @@ func log_for(member: Member) -> Array[LogEntry]:
 
 func _is_storyteller(member: Member) -> bool:
 	return member.id == _room.storyteller_id
+
+
+## Whoever was marked as gone and came back only watches, although their player is still in the game
+## under the same id (NET-11).
+func _is_playing(member: Member) -> bool:
+	return _room.seat_of(member) != null
 
 
 ## The Storyteller always does, and everyone else once every role is revealed (ST-10).
@@ -169,7 +176,8 @@ func _waiting_for(member: Member) -> Dictionary:
 	var waiting := _history.waiting()
 	if waiting.is_empty() or Phases.is_day(GameManager.phase):
 		return waiting
-	return waiting if waiting["player"] == member.id or _is_storyteller(member) else {}
+	var is_theirs: bool = waiting["player"] == member.id and _is_playing(member)
+	return waiting if is_theirs or _is_storyteller(member) else {}
 
 
 func _awake() -> PlayerState:
@@ -191,6 +199,8 @@ func _awake_view(player: PlayerState) -> Dictionary:
 
 ## Whether a secret entry is something [param member] was told, or did themselves.
 func _is_about(entry: LogEntry, member: Member) -> bool:
+	if not _is_playing(member):
+		return false
 	match entry.kind:
 		LogKinds.TOLD:
 			return entry.data["info"]["receiver"] == member.id
@@ -213,9 +223,12 @@ func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
 		if not entries[start].equals(sent.entries[start]):
 			break
 		start += 1
-	if start == entries.size() and start == sent.entries.size():
+
+	var is_same_log := start == entries.size() and start == sent.entries.size()
+	if is_same_log and (sent.was_log_sent or not _room.is_playing):
 		return []
 
+	sent.was_log_sent = true
 	sent.entries = entries
 	var out: Array[Dictionary] = []
 	while out.is_empty() or start < entries.size():

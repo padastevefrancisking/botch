@@ -386,7 +386,7 @@ func _claim(player: PlayerState, data: Dictionary) -> StringName:
 ## Needs "targets", a list of player ids.
 func _pick(player: PlayerState, data: Dictionary) -> StringName:
 	# Before looking at the targets, so someone asleep always gets the same answer
-	if GameManager.night.current != player:
+	if GameManager.night.current != player or player.departed:
 		return RefuseReasons.NOT_NOW
 
 	var targets := _targets(data)

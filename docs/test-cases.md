@@ -801,11 +801,12 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-15 | ST-02, ST-05 | Time is added, or the timer is paused | Everyone's countdown follows | Pass |
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 | IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
+| IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
 
 ### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
 
 A stand-in for the room service (`FakeService`) keeps the join order and picks the next host.
-IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
+IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
@@ -830,6 +831,9 @@ IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
 | IT-CONN-19 | NET-11 | Return while the old connection still looks open | One person; the old connection is closed | Pass |
 | IT-CONN-20 | NET-08 | Start a game while people are still finding the new host | Refused | Pass |
 | IT-CONN-21 | LOB-02 | Back to the lobby after a finished game, then play again | Same people and seats; nobody is told it was stopped | Pass |
+| IT-CONN-22 | NET-05 | A spectator drops and returns | They get the whole game again | Pass |
+| IT-CONN-23 | NET-05, NET-11 | The Poisoner is marked as gone while awake, then returns | No role, no question and no private info, like any spectator | Pass |
+| IT-CONN-24 | RULE-13 | The host ends a game while its timer is paused | No timer is left over for the next game | Pass |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -913,6 +917,7 @@ players do, and doing it for them, is in `test_confirming.gd`.
 | IT-ASK-32 | ST-12, ST-13 | The Recluse registering as the Imp would end the game | Told who would win; can go back and choose again | Pass |
 | IT-ASK-33 | ST-12, RULE-40 | The Imp leaves while a pick waits | Good wins; nothing waits anymore | Pass |
 | IT-ASK-34 | ST-12, NET-11 | Someone whose pick waits drops and returns | Still waiting | Pass |
+| IT-ASK-36 | ST-12, RULE-40 | Someone whose pick waits is marked as gone | Nothing waits anymore, and nobody is poisoned | Pass |
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 
@@ -1410,8 +1415,12 @@ what isn't built, same setup.
 | D-13 | `GameManager.reveal_role`, `ViewSender`, `PlayerToken` | Resolved: a player who became the Imp was revealed as the Imp, not as the role they started with (ST-15). `PlayerState` now keeps `starting_role`. | IT-END-09, IT-TABLE-13 |
 | D-14 | `Requests` | Resolved: extra data in a nomination or claim made everyone read another target than the real one. Only what an action needs is kept now. | IT-REQ-15 |
 | D-15 | `Requests` | Resolved: hands could be raised after the game was over, and sending the same hand again filled the history. | IT-REQ-16, IT-REQ-17 |
+| D-20 | `Network`, `ViewSender` | Resolved: a spectator who returned was sent nothing, and a player marked as gone returned with a player's secrets. | IT-CONN-22, IT-CONN-23 |
 | D-21 | `History` | Resolved: after undoing a nomination and then the vote before it, hands from the later vote went up in the earlier one. Raising and lowering a hand in turns also filled the history. | IT-UNDO-21, IT-REQ-18 |
 | D-22 | `GameAction.to_view` | Resolved: nonsense sent along with the Storyteller's own step caused an error on the host. | IT-REQ-19 |
+| D-23 | `Network` | Resolved: a host who plays kept the timer of a game that was ended early. | IT-CONN-24 |
+| D-24 | `Requests._pick` | Resolved: the pick of someone who was marked as gone still waited for the Storyteller. | IT-ASK-36 |
+| D-25 | `ViewSender._log_news` | Resolved: an empty log was never sent, so someone who returned in a new game could still read the log of the last one. | IT-VIEW-21 |
 
 ### Observations
 

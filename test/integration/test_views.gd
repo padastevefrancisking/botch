@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-VIEW: what the host sends each person (NET-07). Side 0 is the host and the Storyteller. Unless
 ## a test says otherwise, the players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer,
@@ -342,3 +343,18 @@ func test_it_dusk_06_rule_16_nobody_is_on_the_block() -> void:
 	assert_eq(_table.view(2).on_block(), &"")
 	assert_true(_is_alive(2, MONK))
 	assert_false(_is_alive(2, 5))
+
+
+func test_it_view_21_net_11_an_empty_log_is_sent_too() -> void:
+	# Whoever returns may still have the log of the game before this one
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.DRUNK, Roles.MONK, Roles.CHEF, Roles.SLAYER]
+	await _table.open(role_ids.size())
+	await _table.start_game(role_ids, false)
+	assert_eq(GameManager.game_log.entries.size(), 0, "still preparing")
+
+	var host := _table.sides[HOST]
+	var member := host.room.member_by_id(_table.id(MONK))
+	host._views.forget(member)
+	var has_log := func(news: Dictionary) -> bool: return news.has("log")
+	assert_true(host._views.news_for(member).any(has_log))
+	assert_false(host._views.news_for(member).any(has_log), "only once")
