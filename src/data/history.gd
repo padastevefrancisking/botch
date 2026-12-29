@@ -165,18 +165,25 @@ func _needs_confirming(action: GameAction, answers: Answers) -> bool:
 	return action.is_by_player() and not answers.was_asked
 
 
-## What [method undo] would take back: "kind", "player", "entries", and "was_seen" if players
-## already know the result. Empty if there is nothing to undo.
+## What [method undo] would take back: "kind", "player", "entries", "was_seen" if players already
+## know the result, and a "number" that no other step has. Empty if there is nothing to undo.
 func next_undo() -> Dictionary:
 	if not can_undo():
 		return {}
 	if _waiting != null:
 		return {
-			"kind": _waiting.kind, "player": _waiting.player_id, "entries": [], "was_seen": false
+			# Below 0, so it's never the position of a step
+			"number": -_question_number,
+			"kind": _waiting.kind,
+			"player": _waiting.player_id,
+			"entries": [],
+			"was_seen": false,
 		}
 
-	var step := _actions[_last_step()]
+	var position := _last_step()
+	var step := _actions[position]
 	return {
+		"number": position,
 		"kind": step.kind,
 		"player": step.player_id,
 		"entries": step.entries,

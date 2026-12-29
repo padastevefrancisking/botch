@@ -1071,6 +1071,10 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-NIGHT-UI-09 | PLAY-06 | News isn't read before the day starts, then it is | It stays, then doesn't come back | Pass |
 | IT-NIGHT-UI-10 | PLAY-04, PLAY-05 | Someone wakes with their role card open | The card is put away | Pass |
 | IT-NIGHT-UI-11 | PLAY-01 | A night with 15 players, the Spy and the Fortune Teller | Everything fits in 640 x 360, and the Storyteller's panel covers nobody | Pass |
+| IT-NIGHT-UI-12 | PLAY-07, ST-16 | The Storyteller skips someone, and the next one also chooses | The choice starts again, with the number and the players for that role | Pass |
+| IT-NIGHT-UI-13 | PLAY-07, ST-13 | Skip, say no, then undo twice | The question about what someone learns doesn't open by itself | Pass |
+| IT-NIGHT-UI-14 | PLAY-07, NET-04 | A Storyteller who isn't the host clicks the main button twice, at night and by day | One step each time | Pass |
+| IT-NIGHT-UI-15 | PLAY-07, ST-13 | Skip the last one who wakes, then undo until someone who learned something | The question about what they learn doesn't open by itself | Pass |
 
 ### 2.58 Questions and sentences (`QuestionPanel`, `Wording`): `test/integration/test_game_questions.gd`
 
@@ -1137,6 +1141,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TOOL-UI-06 | PLAY-16, ST-07 | Two announcements, then the next phase | Players and spectators read the last one, until the phase ends | Pass |
 | IT-TOOL-UI-07 | PLAY-17, ST-09, ST-13 | End the game while a question waits, then after it, then undo | Not possible; asks first; the game goes on | Pass |
 | IT-TOOL-UI-08 | PLAY-01 | 15 long names, a note, every button and an announcement | Everything fits in 640 x 360, and nothing covers a player | Pass |
+| IT-TOOL-UI-09 | PLAY-14, ST-13, NET-04 | A Storyteller who isn't the host clicks undo just after a player's choice arrived, and twice in a row | Nothing but the step it named is taken back | Pass |
 
 ---
 

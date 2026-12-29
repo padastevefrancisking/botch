@@ -277,6 +277,42 @@ func test_it_tool_ui_08_everything_fits_on_the_screen() -> void:
 		assert_false(middle.intersects(token.get_global_rect()), token.name_label.text)
 
 
+func test_it_tool_ui_09_st_13_undo_only_takes_back_what_it_names() -> void:
+	# The Storyteller isn't the host, so what they see can be a moment old
+	var teller_side := 6
+	await _table.open(teller_side)
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(teller_side)})
+	# The host got their seat, the last one
+	var seats := [IMP, POISONER, EMPATH, SLAYER, CHEF, HOST]
+	var role_ids := ROLE_IDS + [Roles.BUTLER]
+	for i in seats.size():
+		var data := {"member": _table.id(seats[i]), "role": role_ids[i]}
+		await _table.send(teller_side, RequestKinds.ASSIGN_ROLE, data)
+	await _table.send(teller_side, RequestKinds.START_GAME)
+	await _table.confirm_all()
+	var game := _play.open(teller_side)
+	await _table.send(teller_side, RequestKinds.WAKE_NEXT)
+	assert_eq(game.undo_button.text, "Undo: waking P2")
+
+	# Their choice reaches the host just before the click
+	var member := _table.host_room().member_by_id(_table.id(POISONER))
+	var data := {"targets": [_table.id(CHEF)]}
+	_table.sides[HOST]._handle(member, RequestKinds.PICK, data)
+	await _play.press(game.undo_button)
+	assert_false(_table.view(POISONER).waiting().is_empty(), "nobody asked to undo that")
+	assert_eq(game.undo_button.text, "Undo: P2's choice")
+	await _play.press(game.undo_button)
+	assert_true(_table.view(POISONER).waiting().is_empty())
+	assert_eq(game.undo_button.text, "Undo: waking P2")
+
+	# Two clicks before the first one is answered
+	await _table.next_phase(Phases.NOMINATIONS)
+	for i in 2:
+		game.undo_button.pressed.emit()
+	await _table.settle()
+	assert_eq(GameManager.phase, Phases.DISCUSSION)
+
+
 ## Five players in the first night. Opens a window for the Storyteller and for each of
 ## [param sides].
 func _start(sides: Array) -> void:

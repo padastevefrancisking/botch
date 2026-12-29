@@ -9,6 +9,7 @@ const MONK := 3
 const EMPATH := 4
 const FORTUNE_TELLER := 6
 const CHEF := 7
+const BUTLER := 9
 const ROLE_IDS := [
 	Roles.IMP,
 	Roles.POISONER,
@@ -289,6 +290,87 @@ func test_it_night_ui_11_everything_fits_on_the_screen() -> void:
 			await _table.settle()
 		await _agree()
 		await _assert_fits()
+
+
+func test_it_night_ui_12_st_16_skipping_to_someone_who_also_chooses() -> void:
+	await _start(ROLE_IDS, [])
+	await _wake_up_to(FORTUNE_TELLER)
+	var teller := _teller()
+	_game(HOST).circle.token(_table.id(BUTLER)).pressed.emit()
+	teller.skip_button.pressed.emit()
+	_game(HOST).confirm.yes_button.pressed.emit()
+	await _table.settle()
+	assert_eq(_awake_side(), BUTLER)
+	assert_eq(_game(HOST).circle.selection, [], "that was for the Fortune Teller")
+	assert_true(teller.next_button.disabled)
+	assert_true(_game(HOST).circle.token(_table.id(BUTLER)).disabled, "not their own Master")
+	_game(HOST).circle.token(_table.id(IMP)).pressed.emit()
+	assert_false(teller.next_button.disabled, "one is enough for the Butler")
+
+
+func test_it_night_ui_13_st_13_undo_after_not_skipping_after_all() -> void:
+	await _start(ROLE_IDS, [])
+	await _wake_up_to(FORTUNE_TELLER)
+	_teller().skip_button.pressed.emit()
+	_game(HOST).confirm.no_button.pressed.emit()
+	assert_eq(_awake_side(), FORTUNE_TELLER)
+	await _table.send(HOST, RequestKinds.UNDO)
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_awake_side(), EMPATH)
+	assert_false(_teller().question.visible, "undo doesn't ask again by itself")
+
+
+func test_it_night_ui_14_net_04_a_double_click_is_one_step() -> void:
+	# The Storyteller isn't the host, so the second click is sent before the first one is answered
+	var teller_side := 1
+	await _table.open(5)
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(teller_side)})
+	var sides := [HOST, 2, 3, 4, 5]
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.CHEF, Roles.EMPATH, Roles.MONK]
+	for i in sides.size():
+		var data := {"member": _table.id(sides[i]), "role": role_ids[i]}
+		await _table.send(teller_side, RequestKinds.ASSIGN_ROLE, data)
+	await _table.send(teller_side, RequestKinds.START_GAME)
+	await _table.confirm_all()
+	var button := _open_window(teller_side).game.storyteller_panel.next_button
+	for i in 2:
+		button.pressed.emit()
+	await _table.settle()
+	var awake: Dictionary = _table.view(teller_side).awake()
+	assert_eq(awake.get("player", &""), _table.id(2), "the Poisoner isn't skipped")
+
+	await _table.next_phase(Phases.DAWN)
+	for i in 2:
+		button.pressed.emit()
+	await _table.settle()
+	assert_eq(GameManager.phase, Phases.TALKS)
+
+
+func test_it_night_ui_15_st_13_undo_after_skipping_the_last_one() -> void:
+	var butler := 6
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.MONK, Roles.EMPATH, Roles.CHEF, Roles.BUTLER]
+	await _start(role_ids, [])
+	await _wake_up_to(butler)
+	_teller().skip_button.pressed.emit()
+	_game(HOST).confirm.yes_button.pressed.emit()
+	await _table.settle()
+	assert_eq(_awake_side(), -1, "nobody else wakes")
+	for i in 3:
+		await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_awake_side(), EMPATH)
+	assert_false(_teller().question.visible, "undo doesn't tell them again by itself")
+
+
+## Until [param side] is awake. Whoever comes before them learns or picks something.
+func _wake_up_to(side: int) -> void:
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	while _awake_side() != side:
+		if _table.view(HOST).awake()["pick_count"] == 0:
+			await _table.act(HOST, RequestKinds.GIVE_INFO)
+		else:
+			var data := {"targets": _some_targets(_awake_side()).map(_table.id)}
+			await _table.act(_awake_side(), RequestKinds.PICK, data)
+		await _table.send(HOST, RequestKinds.WAKE_NEXT)
 
 
 ## Starts a game, with a window for the Storyteller and for each of [param sides]. Everyone put

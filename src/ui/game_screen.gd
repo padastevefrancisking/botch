@@ -52,6 +52,7 @@ func setup(network: Main.NetworkScript) -> void:
 	storyteller_panel.setup(circle)
 	storyteller_panel.wanted.connect(_network.request)
 	storyteller_panel.wanted_if_sure.connect(_on_wanted_if_sure)
+	storyteller_panel.skip_wanted.connect(_on_skip_wanted)
 	tools.wanted.connect(_network.request)
 	tools.wanted_if_sure.connect(_on_wanted_if_sure)
 	tools.lengths_button.pressed.connect(_on_lengths)
@@ -162,6 +163,12 @@ func _on_wanted_if_sure(question: String, yes: String, kind: StringName, data: D
 	confirm.ask(question, yes, _network.request.bind(kind, data))
 
 
+func _on_skip_wanted(player: StringName) -> void:
+	var who := Wording.player_name(player, _network.view)
+	var skip := storyteller_panel.skip.bind(player)
+	confirm.ask("Let %s sleep without choosing?" % who, "Skip", skip)
+
+
 ## Asks first if people can't forget it anymore (ST-14).
 func _on_undo() -> void:
 	var step := _network.view.undo()
@@ -170,13 +177,13 @@ func _on_undo() -> void:
 		var undoing := UndoWording.of(step, _network.view)
 		confirm.ask(text % undoing, "Take it back", _undo_if_still.bind(step))
 	else:
-		_network.request(RequestKinds.UNDO)
+		_network.request(RequestKinds.UNDO, {"number": step["number"]})
 
 
 ## Something else may have happened while they were asked, and undo would take back that instead.
 func _undo_if_still(step: Dictionary) -> void:
 	if _network.view.undo() == step:
-		_network.request(RequestKinds.UNDO)
+		_network.request(RequestKinds.UNDO, {"number": step["number"]})
 	else:
 		show_refusal("Something else happened meanwhile, so nothing was taken back.")
 

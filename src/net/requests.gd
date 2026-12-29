@@ -405,25 +405,36 @@ func _send_back(_sender: Member, data: Dictionary) -> StringName:
 	return history.send_back(number)
 
 
-func _undo(_sender: Member, _data: Dictionary) -> StringName:
+## With "number", only if that is still the step from [method History.next_undo], so it never takes
+## back something else.
+func _undo(_sender: Member, data: Dictionary) -> StringName:
 	if not history.can_undo():
+		return RefuseReasons.NOT_NOW
+	if data.has("number") and not is_same(data["number"], history.next_undo()["number"]):
 		return RefuseReasons.NOT_NOW
 
 	history.undo()
 	return RefuseReasons.NONE
 
 
-func _next_phase(_player: PlayerState, _data: Dictionary) -> StringName:
+## With "phase", only if that is still the current one, so a double click doesn't skip a phase.
+func _next_phase(_player: PlayerState, data: Dictionary) -> StringName:
 	if GameManager.winner != Winners.NONE:
+		return RefuseReasons.NOT_NOW
+	if data.has("phase") and _id(data, "phase") != GameManager.phase:
 		return RefuseReasons.NOT_NOW
 
 	GameManager.next_phase()
 	return RefuseReasons.NONE
 
 
-## Also skips whoever is awake without acting.
-func _wake_next(_player: PlayerState, _data: Dictionary) -> StringName:
+## Also skips whoever is awake without acting. With "awake", their id or empty for nobody, only if
+## that is still true, so a double click doesn't skip anyone.
+func _wake_next(_player: PlayerState, data: Dictionary) -> StringName:
 	if not Phases.is_night(GameManager.phase):
+		return RefuseReasons.NOT_NOW
+	var current := GameManager.night.current
+	if data.has("awake") and _id(data, "awake") != (current.id if current != null else &""):
 		return RefuseReasons.NOT_NOW
 
 	GameManager.night.wake_next()
