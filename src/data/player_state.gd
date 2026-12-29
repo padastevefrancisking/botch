@@ -8,6 +8,8 @@ var display_name: String
 var seat_no: int
 
 var role: RoleDef
+## The role they were given, which is shown after the game (ST-15). [member role] can change.
+var starting_role: RoleDef
 ## The role they think they have. Different from [member role] only for the Drunk.
 var shown_role: RoleDef
 var ability: Ability
@@ -25,6 +27,7 @@ func _init(p_id: StringName, p_name: String, p_seat: int, p_role: RoleDef) -> vo
 	self.display_name = p_name
 	self.seat_no = p_seat
 	self.role = p_role
+	self.starting_role = p_role
 	self.shown_role = p_role
 
 

@@ -59,7 +59,7 @@ func test_it_room_03_net_12_names() -> void:
 
 
 func test_it_room_04_lob_02_host_hands_over_and_plays() -> void:
-	await _table.open(2)
+	await _table.open(5)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
 	var room := _table.sides[2].room
 	assert_eq(room.storyteller_id, _table.id(1))
@@ -206,3 +206,13 @@ func test_it_room_14_st_02_phase_lengths_survive_a_new_host() -> void:
 	await _table.confirm_all()
 	await _table.next_phase(Phases.TALKS)
 	assert_almost_eq(_table.view(2).time_left(), 90.0, 1.0)
+
+
+func test_it_room_15_lob_06_random_roles_need_enough_players() -> void:
+	await _table.open(RoomLimits.MIN_PLAYERS - 1)
+	assert_eq(await _table.send(HOST, RequestKinds.RANDOM_ROLES), RefuseReasons.NOT_NOW)
+	assert_eq(_table.host_room().game_setup.roles(), [])
+
+	await _table.join("P5")
+	assert_eq(await _table.send(HOST, RequestKinds.RANDOM_ROLES), RefuseReasons.NONE)
+	assert_true(_table.host_room().can_start())

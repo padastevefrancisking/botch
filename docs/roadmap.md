@@ -45,8 +45,10 @@ Following one action through the game finds mistakes between the parts.
 
 Before friends get 0.2.0:
 
-- [ ] `src/net`: who may see what
-- [ ] A night pick, from the player to the Storyteller and back
+- [x] `src/net`: who may see what
+- [x] A night pick, from the player to the Storyteller and back
+- [x] Fix: reveal the role each player started with, not the one they changed into (`D-13`, `IT-END-09` in
+      [test-cases.md](test-cases.md))
 
 Before the town:
 
@@ -63,8 +65,9 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 
 - [ ] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12). Try five first: Empath, Butler, Imp, raised
       hand, poisoned. Words are used until then
-- [ ] Look at the five open Dependabot pull requests, which update the tools CI uses
-- [ ] Use the same fixed `gdtoolkit` version in CI and on our own computers
+- [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
+      tools CI no longer uses
+- [x] Use the same fixed `gdtoolkit` version in CI and on our own computers
 - [ ] Protect `develop` and `main`, so only green pull requests can be merged
 
 ## Where to find more sounds

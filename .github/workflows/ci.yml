@@ -14,11 +14,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install "gdtoolkit==4.*"
+      - run: pip install "gdtoolkit==4.8.0"
       - name: gdlint
         run: gdlint src test constants
       - name: gdformat
@@ -30,7 +30,7 @@ jobs:
       run:
         working-directory: server/room-service
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -44,7 +44,7 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-godot
         with:
           templates: "true"
@@ -61,7 +61,7 @@ jobs:
       matrix:
         layer: [unit, integration, e2e]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-godot
 
       - name: Run ${{ matrix.layer }} tests
@@ -87,7 +87,7 @@ jobs:
 
       - name: Test report
         if: always()
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@v3
         with:
           name: Tests (${{ matrix.layer }})
           path: test-results/${{ matrix.layer }}.xml

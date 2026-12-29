@@ -24,6 +24,8 @@ class Rule:
 	var is_action := false
 	## Whether it's something a player does, which the Storyteller can also do for them (ST-16).
 	var is_for_player := false
+	## The only data that is kept for a player's action, or empty if it needs none.
+	var needs := ""
 
 	func _init(p_may_send: Callable, p_in_lobby: bool, p_in_game: bool, p_run: Callable) -> void:
 		self.may_send = p_may_send
@@ -59,11 +61,11 @@ func _init(room: Room) -> void:
 
 	_any_time(RequestKinds.SET_PHASE_SECONDS, _is_storyteller, _set_phase_seconds)
 
-	_player_action(RequestKinds.NOMINATE, _nominate)
-	_player_action(RequestKinds.RAISE_HAND, _raise_hand)
-	_player_action(RequestKinds.LOWER_HAND, _lower_hand)
-	_player_action(RequestKinds.CLAIM, _claim)
-	_player_action(RequestKinds.PICK, _pick)
+	_player_action(RequestKinds.NOMINATE, _nominate, "target")
+	_player_action(RequestKinds.RAISE_HAND, _raise_hand, "nominee")
+	_player_action(RequestKinds.LOWER_HAND, _lower_hand, "nominee")
+	_player_action(RequestKinds.CLAIM, _claim, "target")
+	_player_action(RequestKinds.PICK, _pick, "targets")
 
 	_action(RequestKinds.NEXT_PHASE, _is_storyteller, _next_phase)
 	_action(RequestKinds.WAKE_NEXT, _is_storyteller, _wake_next)
@@ -122,9 +124,10 @@ func _action(kind: StringName, may_send: Callable, run: Callable) -> void:
 	_rules[kind].is_action = true
 
 
-func _player_action(kind: StringName, run: Callable) -> void:
+func _player_action(kind: StringName, run: Callable, needs := "") -> void:
 	_action(kind, _is_player_or_storyteller, run)
 	_rules[kind].is_for_player = true
+	_rules[kind].needs = needs
 
 
 func _do(rule: Rule, sender: Member, kind: StringName, data: Dictionary) -> StringName:
@@ -141,7 +144,10 @@ func _do(rule: Rule, sender: Member, kind: StringName, data: Dictionary) -> Stri
 		return RefuseReasons.NOT_ALLOWED
 	if GameManager.player_by_id(player_id) == null:
 		return RefuseReasons.BAD_REQUEST
-	return history.add(GameAction.new(kind, player_id, data, is_storyteller))
+
+	# Nothing else, because people read what is kept, and nobody has checked the rest
+	var kept := {rule.needs: data[rule.needs]} if data.has(rule.needs) else {}
+	return history.add(GameAction.new(kind, player_id, kept, is_storyteller))
 
 
 func _run_action(action: GameAction) -> StringName:
@@ -294,7 +300,11 @@ func _shuffle_roles(_sender: Member, _data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
+## Refused while there are too few players for a game.
 func _random_roles(_sender: Member, _data: Dictionary) -> StringName:
+	if _room.game_setup.seats.size() < RoomLimits.MIN_PLAYERS:
+		return RefuseReasons.NOT_NOW
+
 	_room.game_setup.randomize_roles(RoleDef.load_all())
 	return RefuseReasons.NONE
 
@@ -341,20 +351,33 @@ func _nominate(player: PlayerState, data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
-func _raise_hand(player: PlayerState, _data: Dictionary) -> StringName:
-	if not GameManager.day.can_vote(player):
+## With "nominee", only if the vote is still about them, so a late hand stays out of the next one.
+## Refused if it's already up, so that sending it again and again doesn't fill the [History].
+func _raise_hand(player: PlayerState, data: Dictionary) -> StringName:
+	if not _is_voting(data) or not GameManager.day.can_vote(player):
+		return RefuseReasons.NOT_NOW
+	if GameManager.day.current.hands.has(player):
 		return RefuseReasons.NOT_NOW
 
 	GameManager.day.raise_hand(player)
 	return RefuseReasons.NONE
 
 
-func _lower_hand(player: PlayerState, _data: Dictionary) -> StringName:
-	if GameManager.day.current == null:
+## With "nominee", like [method _raise_hand].
+func _lower_hand(player: PlayerState, data: Dictionary) -> StringName:
+	if not _is_voting(data) or not GameManager.day.current.hands.has(player):
 		return RefuseReasons.NOT_NOW
 
 	GameManager.day.lower_hand(player)
 	return RefuseReasons.NONE
+
+
+## The vote itself stays open when the game ends in the middle of it, in case that is undone.
+func _is_voting(data: Dictionary) -> bool:
+	var current := GameManager.day.current
+	if GameManager.phase != Phases.VOTING or current == null:
+		return false
+	return not data.has("nominee") or _id(data, "nominee") == current.nominee.id
 
 
 ## Needs "target", a player's id.
@@ -372,7 +395,7 @@ func _claim(player: PlayerState, data: Dictionary) -> StringName:
 ## Needs "targets", a list of player ids.
 func _pick(player: PlayerState, data: Dictionary) -> StringName:
 	# Before looking at the targets, so someone asleep always gets the same answer
-	if GameManager.night.current != player:
+	if GameManager.night.current != player or player.departed:
 		return RefuseReasons.NOT_NOW
 
 	var targets := _targets(data)

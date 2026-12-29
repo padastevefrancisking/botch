@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-VIEW: what the host sends each person (NET-07). Side 0 is the host and the Storyteller. Unless
 ## a test says otherwise, the players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer,
@@ -342,3 +343,79 @@ func test_it_dusk_06_rule_16_nobody_is_on_the_block() -> void:
 	assert_eq(_table.view(2).on_block(), &"")
 	assert_true(_is_alive(2, MONK))
 	assert_false(_is_alive(2, 5))
+
+
+func test_it_view_18_net_07_sleepers_are_not_sent_the_room_again() -> void:
+	await _start()
+	var messages := [0]
+	_table.sides[MONK].room_changed.connect(func() -> void: messages[0] += 1)
+	await _table.play_night({POISONER: [EMPATH]})
+	assert_eq(messages[0], 0, "nothing in the room changed")
+
+	# But every real change arrives
+	await _table.drop(SLAYER)
+	assert_eq(messages[0], 1)
+	for seconds: float in [60.0, 90.0]:
+		var data := {"phase": Phases.TALKS, "seconds": seconds}
+		await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
+		assert_eq(_table.sides[MONK].room.phase_seconds[Phases.TALKS], seconds)
+	assert_eq(messages[0], 3)
+
+
+func test_it_view_19_rule_08_the_game_ends_before_the_first_night() -> void:
+	const DRUNK := 3
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.DRUNK, Roles.MONK, Roles.CHEF, Roles.SLAYER]
+	await _table.open(role_ids.size())
+	await _table.start_game(role_ids, false)
+	assert_false(_table.view(HOST).question().is_empty(), "which role the Drunk believes in")
+	_table.sides[IMP].leave_room()
+	await _table.until(func() -> bool: return GameManager.winner != Winners.NONE)
+	await _table.settle()
+
+	assert_eq(_table.view(DRUNK).winner(), Winners.GOOD)
+	assert_eq(_table.view(DRUNK).role_id(), &"")
+	assert_false(var_to_str(_table.seen[DRUNK]).contains("DRUNK"))
+	assert_eq(_table.view(HOST).question(), {}, "there is nothing left to allow")
+	assert_eq(await _table.send(HOST, RequestKinds.REVEAL_ROLES), RefuseReasons.NONE)
+
+
+func test_it_view_20_rule_26_nobody_is_on_the_block_after_the_virgin() -> void:
+	await _start([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.VIRGIN, Roles.CHEF, Roles.SAINT])
+	await _table.vote(1, MONK, [1, 2, 3, 4])
+	await _table.act(5, RequestKinds.NOMINATE, {"target": _table.id(4)})
+	assert_eq(_table.view(2).phase(), Phases.NOMINATIONS)
+	assert_eq(_table.view(2).day()["will_be_executed"], &"")
+	assert_eq(_table.view(2).on_block(), &"", "today's execution is already used")
+
+
+func test_it_view_21_net_11_an_empty_log_is_sent_too() -> void:
+	# Whoever returns may still have the log of the game before this one
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.DRUNK, Roles.MONK, Roles.CHEF, Roles.SLAYER]
+	await _table.open(role_ids.size())
+	await _table.start_game(role_ids, false)
+	assert_eq(GameManager.game_log.entries.size(), 0, "still preparing")
+
+	var host := _table.sides[HOST]
+	var member := host.room.member_by_id(_table.id(MONK))
+	host._views.forget(member)
+	var has_log := func(news: Dictionary) -> bool: return news.has("log")
+	assert_true(host._views.news_for(member).any(has_log))
+	assert_false(host._views.news_for(member).any(has_log), "only once")
+
+
+func test_it_view_22_rule_40_the_hand_of_someone_who_left() -> void:
+	await _start()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
+	for side: int in [MONK, SLAYER]:
+		await _table.send(side, RequestKinds.RAISE_HAND)
+
+	# Whoever only dropped may still return, so their hand stays up
+	var slayer := {"member": _table.id(SLAYER)}
+	await _table.drop(SLAYER)
+	assert_eq(_table.view(EMPATH).vote()["hands"], [_table.id(MONK), slayer["member"]])
+	await _table.send(HOST, RequestKinds.MARK_GONE, slayer)
+	assert_eq(_table.view(EMPATH).vote()["hands"], [_table.id(MONK)])
+
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_eq(_log(EMPATH, LogKinds.VOTED)[0].data["count"], 1, "as many as everyone saw")

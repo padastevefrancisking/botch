@@ -90,7 +90,7 @@ func close_vote() -> void:
 	if Voting.is_on_block(count, _living(), best):
 		self.on_block = self.current.nominee
 	elif count == best:
-		saved = self.on_block.id if _has_execution() else &""
+		saved = self.on_block.id if has_execution() else &""
 		self.on_block = null
 
 	EventBus.vote_closed.emit(
@@ -107,11 +107,16 @@ func end() -> void:
 		return
 
 	# Nobody else is executed if the Virgin already caused today's execution
-	if _has_execution():
+	if has_execution():
 		GameManager.set_phase(Phases.EXECUTION)
 		GameManager.execute(self.on_block)
 
 	GameManager.check_win(DayEndContext.new(self.executed != null))
+
+
+## Whether someone is still waiting to be executed. They may have left since the vote.
+func has_execution() -> bool:
+	return self.on_block != null and not self.on_block.departed and self.executed == null
 
 
 ## What everyone may know about the day: who may still nominate and be nominated, the "needed" votes
@@ -121,18 +126,13 @@ func to_view() -> Dictionary:
 		"nominators": PlayerState.ids(nominators()),
 		"nominees": PlayerState.ids(nominees()),
 		"needed": Voting.to_beat(_living(), _best_count()),
-		"will_be_executed": self.on_block.id if _has_execution() else &"",
+		"will_be_executed": self.on_block.id if has_execution() else &"",
 	}
 
 
 ## Only one execution a day, so nominations end after the Virgin's.
 func _is_open() -> bool:
 	return GameManager.phase == Phases.NOMINATIONS and self.executed == null
-
-
-## Whether someone is still waiting to be executed. They may have left since the vote.
-func _has_execution() -> bool:
-	return self.on_block != null and not self.on_block.departed and self.executed == null
 
 
 ## Counts the hands that are up and spends the last vote of each dead voter.

@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-ASK: what players do waits until the Storyteller confirms it (ST-12), and the Storyteller can
 ## do it for them (ST-16). Side 0 is the host and the Storyteller. Unless a test says otherwise, the
@@ -435,3 +436,33 @@ func test_it_ask_34_st_12_a_reconnecting_picker_still_waits() -> void:
 	assert_eq(_table.view(POISONER).waiting(), _waiting(RequestKinds.PICK, POISONER, MONK))
 	assert_eq(await _table.confirm(), OK)
 	assert_true(_table.player(MONK).has_status(Statuses.POISONED))
+
+
+func test_it_ask_35_st_12_the_storytellers_own_question_stays_secret() -> void:
+	await _start()
+	await _table.vote(MONK, IMP, [MONK, UNDERTAKER, SLAYER, VIRGIN])
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_eq(_question()["winner"], Winners.GOOD)
+
+	# "Wait for the Storyteller" would tell them that executing the Imp ends the game
+	assert_eq(await _table.send(EMPATH, RequestKinds.CLAIM, _at(MONK)), NOT_NOW)
+	assert_eq(await _table.send(EMPATH, RequestKinds.NOMINATE, _at(MONK)), NOT_NOW)
+	assert_eq(await _do_for(EMPATH, RequestKinds.CLAIM, _at(MONK)), WAITING, "they know")
+	assert_eq(_question()["winner"], Winners.GOOD, "still the same question")
+
+
+func test_it_ask_36_st_12_rule_40_the_picker_is_marked_as_gone() -> void:
+	await _start()
+	await _wake(POISONER)
+	assert_eq(await _table.send(POISONER, RequestKinds.PICK, _picks(MONK)), OK)
+	var poisoner := {"member": _table.id(POISONER)}
+	await _table.drop(POISONER)
+	assert_eq(await _table.send(HOST, RequestKinds.MARK_GONE, poisoner), OK)
+	assert_eq(_question(), {})
+	assert_eq(_table.view(HOST).waiting(), {})
+	assert_false(_table.player(MONK).has_status(Statuses.POISONED))
+
+	# Nobody can choose for them anymore, so the night goes on without them
+	assert_eq(_table.view(HOST).awake(), {})
+	assert_eq(await _table.send(HOST, RequestKinds.WAKE_NEXT, {"awake": &""}), OK)
+	assert_eq(_table.view(HOST).awake()["player"], _table.id(EMPATH))

@@ -7,6 +7,8 @@ extends RefCounted
 
 ## What one person has been sent so far.
 class Sent:
+	var room := {}
+	var was_log_sent := false
 	var state := {}
 	var entries: Array[LogEntry] = []
 	var timer_version := 0
@@ -47,6 +49,18 @@ func news_for(member: Member) -> Array[Dictionary]:
 	return out
 
 
+## The room for [method Room.load_view], or empty if [param member] already has it like this.
+## Sending it anyway would tell someone asleep that something happened.
+func room_news_for(member: Member) -> Dictionary:
+	# A copy, or it would change along with the room and always look the same
+	var view := _room.to_view().duplicate(true)
+	var sent := _sent_to(member)
+	if view == sent.room:
+		return {}
+	sent.room = view
+	return view
+
+
 ## Forgets what [param member] was sent, so they get everything again.
 func forget(member: Member) -> void:
 	_sent.erase(member.id)
@@ -77,9 +91,10 @@ func state_for(member: Member) -> Dictionary:
 		if Phases.is_night(GameManager.phase):
 			state["to_wake"] = PlayerState.ids(GameManager.night.still_to_wake())
 
-	var player := GameManager.player_by_id(member.id)
-	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk
-	if player != null and GameManager.phase != Phases.SETUP:
+	var player := GameManager.player_by_id(member.id) if _is_playing(member) else null
+	# Until the first night, the Drunk's card would still say that they're the Drunk. The game can
+	# also end before that
+	if player != null and GameManager.night_number > 0:
 		state["role"] = player.shown_role.id
 
 	# Only for whoever is awake and the Storyteller. The others don't learn that someone is
@@ -102,6 +117,12 @@ func log_for(member: Member) -> Array[LogEntry]:
 
 func _is_storyteller(member: Member) -> bool:
 	return member.id == _room.storyteller_id
+
+
+## Whoever was marked as gone and came back only watches, although their player is still in the game
+## under the same id (NET-11).
+func _is_playing(member: Member) -> bool:
+	return _room.seat_of(member) != null
 
 
 ## The Storyteller always does, and everyone else once every role is revealed (ST-10).
@@ -136,7 +157,7 @@ func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
 		"alive": player.alive if sees_everything else _looks_alive(player),
 		"departed": player.departed,
 		"has_ghost_vote": player.has_ghost_vote,
-		"role": player.role.id if GameManager.revealed.has(player) else &"",
+		"role": player.starting_role.id if GameManager.revealed.has(player) else &"",
 	}
 
 
@@ -147,20 +168,22 @@ func _looks_alive(player: PlayerState) -> bool:
 
 
 func _on_block() -> StringName:
-	if not Phases.is_day(GameManager.phase) or GameManager.day.on_block == null:
+	if not Phases.is_day(GameManager.phase) or not GameManager.day.has_execution():
 		return &""
 	return GameManager.day.on_block.id
 
 
-## The vote going on, or empty. Hands are public, like at a real table.
+## The vote going on, or empty. Hands are public, like at a real table. The hand of someone who left
+## the game doesn't count anymore (RULE-40).
 func _vote() -> Dictionary:
 	var current := GameManager.day.current
 	if GameManager.phase != Phases.VOTING or current == null:
 		return {}
+	var hands := current.hands.filter(func(p: PlayerState) -> bool: return not p.departed)
 	return {
 		"nominee": current.nominee.id,
 		"nominator": current.nominator.id,
-		"hands": PlayerState.ids(current.hands),
+		"hands": PlayerState.ids(hands),
 	}
 
 
@@ -169,7 +192,8 @@ func _waiting_for(member: Member) -> Dictionary:
 	var waiting := _history.waiting()
 	if waiting.is_empty() or Phases.is_day(GameManager.phase):
 		return waiting
-	return waiting if waiting["player"] == member.id or _is_storyteller(member) else {}
+	var is_theirs: bool = waiting["player"] == member.id and _is_playing(member)
+	return waiting if is_theirs or _is_storyteller(member) else {}
 
 
 func _awake() -> PlayerState:
@@ -191,6 +215,8 @@ func _awake_view(player: PlayerState) -> Dictionary:
 
 ## Whether a secret entry is something [param member] was told, or did themselves.
 func _is_about(entry: LogEntry, member: Member) -> bool:
+	if not _is_playing(member):
+		return false
 	match entry.kind:
 		LogKinds.TOLD:
 			return entry.data["info"]["receiver"] == member.id
@@ -213,9 +239,12 @@ func _log_news(sent: Sent, entries: Array[LogEntry]) -> Array[Dictionary]:
 		if not entries[start].equals(sent.entries[start]):
 			break
 		start += 1
-	if start == entries.size() and start == sent.entries.size():
+
+	var is_same_log := start == entries.size() and start == sent.entries.size()
+	if is_same_log and (sent.was_log_sent or not _room.is_playing):
 		return []
 
+	sent.was_log_sent = true
 	sent.entries = entries
 	var out: Array[Dictionary] = []
 	while out.is_empty() or start < entries.size():

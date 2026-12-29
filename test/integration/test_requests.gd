@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-REQ: what the host lets people do. Side 0 is the host and the Storyteller, and the players
 ## are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer.
@@ -275,3 +276,91 @@ func test_it_req_14_st_02_nonsense_phase_lengths() -> void:
 	for seconds: float in [Phases.MIN_SECONDS, Phases.MAX_SECONDS]:
 		var data := {"phase": Phases.TALKS, "seconds": seconds}
 		assert_eq(await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data), OK)
+
+
+func test_it_req_15_net_04_extra_data_changes_nothing() -> void:
+	# What everyone reads while it waits must be what happens once it's confirmed
+	await _table.next_phase(Phases.NOMINATIONS)
+	for kind: StringName in [RequestKinds.NOMINATE, RequestKinds.CLAIM]:
+		for targets: Variant in [[_table.id(SLAYER)], [], "x", 7, null]:
+			var data := _target(IMP)
+			data["targets"] = targets
+			assert_eq(await _table.send(MONK, kind, data), OK)
+			for side: int in [HOST, UNDERTAKER]:
+				var shown: Array = _table.view(side).waiting()["targets"]
+				assert_eq(shown, [_table.id(IMP)], "%s with %s" % [kind, targets])
+			await _table.send_back()
+
+
+func test_it_req_16_st_13_hands_after_the_game() -> void:
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.send(MONK, RequestKinds.RAISE_HAND)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND), NOT_NOW)
+	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), NOT_NOW)
+
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(MONK)], "as it was")
+
+
+func test_it_req_17_net_04_the_same_hand_again() -> void:
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), NOT_NOW, "it isn't up")
+	assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), OK)
+	var actions := _table.sides[HOST]._requests.history._actions
+	var before := actions.size()
+	for i in 3:
+		assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), NOT_NOW, "already up")
+	assert_eq(actions.size(), before, "nothing to play again")
+	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), OK)
+	assert_eq(_table.view(IMP).vote()["hands"], [])
+
+
+func test_it_req_18_net_04_up_and_down_again_and_again() -> void:
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.send(SLAYER, RequestKinds.RAISE_HAND)
+	await _table.send(MONK, RequestKinds.RAISE_HAND)
+	var actions := _table.sides[HOST]._requests.history._actions
+	var before := actions.size()
+	for i in 3:
+		assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), OK)
+		assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), OK)
+	assert_eq(actions.size(), before, "only the last one is kept")
+
+	# Undoing something else plays it all again
+	await _table.act(UNDERTAKER, RequestKinds.CLAIM, _target(MONK))
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER), _table.id(MONK)])
+
+
+func test_it_req_19_net_04_nonsense_with_the_storytellers_own_step() -> void:
+	await _table.vote(MONK, IMP, [MONK, UNDERTAKER, SLAYER])
+	for nonsense: Dictionary in [{"targets": 5}, {"target": [7]}, {"targets": [null]}]:
+		assert_eq(await _table.send(HOST, RequestKinds.NEXT_PHASE, nonsense), OK)
+		var question := _table.view(HOST).question()
+		assert_eq(question["winner"], Winners.GOOD)
+		assert_eq(question["action"]["targets"], [], str(nonsense))
+		await _table.send_back()
+
+
+func test_it_req_20_net_04_a_hand_for_the_vote_before() -> void:
+	await _table.vote(MONK, POISONER, [])
+	await _table.act(UNDERTAKER, RequestKinds.NOMINATE, _target(IMP))
+	var before := {"nominee": _table.id(POISONER)}
+	var now := {"nominee": _table.id(IMP)}
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND, before), NOT_NOW)
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND, {"nominee": [7]}), NOT_NOW)
+	assert_eq(_table.view(IMP).vote()["hands"], [])
+
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND, now), OK)
+	assert_eq(await _table.send(SLAYER, RequestKinds.LOWER_HAND, before), NOT_NOW)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER)])
+
+	# Undoing something else plays it all again
+	await _table.act(MONK, RequestKinds.CLAIM, _target(UNDERTAKER))
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER)])
+	assert_eq(await _table.send(SLAYER, RequestKinds.LOWER_HAND, now), OK)

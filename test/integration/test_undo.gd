@@ -456,3 +456,20 @@ func test_it_undo_18_st_13_hands_raised_since() -> void:
 	await _undo()
 	assert_eq(_log(IMP, LogKinds.CLAIMED), [])
 	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(EMPATH)], "the vote went on")
+
+
+func test_it_undo_21_st_13_hands_stay_in_their_own_vote() -> void:
+	await _start()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.send(MONK, RequestKinds.RAISE_HAND)
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	await _table.act(SLAYER, RequestKinds.NOMINATE, _target(POISONER))
+	await _table.send(EMPATH, RequestKinds.RAISE_HAND)
+	await _table.send(MONK, RequestKinds.RAISE_HAND)
+	await _table.send(MONK, RequestKinds.LOWER_HAND)
+
+	assert_eq(await _undo(), OK, "the second nomination")
+	assert_eq(await _undo(), OK, "closing the first vote")
+	assert_eq(_table.view(IMP).vote()["nominee"], _table.id(IMP))
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(MONK)], "as it was")

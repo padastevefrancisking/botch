@@ -87,9 +87,9 @@ func test_it_end_02_st_15_one_role() -> void:
 
 func test_it_end_03_st_15_who_they_really_were() -> void:
 	await _end()
-	for side: int in [SCARLET_WOMAN, DRUNK, IMP]:
+	for side: int in [DRUNK, IMP]:
 		await _reveal(side)
-	assert_eq(_roles(MONK), [Roles.IMP, Roles.IMP, Roles.DRUNK, &"", &"", &""])
+	assert_eq(_roles(MONK), [Roles.IMP, &"", Roles.DRUNK, &"", &"", &""])
 	assert_eq(_roles(DRUNK), _roles(MONK), "the Drunk finds out too")
 	assert_eq(_table.view(HOST).log_entries.back().data["player"], _table.id(IMP))
 
@@ -166,3 +166,11 @@ func test_it_end_08_st_15_the_next_game_starts_hidden() -> void:
 	assert_eq(_roles(IMP), [&"", &"", &"", &"", &"", &""])
 	assert_eq(_count(IMP, "ROLE_"), 0)
 	assert_eq(_table.view(IMP).grimoire(), [])
+
+
+func test_it_end_09_st_15_the_role_they_started_with() -> void:
+	await _end()
+	await _reveal(SCARLET_WOMAN)
+	var in_log: StringName = _table.view(MONK).log_entries.back().data["role"]
+	assert_eq(_roles(MONK)[SCARLET_WOMAN - 1], Roles.SCARLET_WOMAN)
+	assert_eq(in_log, Roles.SCARLET_WOMAN)

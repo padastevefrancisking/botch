@@ -139,3 +139,15 @@ func test_it_conn_21_net_08_back_to_the_lobby_after_a_game() -> void:
 	assert_eq(_table.view(MONK).role_id(), Roles.MONK)
 	await _table.next_phase(Phases.TALKS)
 	assert_true(_table.view(MONK).has_timer())
+
+
+func test_it_conn_24_rule_13_the_host_forgets_the_old_timer() -> void:
+	await _start_with_other_storyteller()
+	await _table.next_phase(Phases.TALKS)
+	assert_true(_table.view(HOST).has_timer())
+	await _table.drop(TELLER)
+	assert_eq(await _table.send(HOST, RequestKinds.BACK_TO_LOBBY), OK)
+
+	# The next game shows no time while it's being prepared
+	for side: int in [HOST, MONK]:
+		assert_false(_table.view(side).has_timer())

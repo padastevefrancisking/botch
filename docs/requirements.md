@@ -136,7 +136,7 @@ everyone instead (`LOB-02`).
 | ST-16 | The Storyteller can **act for a player** who can't use the controls: pick for whoever is awake, nominate, claim a day ability, and raise or lower a hand. The same rules apply as if the player did it, and that player sees what was done for them. |
 | ST-13 | The Storyteller can **undo**, one step at a time, back to the start of the current night or day. Starting the night, or dawn, can itself be undone until something is done after it. Undo says what it takes back, and warns if people have already seen it. Leaving, hands, announcements, notes and the timer aren't steps. Nothing can be undone once a role is revealed at the end (`ST-15`). By day, everyone is told that the Storyteller went back a step. At night, only the players it concerns notice. |
 | ST-14 | The screens ask "Are you sure?" before sending a player's night pick, nomination or claim, and before the Storyteller acts for a player, ends the game, or undoes something people have seen. Confirming a player's action is one tap, with the true answer already selected. |
-| ST-15 | When the game ends, only the **winner** is announced. The Storyteller then reveals the roles, one player at a time in any order, or all at once. |
+| ST-15 | When the game ends, only the **winner** is announced. The Storyteller then reveals the roles, one player at a time in any order, or all at once. Each player is shown with the role they **started with**, even if it changed during the game. The Storyteller says so themselves if it did. |
 
 **Acceptance**
 - Given the day timer reaches 0, then all players see "Time's up" and the phase is still Day.

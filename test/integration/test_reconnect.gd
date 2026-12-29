@@ -237,3 +237,38 @@ func test_it_conn_19_net_11_old_connection_still_looks_open() -> void:
 	assert_eq(_table.host_room().members.size(), 6, "one person, not two")
 	await _table.until(func() -> bool: return _table.id(MONK) == &"")
 	assert_true(_table.host_room().member_by_id(id).is_online)
+
+
+func test_it_conn_22_net_05_spectator_returns() -> void:
+	await _start()
+	await _table.next_phase(Phases.TALKS)
+	var late: int = await _table.join("Late")
+	var state: Dictionary = _table.view(late)._state
+	var log_size := _table.view(late).log_entries.size()
+	assert_gt(log_size, 0)
+
+	await _table.drop(late)
+	await _table.bring_back(late)
+	assert_eq(_table.view(late)._state, state)
+	assert_eq(_table.view(late).log_entries.size(), log_size)
+	assert_true(_table.view(late).has_timer())
+
+	await _table.act(MONK, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	assert_eq(_table.view(late).log_entries.back().kind, LogKinds.CLAIMED)
+
+
+func test_it_conn_23_net_05_net_11_marked_as_gone_while_awake() -> void:
+	await _start()
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	assert_eq(_table.view(POISONER).awake()["pick_count"], 1)
+	var poisoner := _member(POISONER)
+	await _table.drop(POISONER)
+	await _table.send(HOST, RequestKinds.MARK_GONE, poisoner)
+	await _table.bring_back(POISONER)
+
+	# They know what any spectator knows, and no more
+	var view := _table.view(POISONER)
+	assert_eq(view.phase(), Phases.FIRST_NIGHT)
+	assert_eq(view.role_id(), &"")
+	assert_eq(view.awake(), {})
+	assert_true(view.log_entries.all(func(e: LogEntry) -> bool: return e.is_public))

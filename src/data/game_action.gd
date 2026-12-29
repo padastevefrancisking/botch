@@ -50,11 +50,12 @@ func is_by_player() -> bool:
 	return is_step() and self.player_id != &"" and not self.is_by_storyteller
 
 
-## What a screen needs to describe it: "kind", "player", and "targets", a list of ids.
+## What a screen needs to describe it: "kind", "player", and "targets", a list of ids. The
+## Storyteller's own steps have no targets, and nobody has checked what else is in their data.
 func to_view() -> Dictionary:
-	var ids: Array = self.data.get(
-		"targets", [self.data["target"]] if "target" in self.data else []
-	)
+	var ids := []
+	if self.player_id != &"":
+		ids = self.data.get("targets", [self.data["target"]] if "target" in self.data else [])
 	return {
 		"kind": self.kind,
 		"player": self.player_id,

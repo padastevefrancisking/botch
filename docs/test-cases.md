@@ -754,6 +754,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-12 | NET-07 | Clients look for each other | They only reach the host | Pass |
 | IT-ROOM-13 | ST-02 | Set a phase's length in the lobby, then play twice | Only the Storyteller may; both games use it, a new room doesn't | Pass |
 | IT-ROOM-14 | ST-02, NET-08 | The host leaves after lengths were set | The new host's game uses them | Pass |
+| IT-ROOM-15 | LOB-06 | Ask for random roles with 4 players, then with 5 | Refused, and nobody has a role; then the game can start | Pass |
 
 ### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
 
@@ -773,6 +774,12 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-12 | ST-05 | Pause, add time and restart the timer | The timer follows | Pass |
 | IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
 | IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
+| IT-REQ-15 | NET-04 | A nomination or claim with extra data that names someone else, or is nonsense | Everyone reads the real target while it waits | Pass |
+| IT-REQ-16 | ST-13 | Raise or lower a hand after the game ended during a vote, then undo that | Refused; the hands are as they were | Pass |
+| IT-REQ-17 | NET-04 | Raise a hand that is up, or lower one that isn't, again and again | Refused, and not kept in the history | Pass |
+| IT-REQ-18 | NET-04, ST-13 | Raise and lower a hand many times, then undo a claim | Only the last one is kept in the history; the hands stay as they are | Pass |
+| IT-REQ-19 | NET-04 | The Storyteller's own step comes with nonsense as extra data | The question arrives as usual, without targets | Pass |
+| IT-REQ-20 | NET-04, RULE-22 | Raise or lower a hand for the vote before, then for this one | Refused; allowed, and still there after an undo | Pass |
 | IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, change and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
@@ -796,11 +803,16 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-15 | ST-02, ST-05 | Time is added, or the timer is paused | Everyone's countdown follows | Pass |
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 | IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
+| IT-VIEW-18 | NET-07 | Count the room messages a sleeping player gets during a night, then change something | None; then one for each change | Pass |
+| IT-VIEW-19 | RULE-08 | The Imp leaves while the Storyteller still prepares the Drunk | Good wins; the Drunk is never sent "Drunk"; the Storyteller is asked nothing more | Pass |
+| IT-VIEW-20 | RULE-26 | The Virgin's ability takes the execution while someone is on the block | Nobody is shown on the block anymore, before dusk too | Pass |
+| IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
+| IT-VIEW-22 | RULE-40, RULE-27 | A voter drops with their hand up, then is marked as gone | The hand stays up, then goes; everyone sees as many votes as are counted | Pass |
 
 ### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
 
 A stand-in for the room service (`FakeService`) keeps the join order and picks the next host.
-IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
+IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
@@ -825,6 +837,9 @@ IT-CONN-12 to 14, 17, 20 and 21 are in `test_host_change.gd`.
 | IT-CONN-19 | NET-11 | Return while the old connection still looks open | One person; the old connection is closed | Pass |
 | IT-CONN-20 | NET-08 | Start a game while people are still finding the new host | Refused | Pass |
 | IT-CONN-21 | LOB-02 | Back to the lobby after a finished game, then play again | Same people and seats; nobody is told it was stopped | Pass |
+| IT-CONN-22 | NET-05 | A spectator drops and returns | They get the whole game again | Pass |
+| IT-CONN-23 | NET-05, NET-11 | The Poisoner is marked as gone while awake, then returns | No role, no question and no private info, like any spectator | Pass |
+| IT-CONN-24 | RULE-13 | The host ends a game while its timer is paused | No timer is left over for the next game | Pass |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -864,6 +879,7 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-18 | ST-13 | Undo a claim made during a vote, after more hands went up and down | The hands stay as they are | Pass |
 | IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
 | IT-UNDO-20 | ST-13 | Undo a winner declared at night | The night goes on; everyone is told, since they saw the end | Pass |
+| IT-UNDO-21 | ST-13 | Undo a second nomination with hands up, then undo closing the first vote | The first vote has only its own hands | Pass |
 
 ### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
 
@@ -907,6 +923,8 @@ players do, and doing it for them, is in `test_confirming.gd`.
 | IT-ASK-32 | ST-12, ST-13 | The Recluse registering as the Imp would end the game | Told who would win; can go back and choose again | Pass |
 | IT-ASK-33 | ST-12, RULE-40 | The Imp leaves while a pick waits | Good wins; nothing waits anymore | Pass |
 | IT-ASK-34 | ST-12, NET-11 | Someone whose pick waits drops and returns | Still waiting | Pass |
+| IT-ASK-35 | ST-12, NET-07 | A player nominates or claims while the Storyteller's own step waits | "Not now", without saying that something waits; the Storyteller is told to wait | Pass |
+| IT-ASK-36 | ST-12, RULE-40 | Someone whose pick waits is marked as gone | Nothing waits anymore, and nobody is poisoned; the next player can be woken | Pass |
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 
@@ -927,12 +945,13 @@ IT-DUSK-06 is in `test_views.gd`.
 | --- | --- | --- | --- | --- |
 | IT-END-01 | ST-15 | The game ends | Players know the winner; no role, secret entry or status is sent | Pass |
 | IT-END-02 | ST-15 | Reveal one role | Everyone sees that role only | Pass |
-| IT-END-03 | ST-15 | Reveal the Drunk, and a Scarlet Woman who became the Imp | Their real, current roles | Pass |
+| IT-END-03 | ST-15 | Reveal the Drunk and the Imp | Their real roles, not what the Drunk was shown | Pass |
 | IT-END-04 | ST-15 | Reveal the rest | Full Grimoire and log | Pass |
 | IT-END-05 | ST-15 | Reveal before the end, or by someone else | Refused | Pass |
 | IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pass |
 | IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
 | IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
+| IT-END-09 | ST-15 | Reveal a Scarlet Woman who became the Imp | The role they started with, in the list and in the log | Pass |
 
 ### 2.50 Main menu and lobby (`Main`): `test/integration/test_lobby_screen.gd`
 
@@ -1052,6 +1071,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TABLE-10 | PLAY-01, PLAY-02 | Every mix of marks and statuses; a hand goes up and down | One note at most, the most important one; every status for the Storyteller | Pass |
 | IT-TABLE-11 | PLAY-01 | Someone is executed; every character when dead | They turn grey and lie down; every character has a picture for it | Pass |
 | IT-TABLE-12 | PLAY-01 | Someone leaves after the game | "Left the game", not "reconnecting" | Pass |
+| IT-TABLE-13 | ST-15 | A Poisoner became the Imp; every role revealed | "Poisoner", for the Storyteller too, who saw "Imp" during the game | Pass |
 | IT-CARD-01 | PLAY-04, LOB-07 | Before the start, at the start, hidden, and opened again | Only opens by itself at the start | Pass |
 | IT-CARD-02 | PLAY-04 | The Imp dies by their own hand | The new Imp sees the card again | Pass |
 | IT-CARD-03 | PLAY-04, RULE-08 | The Drunk's card | The role they think they have | Pass |
@@ -1128,6 +1148,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-17 | PLAY-09, RULE-21 | Someone has enough votes, and then nobody can be nominated anymore | Everyone still reads who will be executed | Pass |
 | IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
 | IT-DAY-UI-19 | PLAY-09, RULE-25 | A tie without enough votes, one that clears the block, then the same count again | Only the second one says who was saved | Pass |
+| IT-DAY-UI-20 | NET-04, RULE-22 | Press "Raise hand" just as that vote closes and the next one opens | The hand isn't up in the next vote, until they press it again | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
 | IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
@@ -1399,6 +1420,24 @@ what isn't built, same setup.
 | D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own function, `wakes()`. | IT-NIGHT-01, IT-ACT-02 |
 | D-11 | `NightOrder.wake_list` | Resolved: a living Ravenkeeper woke every night, because every living player with a place in the night order did. `wakes()` now lets a role stay asleep. | IT-NIGHT-05, IT-NIGHT-10 |
 | D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
+| D-13 | `GameManager.reveal_role`, `ViewSender`, `PlayerToken` | Resolved: a player who became the Imp was revealed as the Imp, not as the role they started with (ST-15). `PlayerState` now keeps `starting_role`. | IT-END-09, IT-TABLE-13 |
+| D-14 | `Requests` | Resolved: extra data in a nomination or claim made everyone read another target than the real one. Only what an action needs is kept now. | IT-REQ-15 |
+| D-15 | `Requests` | Resolved: hands could be raised after the game was over, and sending the same hand again filled the history. | IT-REQ-16, IT-REQ-17 |
+| D-16 | `History.add` | Resolved: "Wait for the Storyteller" told players that the Storyteller was being asked something secret. | IT-ASK-35 |
+| D-17 | `Network`, `ViewSender` | Resolved: sleeping players got the room again after every step of the night, and could count them. | IT-VIEW-18 |
+| D-18 | `ViewSender` | Resolved: the Drunk's card said "Drunk" if the game ended before the first night. | IT-VIEW-19 |
+| D-19 | `ViewSender` | Resolved: "on the block" stayed after the Virgin's ability had used the execution. | IT-VIEW-20 |
+| D-20 | `Network`, `ViewSender` | Resolved: a spectator who returned was sent nothing, and a player marked as gone returned with a player's secrets. | IT-CONN-22, IT-CONN-23 |
+| D-21 | `History` | Resolved: after undoing a nomination and then the vote before it, hands from the later vote went up in the earlier one. Raising and lowering a hand in turns also filled the history. | IT-UNDO-21, IT-REQ-18 |
+| D-22 | `GameAction.to_view` | Resolved: nonsense sent along with the Storyteller's own step caused an error on the host. | IT-REQ-19 |
+| D-23 | `Network` | Resolved: a host who plays kept the timer of a game that was ended early. | IT-CONN-24 |
+| D-24 | `Requests._pick` | Resolved: the pick of someone who was marked as gone still waited for the Storyteller. | IT-ASK-36 |
+| D-25 | `ViewSender._log_news` | Resolved: an empty log was never sent, so someone who returned in a new game could still read the log of the last one. | IT-VIEW-21 |
+| D-26 | `GameManager.depart` | Resolved: someone who was marked as gone while awake stayed awake, and choosing for them was always refused. | IT-ASK-36 |
+| D-27 | `ViewSender._vote` | Resolved: the votes shown during a vote included players who had left, although their hands aren't counted. | IT-VIEW-22 |
+| D-28 | `History.add` | Resolved: if the Imp left while the game was being prepared, the Storyteller was asked to allow an ending that had already happened. | IT-VIEW-19 |
+| D-29 | `Requests._raise_hand` | Resolved: a hand raised or lowered as a vote closed could count in the next one. | IT-REQ-20, IT-DAY-UI-20 |
+| D-30 | `Requests._random_roles` | Resolved: asking for random roles with fewer than 5 players did nothing, but wasn't refused. | IT-ROOM-15 |
 
 ### Observations
 

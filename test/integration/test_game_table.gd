@@ -280,6 +280,23 @@ func test_it_table_12_someone_leaves_after_the_game() -> void:
 	assert_eq(game.table.token(id).marks, [PlayerMarks.LEFT], "nobody has to wait for them")
 
 
+func test_it_table_13_st_15_the_role_they_started_with() -> void:
+	await _start()
+	var teller := _open_window(HOST).game
+	var player := _open_window(MONK).game
+	await _table.next_phase(Phases.NIGHT)
+	await _table.play_night({POISONER: [EMPATH], MONK: [EMPATH], IMP: [IMP], EMPATH: [], DRUNK: []})
+	assert_eq(_role(teller, POISONER), "Imp", "during the game, what they are now")
+
+	var believed := _table.player(DRUNK).shown_role.display_name
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES)
+	for game: GameScreen in [teller, player]:
+		assert_eq(_role(game, POISONER), "Poisoner")
+		assert_eq(_role(game, IMP), "Imp")
+		assert_eq(_role(game, DRUNK), "Drunk (%s)" % believed)
+
+
 func test_it_card_01_lob_07_role_is_hidden_until_clicked() -> void:
 	await _table.open(ROLE_IDS.size())
 	var game := _open_window(MONK).game

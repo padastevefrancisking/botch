@@ -55,7 +55,7 @@ func test_it_lob_23_lob_10_removing_a_player_with_a_role() -> void:
 
 
 func test_it_lob_23_lob_10_removing_the_storyteller_or_someone_away() -> void:
-	await _table.open(3)
+	await _table.open(5)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(1)})
 	await _table.send(1, RequestKinds.RANDOM_ROLES)
 	var host := _open_window(HOST).lobby
@@ -72,7 +72,7 @@ func test_it_lob_23_lob_10_removing_the_storyteller_or_someone_away() -> void:
 	var before := _table.refusals.size()
 	var data := {"member": away.id}
 	assert_eq(await _table.send(HOST, RequestKinds.REMOVE_MEMBER, data), RefuseReasons.NONE)
-	assert_eq(_table.host_room().members.size(), 2)
+	assert_eq(_table.host_room().members.size(), 4)
 	assert_eq(_table.refusals.size(), before)
 
 

@@ -458,6 +458,25 @@ func test_it_day_ui_15_a_double_click_keeps_the_hand_up() -> void:
 	assert_eq(_table.view(HOST).vote()["hands"], [_table.id(HOST)])
 
 
+func test_it_day_ui_20_net_04_a_late_hand_stays_out_of_the_next_vote() -> void:
+	await _start([CHEF])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _table.act(IMP, RequestKinds.NOMINATE, {"target": _table.id(POISONER)})
+
+	# Pressed during this vote, but the next one is open before the host hears of it
+	_play.actions(CHEF).hand_button.pressed.emit()
+	var host := _table.sides[HOST]
+	host.request(RequestKinds.NEXT_PHASE)
+	var data := {"player": _table.id(POISONER), "target": _table.id(IMP)}
+	host.request(RequestKinds.NOMINATE, data)
+	assert_eq(_table.view(HOST).vote()["nominee"], _table.id(IMP))
+	await _table.settle()
+	assert_eq(_table.view(HOST).vote()["hands"], [])
+
+	await _play.press(_play.actions(CHEF).hand_button)
+	assert_eq(_table.view(HOST).vote()["hands"], [_table.id(CHEF)], "now they mean it")
+
+
 func test_it_day_ui_16_the_question_closes_with_the_phase() -> void:
 	await _start([IMP])
 	await _play.next_until(Phases.NOMINATIONS)
