@@ -399,3 +399,21 @@ func test_it_view_21_net_11_an_empty_log_is_sent_too() -> void:
 	var has_log := func(news: Dictionary) -> bool: return news.has("log")
 	assert_true(host._views.news_for(member).any(has_log))
 	assert_false(host._views.news_for(member).any(has_log), "only once")
+
+
+func test_it_view_22_rule_40_the_hand_of_someone_who_left() -> void:
+	await _start()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, {"target": _table.id(IMP)})
+	for side: int in [MONK, SLAYER]:
+		await _table.send(side, RequestKinds.RAISE_HAND)
+
+	# Whoever only dropped may still return, so their hand stays up
+	var slayer := {"member": _table.id(SLAYER)}
+	await _table.drop(SLAYER)
+	assert_eq(_table.view(EMPATH).vote()["hands"], [_table.id(MONK), slayer["member"]])
+	await _table.send(HOST, RequestKinds.MARK_GONE, slayer)
+	assert_eq(_table.view(EMPATH).vote()["hands"], [_table.id(MONK)])
+
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_eq(_log(EMPATH, LogKinds.VOTED)[0].data["count"], 1, "as many as everyone saw")

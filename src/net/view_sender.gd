@@ -173,15 +173,17 @@ func _on_block() -> StringName:
 	return GameManager.day.on_block.id
 
 
-## The vote going on, or empty. Hands are public, like at a real table.
+## The vote going on, or empty. Hands are public, like at a real table. The hand of someone who left
+## the game doesn't count anymore (RULE-40).
 func _vote() -> Dictionary:
 	var current := GameManager.day.current
 	if GameManager.phase != Phases.VOTING or current == null:
 		return {}
+	var hands := current.hands.filter(func(p: PlayerState) -> bool: return not p.departed)
 	return {
 		"nominee": current.nominee.id,
 		"nominator": current.nominator.id,
-		"hands": PlayerState.ids(current.hands),
+		"hands": PlayerState.ids(hands),
 	}
 
 

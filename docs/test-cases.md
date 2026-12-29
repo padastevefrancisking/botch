@@ -805,6 +805,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-19 | RULE-08 | The Imp leaves while the Storyteller still prepares the Drunk | Good wins; the Drunk is never sent "Drunk" | Pass |
 | IT-VIEW-20 | RULE-26 | The Virgin's ability takes the execution while someone is on the block | Nobody is shown on the block anymore, before dusk too | Pass |
 | IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
+| IT-VIEW-22 | RULE-40, RULE-27 | A voter drops with their hand up, then is marked as gone | The hand stays up, then goes; everyone sees as many votes as are counted | Pass |
 
 ### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
 
@@ -1430,6 +1431,7 @@ what isn't built, same setup.
 | D-24 | `Requests._pick` | Resolved: the pick of someone who was marked as gone still waited for the Storyteller. | IT-ASK-36 |
 | D-25 | `ViewSender._log_news` | Resolved: an empty log was never sent, so someone who returned in a new game could still read the log of the last one. | IT-VIEW-21 |
 | D-26 | `GameManager.depart` | Resolved: someone who was marked as gone while awake stayed awake, and choosing for them was always refused. | IT-ASK-36 |
+| D-27 | `ViewSender._vote` | Resolved: the votes shown during a vote included players who had left, although their hands aren't counted. | IT-VIEW-22 |
 
 ### Observations
 
