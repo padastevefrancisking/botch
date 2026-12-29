@@ -292,6 +292,50 @@ func test_it_req_15_net_04_extra_data_changes_nothing() -> void:
 			await _table.send_back()
 
 
+func test_it_req_16_st_13_hands_after_the_game() -> void:
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.send(MONK, RequestKinds.RAISE_HAND)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	assert_eq(await _table.send(SLAYER, RequestKinds.RAISE_HAND), NOT_NOW)
+	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), NOT_NOW)
+
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(MONK)], "as it was")
+
+
+func test_it_req_17_net_04_the_same_hand_again() -> void:
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), NOT_NOW, "it isn't up")
+	assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), OK)
+	var actions := _table.sides[HOST]._requests.history._actions
+	var before := actions.size()
+	for i in 3:
+		assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), NOT_NOW, "already up")
+	assert_eq(actions.size(), before, "nothing to play again")
+	assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), OK)
+	assert_eq(_table.view(IMP).vote()["hands"], [])
+
+
+func test_it_req_18_net_04_up_and_down_again_and_again() -> void:
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.send(SLAYER, RequestKinds.RAISE_HAND)
+	await _table.send(MONK, RequestKinds.RAISE_HAND)
+	var actions := _table.sides[HOST]._requests.history._actions
+	var before := actions.size()
+	for i in 3:
+		assert_eq(await _table.send(MONK, RequestKinds.LOWER_HAND), OK)
+		assert_eq(await _table.send(MONK, RequestKinds.RAISE_HAND), OK)
+	assert_eq(actions.size(), before, "only the last one is kept")
+
+	# Undoing something else plays it all again
+	await _table.act(UNDERTAKER, RequestKinds.CLAIM, _target(MONK))
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER), _table.id(MONK)])
+
+
 func test_it_req_19_net_04_nonsense_with_the_storytellers_own_step() -> void:
 	await _table.vote(MONK, IMP, [MONK, UNDERTAKER, SLAYER])
 	for nonsense: Dictionary in [{"targets": 5}, {"target": [7]}, {"targets": [null]}]:

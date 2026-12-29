@@ -774,6 +774,9 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
 | IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
 | IT-REQ-15 | NET-04 | A nomination or claim with extra data that names someone else, or is nonsense | Everyone reads the real target while it waits | Pass |
+| IT-REQ-16 | ST-13 | Raise or lower a hand after the game ended during a vote, then undo that | Refused; the hands are as they were | Pass |
+| IT-REQ-17 | NET-04 | Raise a hand that is up, or lower one that isn't, again and again | Refused, and not kept in the history | Pass |
+| IT-REQ-18 | NET-04, ST-13 | Raise and lower a hand many times, then undo a claim | Only the last one is kept in the history; the hands stay as they are | Pass |
 | IT-REQ-19 | NET-04 | The Storyteller's own step comes with nonsense as extra data | The question arrives as usual, without targets | Pass |
 | IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, change and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
@@ -866,6 +869,7 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-18 | ST-13 | Undo a claim made during a vote, after more hands went up and down | The hands stay as they are | Pass |
 | IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
 | IT-UNDO-20 | ST-13 | Undo a winner declared at night | The night goes on; everyone is told, since they saw the end | Pass |
+| IT-UNDO-21 | ST-13 | Undo a second nomination with hands up, then undo closing the first vote | The first vote has only its own hands | Pass |
 
 ### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
 
@@ -1405,6 +1409,8 @@ what isn't built, same setup.
 | D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
 | D-13 | `GameManager.reveal_role`, `ViewSender`, `PlayerToken` | Resolved: a player who became the Imp was revealed as the Imp, not as the role they started with (ST-15). `PlayerState` now keeps `starting_role`. | IT-END-09, IT-TABLE-13 |
 | D-14 | `Requests` | Resolved: extra data in a nomination or claim made everyone read another target than the real one. Only what an action needs is kept now. | IT-REQ-15 |
+| D-15 | `Requests` | Resolved: hands could be raised after the game was over, and sending the same hand again filled the history. | IT-REQ-16, IT-REQ-17 |
+| D-21 | `History` | Resolved: after undoing a nomination and then the vote before it, hands from the later vote went up in the earlier one. Raising and lowering a hand in turns also filled the history. | IT-UNDO-21, IT-REQ-18 |
 | D-22 | `GameAction.to_view` | Resolved: nonsense sent along with the Storyteller's own step caused an error on the host. | IT-REQ-19 |
 
 ### Observations

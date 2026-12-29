@@ -347,8 +347,11 @@ func _nominate(player: PlayerState, data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
+## Refused if it's already up, so that sending it again and again doesn't fill the [History].
 func _raise_hand(player: PlayerState, _data: Dictionary) -> StringName:
-	if not GameManager.day.can_vote(player):
+	if not _is_voting() or not GameManager.day.can_vote(player):
+		return RefuseReasons.NOT_NOW
+	if GameManager.day.current.hands.has(player):
 		return RefuseReasons.NOT_NOW
 
 	GameManager.day.raise_hand(player)
@@ -356,11 +359,16 @@ func _raise_hand(player: PlayerState, _data: Dictionary) -> StringName:
 
 
 func _lower_hand(player: PlayerState, _data: Dictionary) -> StringName:
-	if GameManager.day.current == null:
+	if not _is_voting() or not GameManager.day.current.hands.has(player):
 		return RefuseReasons.NOT_NOW
 
 	GameManager.day.lower_hand(player)
 	return RefuseReasons.NONE
+
+
+## The vote itself stays open when the game ends in the middle of it, in case that is undone.
+func _is_voting() -> bool:
+	return GameManager.phase == Phases.VOTING and GameManager.day.current != null
 
 
 ## Needs "target", a player's id.

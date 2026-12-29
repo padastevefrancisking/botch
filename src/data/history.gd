@@ -20,6 +20,8 @@ const EYE_CATCHING: Array[StringName] = [
 ## The entries that say so when the Storyteller did it for a player.
 const SAYS_WHO_DID_IT: Array[StringName] = [LogKinds.NOMINATED, LogKinds.CLAIMED, LogKinds.PICKED]
 
+const HANDS: Array[StringName] = [RequestKinds.RAISE_HAND, RequestKinds.LOWER_HAND]
+
 ## Does an action that someone asked for. Called with the [GameAction], returns a
 ## [RefuseReasons] id.
 var _run_request: Callable
@@ -149,8 +151,19 @@ func _try(action: GameAction) -> StringName:
 	if action.is_step() and last >= 0 and _actions[last].starts_half_day:
 		_settled = _actions.size()
 
+	if action.kind in HANDS:
+		_forget_last_hand(action.player_id)
 	_actions.append(action)
 	return reason
+
+
+## Only the last thing a player did with their hand matters, so raising and lowering it again and
+## again doesn't make the game longer to play again. Stops at the last step, as steps are known by
+## their position.
+func _forget_last_hand(player_id: StringName) -> void:
+	for i in range(_actions.size() - 1, _last_step(), -1):
+		if _actions[i].kind in HANDS and _actions[i].player_id == player_id:
+			_actions.remove_at(i)
 
 
 ## Called with the game as it would be after [param action].
@@ -203,7 +216,7 @@ func can_undo() -> bool:
 
 
 ## Takes back the last step, or the last answer if one is waiting. Check [method can_undo] first.
-## Hands raised for a vote that is gone now no longer do anything.
+## Hands raised for a vote that is gone now are forgotten with it.
 func undo() -> void:
 	if _waiting != null:
 		_reopen(_waiting)
@@ -214,6 +227,9 @@ func undo() -> void:
 	var phase := GameManager.phase
 
 	_actions.remove_at(position)
+	# They would go up in an earlier vote if closing that one is undone too
+	if step.kind == RequestKinds.NOMINATE:
+		_actions.assign(_actions.slice(0, position) + _without_hands(_actions.slice(position)))
 	_play_again()
 
 	# The clock kept running, so it only goes back along with the phase
@@ -228,6 +244,10 @@ func undo() -> void:
 	# There is no game without a start, so only its last answer is taken back
 	if step.kind == GameAction.START:
 		_reopen(step)
+
+
+func _without_hands(actions: Array[GameAction]) -> Array[GameAction]:
+	return actions.filter(func(a: GameAction) -> bool: return a.kind not in HANDS)
 
 
 ## Asks the last answered question of [param action] again. Without any, the action is dropped.
