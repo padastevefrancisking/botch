@@ -1,0 +1,68 @@
+# BotCh: Roadmap
+
+What's being worked on, what comes next and what waits. This is the only checklist: tick or move a line
+here when it changes. What each feature must do is in [requirements.md](requirements.md).
+
+Last updated: 2026-12-29
+
+## Now: version 0.2.0, a whole game on screen
+
+- [x] Player list, role card, night, day and the end of the game
+- [x] The Storyteller's tools: undo, timer, notes, announcements, ending the game
+- [ ] The log, sounds and the menu during a game: built, waiting for review and commit
+- [ ] Pull request into `develop`
+- [ ] Raise the version to 0.2.0 and build new zips
+- [ ] Merge `develop` into `main`
+
+### Test with real people
+
+- [ ] A whole game with at least 5 players and a Storyteller
+- [ ] The host loses internet for 20 seconds: everyone keeps their role
+- [ ] A player closes the game and returns: same seat and role
+- [ ] The web version together with the Windows version, on two networks
+- [ ] Someone on mobile data
+- [ ] Full screen on Linux
+
+## Next, in this order
+
+1. **The town and walking around** (`MOVE-01` to `MOVE-11`). The design is in [town-plan.md](town-plan.md),
+   which also lists what is still to decide and which art to draw. Comes with changeable key bindings in
+   the settings.
+2. **The mood of each phase:** try the shader in the real game, then decide which moods to keep.
+3. **Lights** in the town. Test the speed in the browser early.
+4. **Proximity voice** (`VOICE-00` to `VOICE-13`). Until then, people talk in a call of their own.
+5. **Journal:** a notebook for each player, filled in with what they were told, true or not. Everyone can
+   edit their own, so it never proves anything.
+
+Voice and the journal come after the town. Whether voice goes before the mood and the lights isn't decided.
+
+## Whenever there's time
+
+- [ ] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12). Try five first: Empath, Butler, Imp, raised
+      hand, poisoned. Words are used until then
+- [ ] Look at the five open Dependabot pull requests, which update the tools CI uses
+- [ ] Use the same fixed `gdtoolkit` version in CI and on our own computers
+- [ ] Protect `develop` and `main`, so only green pull requests can be merged
+
+## Later, or maybe
+
+- The town, with a slowly moving camera, behind the main menu. Needs the town first
+- The relay, for people whose router blocks direct connections. It needs billing set up at Cloudflare
+- A version for phones
+- Reporting bugs from inside the game
+
+What v1 leaves out on purpose is in [requirements.md](requirements.md), section 6.
+
+## Decided, so we don't discuss it again
+
+- Builds are only shared with friends for now.
+- The picture only grows in whole steps, so black borders in a large window are intended.
+- No AI-made art in the game.
+- The Butler's vote isn't enforced. They only get a reminder.
+
+## Done
+
+| Version | What it brought |
+| --- | --- |
+| 0.1.1 | Online rooms on Windows, Linux and the web, the lobby, seats, roles and settings |
+| Before that | All 22 Trouble Brewing roles and the rules of a whole game |
