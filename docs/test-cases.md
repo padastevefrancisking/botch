@@ -754,6 +754,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-12 | NET-07 | Clients look for each other | They only reach the host | Pass |
 | IT-ROOM-13 | ST-02 | Set a phase's length in the lobby, then play twice | Only the Storyteller may; both games use it, a new room doesn't | Pass |
 | IT-ROOM-14 | ST-02, NET-08 | The host leaves after lengths were set | The new host's game uses them | Pass |
+| IT-ROOM-15 | LOB-06 | Ask for random roles with 4 players, then with 5 | Refused, and nobody has a role; then the game can start | Pass |
 
 ### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
 
@@ -1436,6 +1437,7 @@ what isn't built, same setup.
 | D-27 | `ViewSender._vote` | Resolved: the votes shown during a vote included players who had left, although their hands aren't counted. | IT-VIEW-22 |
 | D-28 | `History.add` | Resolved: if the Imp left while the game was being prepared, the Storyteller was asked to allow an ending that had already happened. | IT-VIEW-19 |
 | D-29 | `Requests._raise_hand` | Resolved: a hand raised or lowered as a vote closed could count in the next one. | IT-REQ-20, IT-DAY-UI-20 |
+| D-30 | `Requests._random_roles` | Resolved: asking for random roles with fewer than 5 players did nothing, but wasn't refused. | IT-ROOM-15 |
 
 ### Observations
 

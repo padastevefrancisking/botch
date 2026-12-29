@@ -300,7 +300,11 @@ func _shuffle_roles(_sender: Member, _data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
+## Refused while there are too few players for a game.
 func _random_roles(_sender: Member, _data: Dictionary) -> StringName:
+	if _room.game_setup.seats.size() < RoomLimits.MIN_PLAYERS:
+		return RefuseReasons.NOT_NOW
+
 	_room.game_setup.randomize_roles(RoleDef.load_all())
 	return RefuseReasons.NONE
 
