@@ -30,7 +30,7 @@ func show_player(
 	figure.is_dead = not player["alive"]
 	name_label.modulate.a = DEAD_ALPHA if figure.is_dead else 1.0
 
-	_show_role(page.get("role_id", player["role"]), page.get("believed_id", &""))
+	_show_role(player, page)
 	marks = new_marks
 	note_label.text = PlayerMarks.note(marks)
 	note_label.visible = note_label.text != ""
@@ -57,8 +57,12 @@ func _show_name(text: String) -> void:
 	name_label.custom_minimum_size.x = minf(ceilf(width), NAME_WIDTH)
 
 
-## [param believed_id] differs only for the Drunk.
-func _show_role(role_id: StringName, believed_id: StringName) -> void:
+## After the game, the role they started with, even if they changed (ST-15). Until then, their page
+## says what they are now. What they believe differs only for the Drunk.
+func _show_role(player: Dictionary, page: Dictionary) -> void:
+	var now: StringName = page.get("role_id", &"")
+	var believed_id: StringName = page.get("believed_id", &"")
+	var role_id: StringName = player["role"] if player["role"] != &"" else now
 	role_label.visible = role_id != &""
 	role_label.text = ""
 	if role_id == &"":
@@ -67,5 +71,5 @@ func _show_role(role_id: StringName, believed_id: StringName) -> void:
 	var role := RoleDef.load_by_id(role_id)
 	role_label.text = role.display_name
 	role_label.theme_type_variation = &"Error" if Teams.is_evil(role.team) else &"Notice"
-	if believed_id != &"" and believed_id != role_id:
+	if believed_id != now:
 		role_label.text += " (%s)" % RoleDef.load_by_id(believed_id).display_name

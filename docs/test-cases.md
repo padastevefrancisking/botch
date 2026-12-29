@@ -933,7 +933,7 @@ IT-DUSK-06 is in `test_views.gd`.
 | IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pass |
 | IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
 | IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
-| IT-END-09 | ST-15 | Reveal a Scarlet Woman who became the Imp | The role they started with, in the list and in the log | Pending (D-13) |
+| IT-END-09 | ST-15 | Reveal a Scarlet Woman who became the Imp | The role they started with, in the list and in the log | Pass |
 
 ### 2.50 Main menu and lobby (`Main`): `test/integration/test_lobby_screen.gd`
 
@@ -1053,6 +1053,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TABLE-10 | PLAY-01, PLAY-02 | Every mix of marks and statuses; a hand goes up and down | One note at most, the most important one; every status for the Storyteller | Pass |
 | IT-TABLE-11 | PLAY-01 | Someone is executed; every character when dead | They turn grey and lie down; every character has a picture for it | Pass |
 | IT-TABLE-12 | PLAY-01 | Someone leaves after the game | "Left the game", not "reconnecting" | Pass |
+| IT-TABLE-13 | ST-15 | A Poisoner became the Imp; every role revealed | "Poisoner", for the Storyteller too, who saw "Imp" during the game | Pass |
 | IT-CARD-01 | PLAY-04, LOB-07 | Before the start, at the start, hidden, and opened again | Only opens by itself at the start | Pass |
 | IT-CARD-02 | PLAY-04 | The Imp dies by their own hand | The new Imp sees the card again | Pass |
 | IT-CARD-03 | PLAY-04, RULE-08 | The Drunk's card | The role they think they have | Pass |
@@ -1400,7 +1401,7 @@ what isn't built, same setup.
 | D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own function, `wakes()`. | IT-NIGHT-01, IT-ACT-02 |
 | D-11 | `NightOrder.wake_list` | Resolved: a living Ravenkeeper woke every night, because every living player with a place in the night order did. `wakes()` now lets a role stay asleep. | IT-NIGHT-05, IT-NIGHT-10 |
 | D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
-| D-13 | `GameManager.reveal_role`, `ViewSender._player_view` | Open: a player who became the Imp is revealed as the Imp, not as the role they started with (ST-15). `change_role` replaces `role`, and nothing keeps the first one. Once everyone is revealed, `PlayerToken` shows the role from the Grimoire instead, so check that too. | IT-END-09 |
+| D-13 | `GameManager.reveal_role`, `ViewSender`, `PlayerToken` | Resolved: a player who became the Imp was revealed as the Imp, not as the role they started with (ST-15). `PlayerState` now keeps `starting_role`. | IT-END-09, IT-TABLE-13 |
 
 ### Observations
 

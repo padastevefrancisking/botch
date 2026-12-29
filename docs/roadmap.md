@@ -47,7 +47,7 @@ Before friends get 0.2.0:
 
 - [ ] `src/net`: who may see what
 - [ ] A night pick, from the player to the Storyteller and back
-- [ ] Fix: reveal the role each player started with, not the one they changed into (`D-13`, `IT-END-09` in
+- [x] Fix: reveal the role each player started with, not the one they changed into (`D-13`, `IT-END-09` in
       [test-cases.md](test-cases.md))
 
 Before the town:

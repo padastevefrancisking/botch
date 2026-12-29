@@ -136,7 +136,7 @@ func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:
 		"alive": player.alive if sees_everything else _looks_alive(player),
 		"departed": player.departed,
 		"has_ghost_vote": player.has_ghost_vote,
-		"role": player.role.id if GameManager.revealed.has(player) else &"",
+		"role": player.starting_role.id if GameManager.revealed.has(player) else &"",
 	}
 
 
