@@ -769,10 +769,10 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-09 | NET-04 | The same nomination sent twice | Counts once | Pass |
 | IT-REQ-10 | NET-04 | A hand raised as the vote closes | Whatever reaches the host first counts | Pass |
 | IT-REQ-11 | NET-04 | Someone the host never let in sends a request | Ignored | Pass |
-| IT-REQ-12 | ST-05 | Pause, extend and restart the timer | The timer follows | Pass |
+| IT-REQ-12 | ST-05 | Pause, add time and restart the timer | The timer follows | Pass |
 | IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
 | IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
-| IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, extend and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
+| IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, change and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
 
@@ -792,7 +792,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Pass |
 | IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Pass |
 | IT-VIEW-14 | NET-07 | Someone is awake | Only they and the Storyteller know; they see who they may pick | Pass |
-| IT-VIEW-15 | ST-02, ST-05 | The timer is extended or paused | Everyone's countdown follows | Pass |
+| IT-VIEW-15 | ST-02, ST-05 | Time is added, or the timer is paused | Everyone's countdown follows | Pass |
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 | IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
 
@@ -1114,6 +1114,16 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-14 | PLAY-01 | A day with 15 players, and every button of the Storyteller | Everything fits in 640 x 360, and nothing covers a player | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
+
+### 2.60 The Storyteller's tools (`Requests`, `ViewSender`, `Room`): `test/integration/test_storyteller_tools.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-TOOL-01 | ST-05 | Less and more time: far too much, almost up, paused, already up | At least 5 seconds and at most an hour stay; less time never adds any; stays paused; only more is possible once time is up | Pass |
+| IT-TOOL-02 | ST-05, NET-04 | Times that make no sense | Refused | Pass |
+| IT-TOOL-03 | ST-01, NET-07 | Write, change and clear a note, then show every role; nonsense, a very long one, and a player who tries | Nothing sent to anyone else ever has it, nor does the log; refused; cut off | Pass |
+| IT-TOOL-04 | ST-01, ST-13, NET-13, NET-08 | Undo, the Storyteller returns, a second game, a new host | Kept; kept; gone; gone | Pass |
+| IT-TOOL-05 | ST-07, ST-13 | Announce by day, before the first night and while an action waits, then undo; nonsense, and a player who tries | Everyone hears it; undo takes back the step before it; refused | Pass |
 
 ---
 

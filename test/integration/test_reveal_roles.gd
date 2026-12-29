@@ -101,9 +101,13 @@ func test_it_end_04_st_15_st_10_everyone() -> void:
 	var everything := GameManager.game_log.entries.map(
 		func(e: LogEntry) -> Dictionary: return e.to_view()
 	)
+	# The Storyteller's notes are the only thing that stays private (ST-01)
+	var pages := _table.view(HOST).grimoire().duplicate(true)
+	for page: Dictionary in pages:
+		page.erase("note")
 	for side: int in [IMP, DRUNK]:
 		assert_false(_roles(side).has(&""))
-		assert_eq(_table.view(side).grimoire(), _table.view(HOST).grimoire())
+		assert_eq(_table.view(side).grimoire(), pages)
 		assert_eq(
 			_table.view(side).log_entries.map(func(e: LogEntry) -> Dictionary: return e.to_view()),
 			everything

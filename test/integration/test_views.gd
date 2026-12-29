@@ -314,7 +314,7 @@ func test_it_view_15_st_02_timer() -> void:
 	await _start()
 	await _table.next_phase(Phases.TALKS)
 	assert_almost_eq(_table.view(MONK).time_left(), 300.0, 5.0)
-	await _table.send(HOST, RequestKinds.EXTEND_TIMER, {"seconds": 60})
+	await _table.send(HOST, RequestKinds.CHANGE_TIMER, {"seconds": 60})
 	assert_almost_eq(_table.view(MONK).time_left(), 360.0, 5.0)
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": true})
 	var left := _table.view(MONK).time_left()

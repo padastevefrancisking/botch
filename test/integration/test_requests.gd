@@ -90,7 +90,7 @@ func test_it_req_04_net_04_players_cannot_do_the_storytellers_work() -> void:
 		RequestKinds.WAKE_NEXT: {},
 		RequestKinds.GIVE_INFO: {},
 		RequestKinds.PAUSE_TIMER: {"is_paused": true},
-		RequestKinds.EXTEND_TIMER: {"seconds": 10},
+		RequestKinds.CHANGE_TIMER: {"seconds": 10},
 		RequestKinds.RESTART_TIMER: {},
 		RequestKinds.SET_PHASE_SECONDS: {"phase": Phases.TALKS, "seconds": 60},
 		RequestKinds.DECLARE_WINNER: {"winner": Winners.EVIL},
@@ -153,9 +153,9 @@ func test_it_req_08_net_04_nonsense() -> void:
 	assert_eq(await _table.send(MONK, &"REQUEST_WIN"), BAD_REQUEST)
 	assert_eq(await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": 1}), BAD_REQUEST)
 	assert_eq(await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": &""}), BAD_REQUEST)
-	for seconds: Variant in [-5, 0, NAN, INF, 1e9, "10"]:
+	for seconds: Variant in [0, NAN, INF, 1e9, "10"]:
 		var data := {"seconds": seconds}
-		assert_eq(await _table.send(HOST, RequestKinds.EXTEND_TIMER, data), BAD_REQUEST)
+		assert_eq(await _table.send(HOST, RequestKinds.CHANGE_TIMER, data), BAD_REQUEST)
 
 	# Straight to the host, past what request() allows
 	for message: Array in [[7, {}], [RequestKinds.NOMINATE, "x"], [null, null]]:
@@ -211,7 +211,7 @@ func test_it_req_12_st_05_timer() -> void:
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": true})
 	assert_true(GameManager.timer.paused)
 	var before := GameManager.timer.time_left
-	await _table.send(HOST, RequestKinds.EXTEND_TIMER, {"seconds": 60})
+	await _table.send(HOST, RequestKinds.CHANGE_TIMER, {"seconds": 60})
 	assert_almost_eq(GameManager.timer.time_left, before + 60.0, 0.5)
 	await _table.send(HOST, RequestKinds.RESTART_TIMER)
 	assert_false(GameManager.timer.paused)
@@ -232,7 +232,7 @@ func test_it_timer_01_rule_13_only_some_phases_have_one() -> void:
 		assert_eq(_table.view(MONK).time_left(), 0.0, phase)
 		assert_true(GameManager.timer.is_stopped(), phase)
 		for kind: StringName in [
-			RequestKinds.EXTEND_TIMER, RequestKinds.RESTART_TIMER, RequestKinds.PAUSE_TIMER
+			RequestKinds.CHANGE_TIMER, RequestKinds.RESTART_TIMER, RequestKinds.PAUSE_TIMER
 		]:
 			var data := {"seconds": 10, "is_paused": true}
 			assert_eq(await _table.send(HOST, kind, data), NOT_NOW, phase + kind)

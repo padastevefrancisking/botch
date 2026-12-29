@@ -69,9 +69,7 @@ func state_for(member: Member) -> Dictionary:
 	if Phases.is_day(GameManager.phase):
 		state["day"] = GameManager.day.to_view()
 	if _sees_everything(member):
-		state["grimoire"] = GameManager.players.map(
-			func(p: PlayerState) -> Dictionary: return GrimoireEntry.new(p).to_view()
-		)
+		state["grimoire"] = GameManager.players.map(_page.bind(_is_storyteller(member)))
 
 	if _is_storyteller(member):
 		state["undo"] = _history.next_undo()
@@ -121,6 +119,14 @@ func _setup_for(member: Member) -> Dictionary:
 		if seat.role != null:
 			roles[seat.player_id] = seat.role.id
 	return {"setup_roles": roles}
+
+
+## A page of the Grimoire. The notes on it are only for the Storyteller, even after the game.
+func _page(player: PlayerState, has_note: bool) -> Dictionary:
+	var page := GrimoireEntry.new(player).to_view()
+	if has_note:
+		page["note"] = _room.notes.get(player.id, "")
+	return page
 
 
 func _player_view(player: PlayerState, sees_everything: bool) -> Dictionary:

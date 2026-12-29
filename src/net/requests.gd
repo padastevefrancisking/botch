@@ -7,7 +7,8 @@ extends RefCounted
 ## The host removed [param member] from the room.
 signal member_removed(member: Member)
 
-const MAX_EXTRA_SECONDS := 600.0
+## How much time can be added or taken away at once.
+const MAX_CHANGE_SECONDS := 600.0
 
 
 class Rule:
@@ -68,7 +69,7 @@ func _init(room: Room) -> void:
 	_action(RequestKinds.WAKE_NEXT, _is_storyteller, _wake_next)
 	_action(RequestKinds.GIVE_INFO, _is_storyteller, _give_info)
 	_in_game(RequestKinds.PAUSE_TIMER, _is_storyteller, _pause_timer)
-	_in_game(RequestKinds.EXTEND_TIMER, _is_storyteller, _extend_timer)
+	_in_game(RequestKinds.CHANGE_TIMER, _is_storyteller, _change_timer)
 	_in_game(RequestKinds.RESTART_TIMER, _is_storyteller, _restart_timer)
 	_action(RequestKinds.DECLARE_WINNER, _is_storyteller, _declare_winner)
 	_in_game(RequestKinds.CONFIRM, _is_storyteller, _confirm)
@@ -76,6 +77,8 @@ func _init(room: Room) -> void:
 	_in_game(RequestKinds.UNDO, _is_storyteller, _undo)
 	_in_game(RequestKinds.REVEAL_ROLES, _is_storyteller, _reveal_roles)
 	_in_game(RequestKinds.MARK_GONE, _is_storyteller, _mark_gone)
+	_in_game(RequestKinds.SET_NOTE, _is_storyteller, _set_note)
+	_action(RequestKinds.ANNOUNCE, _is_storyteller, _announce)
 
 	_in_game(RequestKinds.BACK_TO_LOBBY, _is_host, _back_to_lobby)
 
@@ -447,18 +450,21 @@ func _pause_timer(_sender: Member, data: Dictionary) -> StringName:
 	return RefuseReasons.NONE
 
 
-## Needs "seconds", up to [constant MAX_EXTRA_SECONDS].
-func _extend_timer(_sender: Member, data: Dictionary) -> StringName:
+## Needs "seconds", up to [constant MAX_CHANGE_SECONDS]. Below 0, it takes time away.
+func _change_timer(_sender: Member, data: Dictionary) -> StringName:
 	var seconds: Variant = data.get("seconds")
 	if not (seconds is float or seconds is int):
 		return RefuseReasons.BAD_REQUEST
 	# Written this way round so that NAN is refused too
-	if not (seconds > 0 and seconds <= MAX_EXTRA_SECONDS):
+	if seconds == 0 or not absf(seconds) <= MAX_CHANGE_SECONDS:
 		return RefuseReasons.BAD_REQUEST
 	if not GameManager.timer.has_timer():
 		return RefuseReasons.NOT_NOW
+	# Time is already up
+	if seconds < 0 and GameManager.timer.is_stopped():
+		return RefuseReasons.NOT_NOW
 
-	GameManager.timer.extend(seconds)
+	GameManager.timer.change(seconds)
 	return RefuseReasons.NONE
 
 
@@ -508,6 +514,28 @@ func _mark_gone(_sender: Member, data: Dictionary) -> StringName:
 		return RefuseReasons.NOT_NOW
 
 	leave(member)
+	return RefuseReasons.NONE
+
+
+## Needs "player" and "text", which replaces what it said before. Kept in the room, because undo
+## plays the game again without them.
+func _set_note(_sender: Member, data: Dictionary) -> StringName:
+	var player := GameManager.player_by_id(_id(data, "player"))
+	if player == null or not _is_text(data.get("text")):
+		return RefuseReasons.BAD_REQUEST
+
+	var text := String(data["text"]).strip_escapes().strip_edges()
+	_room.notes[player.id] = text.left(RoomLimits.NOTE_LENGTH)
+	return RefuseReasons.NONE
+
+
+## Needs "announcement", an [Announcements] id. Undo leaves it alone, as everyone has heard it.
+func _announce(_player: PlayerState, data: Dictionary) -> StringName:
+	var kind := _id(data, "announcement")
+	if not Announcements.ALL.has(kind):
+		return RefuseReasons.BAD_REQUEST
+
+	GameManager.announce(kind)
 	return RefuseReasons.NONE
 
 
