@@ -7,6 +7,7 @@ extends RefCounted
 
 ## What one person has been sent so far.
 class Sent:
+	var room := {}
 	var was_log_sent := false
 	var state := {}
 	var entries: Array[LogEntry] = []
@@ -48,6 +49,18 @@ func news_for(member: Member) -> Array[Dictionary]:
 	return out
 
 
+## The room for [method Room.load_view], or empty if [param member] already has it like this.
+## Sending it anyway would tell someone asleep that something happened.
+func room_news_for(member: Member) -> Dictionary:
+	# A copy, or it would change along with the room and always look the same
+	var view := _room.to_view().duplicate(true)
+	var sent := _sent_to(member)
+	if view == sent.room:
+		return {}
+	sent.room = view
+	return view
+
+
 ## Forgets what [param member] was sent, so they get everything again.
 func forget(member: Member) -> void:
 	_sent.erase(member.id)
@@ -79,8 +92,9 @@ func state_for(member: Member) -> Dictionary:
 			state["to_wake"] = PlayerState.ids(GameManager.night.still_to_wake())
 
 	var player := GameManager.player_by_id(member.id) if _is_playing(member) else null
-	# While the Storyteller prepares, the Drunk's card would still say that they're the Drunk
-	if player != null and GameManager.phase != Phases.SETUP:
+	# Until the first night, the Drunk's card would still say that they're the Drunk. The game can
+	# also end before that
+	if player != null and GameManager.night_number > 0:
 		state["role"] = player.shown_role.id
 
 	# Only for whoever is awake and the Storyteller. The others don't learn that someone is

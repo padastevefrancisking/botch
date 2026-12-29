@@ -62,7 +62,9 @@ func start(game_setup: GameSetup, phase_seconds: Dictionary[StringName, float]) 
 ## [RefuseReasons] id.
 func add(action: GameAction) -> StringName:
 	if _waiting != null and action.is_step() and not _is_asleep(action.player_id):
-		return RefuseReasons.WAITING
+		# Players may not know that the Storyteller's own step is waiting, see [method waiting]
+		var is_secret := action.is_by_player() and not _waiting.is_by_player()
+		return RefuseReasons.NOT_NOW if is_secret else RefuseReasons.WAITING
 
 	var reason := _try(action)
 	if _waiting != null and action.kind == GameAction.DEPART:

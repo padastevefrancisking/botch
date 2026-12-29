@@ -345,6 +345,38 @@ func test_it_dusk_06_rule_16_nobody_is_on_the_block() -> void:
 	assert_false(_is_alive(2, 5))
 
 
+func test_it_view_18_net_07_sleepers_are_not_sent_the_room_again() -> void:
+	await _start()
+	var messages := [0]
+	_table.sides[MONK].room_changed.connect(func() -> void: messages[0] += 1)
+	await _table.play_night({POISONER: [EMPATH]})
+	assert_eq(messages[0], 0, "nothing in the room changed")
+
+	# But every real change arrives
+	await _table.drop(SLAYER)
+	assert_eq(messages[0], 1)
+	for seconds: float in [60.0, 90.0]:
+		var data := {"phase": Phases.TALKS, "seconds": seconds}
+		await _table.send(HOST, RequestKinds.SET_PHASE_SECONDS, data)
+		assert_eq(_table.sides[MONK].room.phase_seconds[Phases.TALKS], seconds)
+	assert_eq(messages[0], 3)
+
+
+func test_it_view_19_rule_08_the_game_ends_before_the_first_night() -> void:
+	const DRUNK := 3
+	var role_ids := [Roles.IMP, Roles.POISONER, Roles.DRUNK, Roles.MONK, Roles.CHEF, Roles.SLAYER]
+	await _table.open(role_ids.size())
+	await _table.start_game(role_ids, false)
+	assert_false(_table.view(HOST).question().is_empty(), "which role the Drunk believes in")
+	_table.sides[IMP].leave_room()
+	await _table.until(func() -> bool: return GameManager.winner != Winners.NONE)
+	await _table.settle()
+
+	assert_eq(_table.view(DRUNK).winner(), Winners.GOOD)
+	assert_eq(_table.view(DRUNK).role_id(), &"")
+	assert_false(var_to_str(_table.seen[DRUNK]).contains("DRUNK"))
+
+
 func test_it_view_21_net_11_an_empty_log_is_sent_too() -> void:
 	# Whoever returns may still have the log of the game before this one
 	var role_ids := [Roles.IMP, Roles.POISONER, Roles.DRUNK, Roles.MONK, Roles.CHEF, Roles.SLAYER]

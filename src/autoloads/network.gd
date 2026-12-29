@@ -256,7 +256,9 @@ func _update_everyone() -> void:
 		elif m.peer_id == HOST_PEER:
 			_views.news_for(m).map(_take_news)
 		else:
-			_receive_room.rpc_id(m.peer_id, m.id, room.to_view())
+			var room_news := _views.room_news_for(m)
+			if not room_news.is_empty():
+				_receive_room.rpc_id(m.peer_id, m.id, room_news)
 			for news in _views.news_for(m):
 				_receive_news.rpc_id(m.peer_id, news)
 
