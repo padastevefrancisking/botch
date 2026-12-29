@@ -72,7 +72,9 @@ func add(action: GameAction) -> StringName:
 		var waiting := _waiting
 		_waiting = null
 		waiting.answers.clear()
-		_try(waiting)
+		# Nothing is left to ask if that ended the game, not even while it was being prepared
+		if GameManager.winner == Winners.NONE:
+			_try(waiting)
 	return reason
 
 

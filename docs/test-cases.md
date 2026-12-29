@@ -802,7 +802,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 | IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
 | IT-VIEW-18 | NET-07 | Count the room messages a sleeping player gets during a night, then change something | None; then one for each change | Pass |
-| IT-VIEW-19 | RULE-08 | The Imp leaves while the Storyteller still prepares the Drunk | Good wins; the Drunk is never sent "Drunk" | Pass |
+| IT-VIEW-19 | RULE-08 | The Imp leaves while the Storyteller still prepares the Drunk | Good wins; the Drunk is never sent "Drunk"; the Storyteller is asked nothing more | Pass |
 | IT-VIEW-20 | RULE-26 | The Virgin's ability takes the execution while someone is on the block | Nobody is shown on the block anymore, before dusk too | Pass |
 | IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
 | IT-VIEW-22 | RULE-40, RULE-27 | A voter drops with their hand up, then is marked as gone | The hand stays up, then goes; everyone sees as many votes as are counted | Pass |
@@ -1432,6 +1432,7 @@ what isn't built, same setup.
 | D-25 | `ViewSender._log_news` | Resolved: an empty log was never sent, so someone who returned in a new game could still read the log of the last one. | IT-VIEW-21 |
 | D-26 | `GameManager.depart` | Resolved: someone who was marked as gone while awake stayed awake, and choosing for them was always refused. | IT-ASK-36 |
 | D-27 | `ViewSender._vote` | Resolved: the votes shown during a vote included players who had left, although their hands aren't counted. | IT-VIEW-22 |
+| D-28 | `History.add` | Resolved: if the Imp left while the game was being prepared, the Storyteller was asked to allow an ending that had already happened. | IT-VIEW-19 |
 
 ### Observations
 

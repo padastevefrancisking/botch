@@ -375,6 +375,8 @@ func test_it_view_19_rule_08_the_game_ends_before_the_first_night() -> void:
 	assert_eq(_table.view(DRUNK).winner(), Winners.GOOD)
 	assert_eq(_table.view(DRUNK).role_id(), &"")
 	assert_false(var_to_str(_table.seen[DRUNK]).contains("DRUNK"))
+	assert_eq(_table.view(HOST).question(), {}, "there is nothing left to allow")
+	assert_eq(await _table.send(HOST, RequestKinds.REVEAL_ROLES), RefuseReasons.NONE)
 
 
 func test_it_view_20_rule_26_nobody_is_on_the_block_after_the_virgin() -> void:
