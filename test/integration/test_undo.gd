@@ -159,7 +159,7 @@ func test_it_undo_04_st_13_abilities_that_work_once() -> void:
 func test_it_undo_05_st_13_phase_change_keeps_its_time() -> void:
 	await _start()
 	await _table.next_phase(Phases.DISCUSSION)
-	await _table.send(HOST, RequestKinds.EXTEND_TIMER, {"seconds": 400})
+	await _table.send(HOST, RequestKinds.CHANGE_TIMER, {"seconds": 400})
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": true})
 	var left := _table.view(MONK).time_left()
 	await _table.send(HOST, RequestKinds.NEXT_PHASE)
@@ -425,7 +425,7 @@ func test_it_undo_17_st_13_st_05_timer_is_left_alone() -> void:
 	await _start()
 	await _table.next_phase(Phases.TALKS)
 	await _table.act(EMPATH, RequestKinds.CLAIM, _target(IMP))
-	await _table.send(HOST, RequestKinds.EXTEND_TIMER, {"seconds": 100})
+	await _table.send(HOST, RequestKinds.CHANGE_TIMER, {"seconds": 100})
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": true})
 	var left := _table.view(MONK).time_left()
 	await _undo()

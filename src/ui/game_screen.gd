@@ -23,7 +23,17 @@ extends Control
 @export var lobby_button: Button
 ## Turns the role card around.
 @export var role_button: Button
-@export var leave_button: Button
+## Everyone's log and the way out.
+@export var log_button: Button
+@export var log_panel: LogPanel
+@export var menu_button: Button
+@export var menu: GameMenu
+@export var sounds: GameSounds
+## Names what it takes back. Only for the Storyteller, like the next two.
+@export var undo_button: Button
+@export var tools_button: Button
+@export var tools: StorytellerTools
+@export var phase_lengths: PhaseLengths
 @export var card: RoleCard
 @export var confirm: ConfirmPanel
 
@@ -33,38 +43,74 @@ var table: PlayerTable
 var _network: Main.NetworkScript
 ## The role on the card, or empty before we have one.
 var _role_id: StringName
-## We were awake, or there was a vote.
+## We had to choose, or could vote.
 var _was_needed := false
+## The number of the last question we were asked, as the Storyteller.
+var _asked := 0
+## What stood in the middle last: who won, or that we wait for the Storyteller.
+var _news := ""
 
 
 func setup(network: Main.NetworkScript) -> void:
 	_network = network
+	phase_bar.wanted.connect(_network.request)
 	player_panel.setup(list)
 	player_panel.chosen.connect(_on_chosen)
 	player_panel.wanted.connect(_network.request)
-	player_panel.wanted_if_sure.connect(_on_wanted_if_sure)
+	player_panel.wanted_if_sure.connect(_on_player_wanted_if_sure)
 	storyteller_panel.setup(circle)
 	storyteller_panel.wanted.connect(_network.request)
 	storyteller_panel.wanted_if_sure.connect(_on_wanted_if_sure)
+	storyteller_panel.skip_wanted.connect(_on_skip_wanted)
+	tools.wanted.connect(_network.request)
+	tools.wanted_if_sure.connect(_on_wanted_if_sure)
+	tools.lengths_button.pressed.connect(_on_lengths)
+	phase_lengths.length_chosen.connect(_on_length_chosen)
+	tools_button.pressed.connect(tools.open)
+	undo_button.pressed.connect(_on_undo)
 	card.visibility_changed.connect(func() -> void: middle.visible = not card.visible)
 	lobby_button.pressed.connect(_on_lobby)
 	role_button.pressed.connect(_on_role)
-	leave_button.pressed.connect(_on_leave)
+	log_button.pressed.connect(log_panel.open)
+	menu_button.pressed.connect(menu.open)
+	menu.leave_button.pressed.connect(_on_leave)
+	visibility_changed.connect(_on_visibility_changed)
+
+
+## Escape closes what is open first, and only then opens the menu. The panels over the game do that
+## themselves.
+func _unhandled_input(event: InputEvent) -> void:
+	var is_in_room := _network.my_id != &""
+	if is_in_room and is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if card.visible:
+			card.hide()
+		else:
+			menu.open()
 
 
 func open() -> void:
 	_role_id = &""
 	_was_needed = false
+	_asked = 0
+	_news = ""
 	player_panel.open()
 	card.hide()
 	confirm.hide()
+	tools.hide()
+	phase_lengths.hide()
+	log_panel.clear()
+	menu.hide()
+	sounds.clear()
 
 
 func refresh() -> void:
 	var view := _network.view
-	phase_bar.update(view)
+	phase_bar.update(view, _is_storyteller())
 	show_table(_is_storyteller())
 	table.update(view, _network.room, _network.my_id)
+	log_panel.update(view, _network.my_id)
+	sounds.update(view, _network.my_id)
 	_refresh_role(view.role_id())
 	_refresh_panels(view)
 	status_label.text = _status()
@@ -76,6 +122,11 @@ func refresh() -> void:
 	if is_waiting:
 		message.text = "The Storyteller lost their connection. Waiting for them to return."
 	message.visible = message.text != ""
+	# The card would cover it
+	var news := message.text + result_label.text
+	if news != "" and news != _news:
+		card.hide()
+	_news = news
 	status_label.visible = status_label.text != ""
 	lobby_button.visible = _network.is_host() and (is_waiting or view.winner() != Winners.NONE)
 	lobby_button.text = "End the game" if is_waiting else "Back to the lobby"
@@ -101,6 +152,7 @@ func _refresh_role(role_id: StringName) -> void:
 		card.hide()
 	elif role_id != _role_id:
 		_role_id = role_id
+		log_panel.hide()
 		card.open(RoleDef.load_by_id(role_id))
 
 
@@ -111,16 +163,30 @@ func _is_storyteller() -> bool:
 func _refresh_panels(view: GameView) -> void:
 	storyteller_panel.visible = _is_storyteller()
 	player_panel.visible = not _is_storyteller()
+	undo_button.visible = _is_storyteller()
+	tools_button.visible = _is_storyteller()
 	if _is_storyteller():
+		var asked: int = view.question().get("number", 0)
+		if asked != 0 and asked != _asked:
+			_asked = asked
+			log_panel.hide()
 		storyteller_panel.update(view, _network.room)
+		tools.update(view)
+		phase_lengths.update(_network.room.phase_seconds, true)
+		var undoing := UndoWording.of(view.undo(), view)
+		undo_button.disabled = undoing == ""
+		undo_button.text = "Undo" if undoing == "" else "Undo: %s" % undoing
 		return
 
-	# The card would cover what they have to do now
-	var is_needed := not view.awake().is_empty() or view.phase() == Phases.VOTING
+	player_panel.update(view, _network.my_id)
+	confirm.refresh()
+	# The card or the log would cover what they have to do now
+	var is_choosing := not view.awake().is_empty() and view.waiting().is_empty()
+	var is_needed := is_choosing or player_panel.actions.can(RequestKinds.RAISE_HAND)
 	if is_needed and not _was_needed:
 		card.hide()
+		log_panel.hide()
 	_was_needed = is_needed
-	player_panel.update(view, _network.my_id)
 
 
 func _status() -> String:
@@ -134,11 +200,52 @@ func _status() -> String:
 func _on_chosen(targets: Array[StringName]) -> void:
 	var names := Wording.join(targets.map(Wording.player_name.bind(_network.view)))
 	var pick := _network.request.bind(RequestKinds.PICK, {"targets": targets})
-	confirm.ask("Choose %s?" % names, "Choose", pick)
+	confirm.ask("Choose %s?" % names, "Choose", pick, player_panel.has_choice)
+
+
+## The same as [method _on_wanted_if_sure], but only while we can still nominate or claim.
+func _on_player_wanted_if_sure(
+	question: String, yes: String, kind: StringName, data: Dictionary
+) -> void:
+	confirm.ask(question, yes, _network.request.bind(kind, data), player_panel.has_choice)
 
 
 func _on_wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary) -> void:
 	confirm.ask(question, yes, _network.request.bind(kind, data))
+
+
+func _on_skip_wanted(player: StringName) -> void:
+	var who := Wording.player_name(player, _network.view)
+	var skip := storyteller_panel.skip.bind(player)
+	confirm.ask("Let %s sleep without choosing?" % who, "Skip", skip)
+
+
+## Asks first if people can't forget it anymore (ST-14).
+func _on_undo() -> void:
+	var step := _network.view.undo()
+	if step["was_seen"]:
+		var text := "People have already seen this. Take back %s?"
+		var undoing := UndoWording.of(step, _network.view)
+		confirm.ask(text % undoing, "Take it back", _undo_if_still.bind(step))
+	else:
+		_network.request(RequestKinds.UNDO, {"number": step["number"]})
+
+
+## Something else may have happened while they were asked, and undo would take back that instead.
+func _undo_if_still(step: Dictionary) -> void:
+	if _network.view.undo() == step:
+		_network.request(RequestKinds.UNDO, {"number": step["number"]})
+	else:
+		show_refusal("Something else happened meanwhile, so nothing was taken back.")
+
+
+func _on_lengths() -> void:
+	tools.hide()
+	phase_lengths.open()
+
+
+func _on_length_chosen(phase: StringName, seconds: float) -> void:
+	_network.request(RequestKinds.SET_PHASE_SECONDS, {"phase": phase, "seconds": seconds})
 
 
 func _on_role() -> void:
@@ -156,6 +263,12 @@ func _on_lobby() -> void:
 		confirm.ask("Go back before every role is shown?", "Go back", back)
 	else:
 		back.call()
+
+
+## Time doesn't stop for a game we left.
+func _on_visibility_changed() -> void:
+	if not visible:
+		sounds.clear()
 
 
 func _on_leave() -> void:

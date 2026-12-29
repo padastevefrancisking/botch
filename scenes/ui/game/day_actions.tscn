@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/game/day_actions.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="2"]
 
 [node name="DayActions" type="VBoxContainer" node_paths=PackedStringArray("buttons", "nominate_button", "claim_button", "hand_button", "choosing", "hint", "choose_button", "cancel_button")]
 mouse_filter = 2
@@ -26,6 +27,7 @@ text = "Nominate"
 [node name="HandButton" type="Button" parent="Buttons"]
 layout_mode = 2
 text = "Raise hand"
+script = ExtResource("2")
 
 [node name="ClaimButton" type="Button" parent="Buttons"]
 layout_mode = 2

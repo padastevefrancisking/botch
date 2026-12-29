@@ -16,7 +16,7 @@ In development. A whole game can be played on screen, without a town to walk aro
 | Setup, phases, nights, nominations, voting, information, players leaving, win rules and game log | Done |
 | Networking | Done, and tried by friends on two different networks. Rooms go through the online [room service](server/room-service/README.md) |
 | Main menu and lobby | In progress: create or join a room, choose the Storyteller, the roles, the number and order of the seats, the phase lengths and your character, and start |
-| Game screens | In progress: a whole game from the first night to the end. Undo, the timer, notes and announcements for the Storyteller, and the log, come next |
+| Game screens | Done: a whole game from the first night to the end, with the Storyteller's tools, the log, sounds and a menu. Next, the players walk around a town |
 | Movement, voice | Not built |
 
 ## Docs

@@ -1,17 +1,15 @@
 class_name SettingsPanel
-extends Control
+extends Overlay
 
 ## Lets someone change their [Settings] over the current screen (MENU-02). Everything works and is
 ## saved at once, so there is no Save button.
 
-@export var panel: Control
 @export var music_slider: Slider
 @export var music_label: Label
 @export var sounds_slider: Slider
 @export var sounds_label: Label
 @export var full_screen_box: CheckBox
 @export var animations_box: CheckBox
-@export var back_button: Button
 
 var _settings: Settings
 
@@ -22,13 +20,6 @@ func setup(settings: Settings) -> void:
 	sounds_slider.value_changed.connect(_on_sounds_changed)
 	full_screen_box.toggled.connect(_on_full_screen_toggled)
 	animations_box.toggled.connect(_on_animations_toggled)
-	back_button.pressed.connect(hide)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		hide()
 
 
 func open() -> void:
@@ -37,9 +28,7 @@ func open() -> void:
 	full_screen_box.set_pressed_no_signal(_settings.is_full_screen)
 	animations_box.set_pressed_no_signal(_settings.has_fewer_animations)
 	_show_volumes()
-	show()
-	UiTween.appear(panel)
-	back_button.grab_focus()
+	super()
 
 
 func _show_volumes() -> void:

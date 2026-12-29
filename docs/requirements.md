@@ -85,15 +85,21 @@ everyone instead (`LOB-02`).
 | PLAY-09 | By day, everyone reads **what happened last** and what it takes to be executed: who died at night, how a vote ended, who will be executed if nothing changes. During a vote, the votes so far and how many are needed are always there. |
 | PLAY-10 | Players **nominate, raise or lower a hand, and claim to be the Slayer** with buttons that only show when the rules allow it. The host still checks. While choosing someone in the list, they can cancel. A nomination or claim that is sent back (`ST-12`) tells only whoever made it. |
 | PLAY-11 | During a vote, the **Butler** is reminded who their Master is. It never stops them from voting. |
-| PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), or to mark them as gone if their connection dropped (`NET-06`). The main button names who is about to be executed. |
+| PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), to mark them as gone if their connection dropped (`NET-06`), or to write a **note** about them (`ST-01`). The main button names who is about to be executed. |
 | PLAY-13 | When the game ends, everyone reads who won. The Storyteller then shows the roles, one player at a time or all at once (`ST-15`). The host takes everyone back to the lobby, and is asked first if some roles are still hidden. |
+| PLAY-14 | The Storyteller always sees an **undo** button that names what it takes back, such as "Undo: Ana's nomination" (`ST-13`). |
+| PLAY-15 | Next to the time, the Storyteller has buttons for **30 seconds less or more, pause and reset** (`ST-05`), only in a phase that has a timer. |
+| PLAY-16 | What the Storyteller **announces** (`ST-07`) stands at the top of everyone's screen until the next phase, or the next announcement. |
+| PLAY-17 | What the Storyteller needs only now and then is under **Tools**: announcements, the phase lengths (`ST-02`), and ending the game (`ST-09`). |
+| PLAY-18 | Everyone can open the **log** (`ST-10`) at any time: what everyone knows, and what they learned or chose themselves in another colour. The Storyteller also reads everything secret. Once every role is revealed, everyone reads all of it. It closes by itself when its reader has to do something. |
+| PLAY-19 | A quiet **sound** calls people to the screen: they are awake, a vote begins, time is up, an announcement, or the end of the game. At night, only whoever is awake hears anything. Returning to a game is quiet. |
 
 ### Main menu (MENU)
 
 | ID | Requirement |
 | --- | --- |
 | MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
-| MENU-02 | The settings can be opened from the main menu and the lobby: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. |
+| MENU-02 | The settings can be opened from the main menu, the lobby, and the **menu during a game**, which is also the way to leave it: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. Escape closes whatever is open, or opens the menu during a game. |
 | MENU-03 | The main menu has **credits**, which name everyone whose work the game uses and say that it is a fan game. |
 | MENU-04 | The main menu shows the game's version, so people can see that they have the same one. |
 
@@ -115,20 +121,20 @@ everyone instead (`LOB-02`).
 
 | ID | Requirement |
 | --- | --- |
-| ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. |
+| ST-01 | The Storyteller has a private **Grimoire**: every player's role, alignment, statuses (dead, poisoned, protected, Master, red herring, ability used), and a notes field per player. For the Drunk it shows both the real and the shown role. **Notes** are at most 60 letters, only ever sent to the Storyteller, and not in the log. Undo leaves them alone. They are gone when the game ends or the host changes. |
 | ST-11 | Whenever a player would learn something, the Grimoire first shows it to the Storyteller, starting from the true answer. They confirm it even when there is nothing to choose, so that a wait doesn't mean the player is poisoned or the Drunk. A false answer is only possible where the rules allow it (`RULE-61`). It also asks how the Recluse or the Spy registers, and says which ability and question it's for (`RULE-63`). |
 | ST-02 | Some phases have a **timer** (`RULE-13`), shown to everyone. The Storyteller can set how long each of those lasts, from 5 seconds to an hour, in the lobby or mid-game. In the lobby, everyone can look at the lengths. The current phase keeps its time until its timer is reset. The lengths stay for every game in the room. |
 | ST-03 | When the timer runs out, everyone sees "Time's up". The phase **does not change** until the Storyteller advances it (`RULE-13`). |
 | ST-04 | The Storyteller can advance the phase **at any time**, with or without the timer having run out. |
-| ST-05 | The Storyteller can pause, extend or reset the timer, in a phase that has one. |
+| ST-05 | The Storyteller can pause or reset the timer, and **add or take away time**, in a phase that has one. Taking time away leaves at least 5 seconds. Once time is up, more can still be added. |
 | ST-06 | At night, the Storyteller steps through the **night order** (`rules.md` §8). For each role it shows who to wake and what they may choose, and records the result. The player picks their own targets, from a list with the living first, then the dead. Someone who died tonight stays among the living until dawn (`RULE-12`). |
-| ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Empath) and make public announcements. |
+| ST-07 | The Storyteller can send private info to one player (e.g. "2" for the Empath) and make public announcements, chosen from a list of ready-made ones. Undo doesn't take those back, because everyone has heard them. |
 | ST-08 | The Storyteller opens and closes nominations, and the vote count is computed automatically (`RULE-24`, `RULE-25`). |
 | ST-09 | The Storyteller can end the game manually and choose the winner (`RULE-41`). |
 | ST-10 | Every Storyteller action is written to a **game log**, undone ones included. Everyone can read all of it after the game, once every role is revealed (`ST-15`). |
 | ST-12 | Every **night pick, nomination and claimed day ability** waits until the Storyteller confirms it, or sends it back. Everyone sees a waiting nomination or claim. Only the picker sees a waiting pick. If it raises a question, such as how the Recluse registers, answering that confirms it. One action waits at a time. If an action would end the game, the Storyteller is told who would win first. |
 | ST-16 | The Storyteller can **act for a player** who can't use the controls: pick for whoever is awake, nominate, claim a day ability, and raise or lower a hand. The same rules apply as if the player did it, and that player sees what was done for them. |
-| ST-13 | The Storyteller can **undo**, one step at a time, back to the start of the current night or day. Starting the night, or dawn, can itself be undone until something is done after it. Undo says what it takes back, and warns if people have already seen it. Leaving, hands and the timer aren't steps. Nothing can be undone once a role is revealed at the end (`ST-15`). By day, everyone is told that the Storyteller went back a step. At night, only the players it concerns notice. |
+| ST-13 | The Storyteller can **undo**, one step at a time, back to the start of the current night or day. Starting the night, or dawn, can itself be undone until something is done after it. Undo says what it takes back, and warns if people have already seen it. Leaving, hands, announcements, notes and the timer aren't steps. Nothing can be undone once a role is revealed at the end (`ST-15`). By day, everyone is told that the Storyteller went back a step. At night, only the players it concerns notice. |
 | ST-14 | The screens ask "Are you sure?" before sending a player's night pick, nomination or claim, and before the Storyteller acts for a player, ends the game, or undoes something people have seen. Confirming a player's action is one tap, with the true answer already selected. |
 | ST-15 | When the game ends, only the **winner** is announced. The Storyteller then reveals the roles, one player at a time in any order, or all at once. |
 

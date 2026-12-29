@@ -1,7 +1,7 @@
 class_name Messages
 extends RefCounted
 
-## What the screens say about a [RefuseReasons] or [StopReasons] id.
+## What the screens say about a [RefuseReasons], [StopReasons] or [Announcements] id.
 
 const REFUSED: Dictionary[StringName, String] = {
 	RefuseReasons.ROOM_NOT_FOUND: "There is no open room with that code.",
@@ -20,6 +20,19 @@ const STOPPED: Dictionary[StringName, String] = {
 	StopReasons.HOST_LEFT: "The game ended without a winner, because the host left.",
 	StopReasons.HOST_ENDED_IT: "The host ended the game without a winner.",
 }
+const ANNOUNCEMENTS: Dictionary[StringName, String] = {
+	Announcements.COME_BACK: "Come back to the square",
+	Announcements.NOMINATIONS_SOON: "Nominations open soon",
+	Announcements.LAST_CHANCE: "Last chance to nominate",
+	Announcements.QUIET: "Quiet, please",
+	Announcements.BREAK: "Short break",
+	Announcements.GO_HOME: "Time to go home",
+}
+
+
+## [param kind] is an [Announcements] id.
+static func announcement(kind: StringName) -> String:
+	return "Storyteller: %s" % ANNOUNCEMENTS[kind]
 
 
 ## What people call [param phase], a [Phases] id.

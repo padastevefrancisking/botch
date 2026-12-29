@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-DAY-UI, IT-END-UI: the day and the end, played with the buttons on each person's screen. Side
 ## 0 is the host and the Storyteller.
@@ -247,16 +248,19 @@ func test_it_day_ui_10_net_06_marking_someone_as_gone() -> void:
 	await _start([])
 	await _play.next_until(Phases.DUSK)
 	var teller := _play.teller()
-	assert_false(await _play.click(HOST, CHEF) and teller.person.visible, "nothing to do at dusk")
+	await _play.click(HOST, CHEF)
+	assert_eq(_play.seen_buttons(HOST), [], "nothing to do at dusk")
+	assert_false(teller.gone_button.visible)
+	await _play.click(HOST, CHEF)
 	await _table.drop(CHEF)
 	await _play.click(HOST, IMP)
-	assert_eq(teller.person_label.text, "P1 can't do anything now.")
+	assert_false(teller.gone_button.visible, "P1 is still here")
 	await _play.click(HOST, CHEF)
 	assert_true(await _play.press(teller.gone_button))
 	assert_false(GameManager.player_by_id(_play.id(CHEF)).departed, "it asks first")
 	await _play.sure(HOST)
 	assert_true(GameManager.player_by_id(_play.id(CHEF)).departed)
-	assert_false(teller.person.visible)
+	assert_false(teller.gone_button.visible)
 
 	# At night too, but a pick comes first
 	await _play.next()
@@ -370,7 +374,6 @@ func test_it_end_ui_01_st_15_showing_the_roles() -> void:
 	for side: int in [IMP, SPECTATOR]:
 		assert_eq(_role_text(side, POISONER), "Poisoner")
 		assert_eq(_role_text(side, IMP), "")
-	assert_eq(_play.teller().person_label.text, "P2 can't do anything now.")
 	assert_false(_play.teller().reveal_button.visible)
 
 	# Then the rest
@@ -400,6 +403,116 @@ func test_it_end_ui_02_lob_08_back_to_the_lobby_and_again() -> void:
 	assert_false(_play.game(IMP).result_label.visible)
 	assert_eq(_text(IMP), "It's night. Everyone is asleep.")
 	assert_eq(_table.view(IMP).phase(), Phases.FIRST_NIGHT)
+
+
+func test_it_end_ui_03_play_13_the_role_card_makes_way() -> void:
+	await _start([IMP])
+	var game := _play.game(IMP)
+	await _play.press(game.role_button)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	assert_false(game.card.visible)
+	assert_true(game.result_label.is_visible_in_tree(), "everyone reads who won")
+
+	# They may still look at it again
+	await _play.press(game.role_button)
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES, {"player": _table.id(IMP)})
+	assert_true(game.card.visible)
+
+
+func test_it_end_ui_04_net_13_the_role_card_when_the_storyteller_is_away() -> void:
+	var teller_side := await _start_with_playing_host()
+	var game := _play.open(HOST)
+	await _play.press(game.role_button)
+	assert_true(game.card.visible)
+	await _table.drop(teller_side)
+	assert_false(game.card.visible)
+	assert_true(game.message.is_visible_in_tree(), "it says who everyone waits for")
+	assert_true(game.lobby_button.is_visible_in_tree(), "the host can end the game")
+
+
+func test_it_end_ui_05_st_14_a_double_click_does_not_say_yes() -> void:
+	await _start([])
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	# The question opens over the button, so its "yes" can be under the mouse
+	var confirm := _play.game(HOST).confirm
+	var button := _play.teller().next_button
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _play.windows[HOST], button, confirm.yes_button)
+	assert_true(confirm.visible, "they haven't read it yet")
+	assert_eq(GameManager.revealed.size(), 0)
+
+
+func test_it_day_ui_15_a_double_click_keeps_the_hand_up() -> void:
+	await _start_with_playing_host()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(IMP, RequestKinds.NOMINATE, {"target": _table.id(POISONER)})
+	_play.open(HOST)
+	var hand := _play.panel(HOST).actions.hand_button
+	var viewport: SubViewport = add_child_autofree(SubViewport.new())
+	await GameWindows.double_click(viewport, _play.windows[HOST], hand)
+	assert_eq(_table.view(HOST).vote()["hands"], [_table.id(HOST)])
+
+
+func test_it_day_ui_16_the_question_closes_with_the_phase() -> void:
+	await _start([IMP])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _play.press(_play.actions(IMP).nominate_button)
+	await _play.click(IMP, CHEF)
+	await _play.press(_play.actions(IMP).choose_button)
+	assert_true(_play.game(IMP).confirm.visible)
+	await _table.drop(BUTLER)
+	assert_true(_play.game(IMP).confirm.visible, "they can still nominate")
+	await _play.next()
+	assert_eq(_table.view(IMP).phase(), Phases.DUSK)
+	assert_false(_play.game(IMP).confirm.visible)
+
+
+func test_it_day_ui_17_who_will_be_executed_after_the_last_nomination() -> void:
+	await _start([CHEF])
+	await _play.next_until(Phases.NOMINATIONS)
+	var everyone := [IMP, POISONER, VIRGIN, SLAYER, CHEF, BUTLER]
+	# The Virgin is nominated by the Imp, so nobody is executed at once
+	var nominees := [VIRGIN, IMP, POISONER, SLAYER, CHEF, BUTLER]
+	for i in everyone.size():
+		var data := {"target": _table.id(nominees[i])}
+		await _table.act(everyone[i], RequestKinds.NOMINATE, data)
+		if nominees[i] == IMP:
+			for side: int in [VIRGIN, SLAYER, CHEF]:
+				await _table.send(side, RequestKinds.RAISE_HAND)
+		await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_eq(_play.teller().next_button.text, "Execute P1")
+	var text := "P6 got 0 votes.\nP1 will be executed. There are no more nominations today."
+	assert_eq(_text(CHEF), text)
+	assert_eq(_play.teller().prompt.text, text)
+
+
+func test_it_day_ui_18_rule_40_the_chosen_one_leaves_during_the_question() -> void:
+	await _start([IMP])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _play.press(_play.actions(IMP).nominate_button)
+	await _play.click(IMP, CHEF)
+	await _play.press(_play.actions(IMP).choose_button)
+	assert_true(_play.game(IMP).confirm.visible)
+	var gone := _table.id(CHEF)
+	_table.sides[CHEF].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().member_by_id(gone) == null)
+	await _table.settle()
+	assert_false(_play.game(IMP).confirm.visible, "it would be refused")
+	assert_true(_play.actions(IMP).is_choosing(), "they can choose someone else")
+
+
+## Six players in the first night, with the host as the last one. Returns who tells the story.
+func _start_with_playing_host() -> int:
+	var teller_side := 6
+	await _table.open(teller_side)
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(teller_side)})
+	var seats := [IMP, POISONER, VIRGIN, SLAYER, CHEF, HOST]
+	for i in seats.size():
+		var data := {"member": _table.id(seats[i]), "role": ROLE_IDS[i]}
+		await _table.send(teller_side, RequestKinds.ASSIGN_ROLE, data)
+	await _table.send(teller_side, RequestKinds.START_GAME)
+	await _table.confirm_all()
+	return teller_side
 
 
 ## Six players and a spectator, at the first dawn. Opens a window for the Storyteller and for each

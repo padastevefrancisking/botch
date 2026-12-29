@@ -63,7 +63,7 @@ static func info(told: Dictionary, view: GameView) -> String:
 		InfoKinds.EVIL:
 			return _evil(told, view)
 		InfoKinds.GRIMOIRE:
-			return "\n".join(told["entries"].map(_page.bind(view)))
+			return "\n".join(told["entries"].map(page.bind(view)))
 	return _who_is_it(told, names, view)
 
 
@@ -133,7 +133,8 @@ static func _who_is_it(told: Dictionary, names: Array, view: GameView) -> String
 	match told["kind"]:
 		InfoKinds.IDENTITY:
 			var subject := _name_for(told["subject"], told["receiver"], view)
-			return _sentence("%s is %s." % [subject, _reveal(told)])
+			var verb := "are" if told["subject"] == told["receiver"] else "is"
+			return _sentence("%s %s %s." % [subject, verb, _reveal(told)])
 		InfoKinds.ONE_OF:
 			return _sentence("%s is %s." % [join(names, "or"), _reveal(told)])
 		InfoKinds.YES_NO:
@@ -181,12 +182,12 @@ static func _evil(told: Dictionary, view: GameView) -> String:
 
 
 ## One line of the Grimoire, as the Spy reads it.
-static func _page(page: Dictionary, view: GameView) -> String:
-	var line := "%s: %s" % [player_name(page["player"], view), role_name(page["role_id"])]
-	if page["believed_id"] != page["role_id"]:
-		line += " (%s)" % role_name(page["believed_id"])
-	var notes: Array = page["statuses"].map(Messages.status_name)
-	if not page["alive"]:
+static func page(seen: Dictionary, view: GameView) -> String:
+	var line := "%s: %s" % [player_name(seen["player"], view), role_name(seen["role_id"])]
+	if seen["believed_id"] != seen["role_id"]:
+		line += " (%s)" % role_name(seen["believed_id"])
+	var notes: Array = seen["statuses"].map(Messages.status_name)
+	if not seen["alive"]:
 		notes.push_front("dead")
 	return line if notes.is_empty() else "%s, %s" % [line, ", ".join(notes)]
 

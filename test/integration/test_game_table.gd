@@ -269,6 +269,17 @@ func test_it_table_11_the_dead_look_dead() -> void:
 		assert_not_null(frame.atlas, look)
 
 
+func test_it_table_12_someone_leaves_after_the_game() -> void:
+	await _start()
+	var game := _open_window(EMPATH).game
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	var id := _table.id(MONK)
+	_table.sides[MONK].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().member_by_id(id) == null)
+	await _table.settle()
+	assert_eq(game.table.token(id).marks, [PlayerMarks.LEFT], "nobody has to wait for them")
+
+
 func test_it_card_01_lob_07_role_is_hidden_until_clicked() -> void:
 	await _table.open(ROLE_IDS.size())
 	var game := _open_window(MONK).game

@@ -193,14 +193,14 @@ func test_it_phase_11_rule_13_time_running_out_does_not_move_on() -> void:
 	assert_signal_emit_count(EventBus, "time_up", 1)
 	assert_eq(GameManager.phase, Phases.TALKS)
 
-	GameManager.timer.extend(20.0)
+	GameManager.timer.change(20.0)
 	assert_almost_eq(GameManager.timer.time_left, 20.0, 1.0, "more time after it ran out")
 
 
 func test_it_phase_12_pause_does_not_carry_over() -> void:
 	_go_to(Phases.TALKS)
 	GameManager.timer.paused = true
-	GameManager.timer.extend(20.0)
+	GameManager.timer.change(20.0)
 	assert_true(GameManager.timer.paused, "more time doesn't unpause it")
 	GameManager.next_phase()
 	assert_false(GameManager.timer.paused)

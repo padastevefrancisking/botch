@@ -11,6 +11,8 @@ const RECONNECTING := &"MARK_RECONNECTING"
 const DEAD := &"MARK_DEAD"
 ## Dead, and their last vote is used.
 const NO_VOTE := &"MARK_NO_VOTE"
+## The Storyteller wrote a note about them.
+const NOTE := &"MARK_NOTE"
 
 const WORDS: Dictionary[StringName, String] = {
 	HAND_UP: "hand up",
@@ -19,6 +21,7 @@ const WORDS: Dictionary[StringName, String] = {
 	RECONNECTING: "reconnecting",
 	DEAD: "dead",
 	NO_VOTE: "no vote",
+	NOTE: "note",
 }
 
 
@@ -32,20 +35,23 @@ static func of(
 	player: Dictionary, page: Dictionary, member: Member, view: GameView
 ) -> Array[StringName]:
 	var id: StringName = player["id"]
-	if player["departed"]:
+	# Whoever only lost their connection is still a member
+	if player["departed"] or member == null:
 		return [LEFT]
 
 	var is_dead: bool = not player["alive"]
 	var marks := {
 		HAND_UP: view.vote().get("hands", []).has(id),
 		ON_BLOCK: view.on_block() == id,
-		RECONNECTING: member == null or not member.is_online,
+		RECONNECTING: not member.is_online,
 		DEAD: is_dead,
 		NO_VOTE: is_dead and not player["has_ghost_vote"],
 	}
 	var out: Array[StringName] = []
 	out.assign(marks.keys().filter(func(mark: StringName) -> bool: return marks[mark]))
 	out.append_array(page.get("statuses", []))
+	if page.get("note", "") != "":
+		out.append(NOTE)
 	return out
 
 

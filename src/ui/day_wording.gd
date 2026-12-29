@@ -54,7 +54,7 @@ static func _voting(view: GameView) -> String:
 		% [
 			Wording.player_name(vote["nominator"], view),
 			Wording.player_name(vote["nominee"], view),
-			_votes(vote["hands"].size()),
+			votes(vote["hands"].size()),
 			view.day()["needed"],
 		]
 	)
@@ -63,15 +63,16 @@ static func _voting(view: GameView) -> String:
 ## Who will be executed, and what it takes to change that (RULE-24, RULE-25).
 static func _block(view: GameView) -> String:
 	var day := view.day()
+	var doomed := Wording.player_name(day["will_be_executed"], view)
 	if day["nominators"].is_empty() or day["nominees"].is_empty():
-		return "There are no more nominations today."
+		var text := "There are no more nominations today."
+		return (
+			text if day["will_be_executed"] == &"" else "%s will be executed. %s" % [doomed, text]
+		)
 	if day["will_be_executed"] == &"":
-		return "%s are needed to execute someone." % _votes(day["needed"])
+		return "%s are needed to execute someone." % votes(day["needed"])
 	# As many are enough, because a tie saves them
-	return (
-		"%s will be executed, unless someone else gets %s."
-		% [Wording.player_name(day["will_be_executed"], view), _votes(day["needed"] - 1)]
-	)
+	return "%s will be executed, unless someone else gets %s." % [doomed, votes(day["needed"] - 1)]
 
 
 ## The last thing that happened today, or empty.
@@ -84,9 +85,9 @@ static func _last_event(view: GameView) -> String:
 		match today[i].kind:
 			LogKinds.NIGHT_DEATHS:
 				var is_old := view.phase() == Phases.NOMINATIONS
-				text = "" if is_old else _night_deaths(data["players"], view)
+				text = "" if is_old else night_deaths(data["players"], view)
 			LogKinds.VOTED:
-				text = "%s got %s." % [who, _votes(data["count"])]
+				text = "%s got %s." % [who, votes(data["count"])]
 			LogKinds.CLAIMED:
 				var whom := Wording.player_name(data["target"], view)
 				var is_hit := i + 1 < today.size() and today[i + 1].kind == LogKinds.DIED
@@ -119,11 +120,11 @@ static func _today(view: GameView) -> Array[LogEntry]:
 	return out
 
 
-static func _night_deaths(ids: Array, view: GameView) -> String:
+static func night_deaths(ids: Array, view: GameView) -> String:
 	if ids.is_empty():
 		return "Nobody died last night."
 	return "%s died last night." % Wording.join(ids.map(Wording.player_name.bind(view)))
 
 
-static func _votes(count: int) -> String:
+static func votes(count: int) -> String:
 	return "1 vote" if count == 1 else "%d votes" % count

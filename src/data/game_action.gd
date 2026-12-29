@@ -12,9 +12,9 @@ const DEPART := &"ACTION_DEPART"
 const NOTE_UNDONE := &"ACTION_NOTE_UNDONE"
 
 ## The Storyteller can't undo these, and they stay when an earlier step is undone. Players can take
-## their hand back themselves, and whoever left is really gone.
+## their hand back themselves, whoever left is really gone, and everyone has heard an announcement.
 const NOT_STEPS: Array[StringName] = [
-	RequestKinds.RAISE_HAND, RequestKinds.LOWER_HAND, DEPART, NOTE_UNDONE
+	RequestKinds.RAISE_HAND, RequestKinds.LOWER_HAND, RequestKinds.ANNOUNCE, DEPART, NOTE_UNDONE
 ]
 
 ## A [RequestKinds] id, or one of those above.

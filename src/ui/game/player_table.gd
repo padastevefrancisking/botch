@@ -67,6 +67,12 @@ func choose(count: int, allowed: Array, chosen := []) -> void:
 	_show_selection()
 
 
+## Changes who may be chosen, such as when someone leaves. Whoever we chose stays, if they still can
+## be.
+func allow(allowed: Array) -> void:
+	choose(_wanted, allowed, selection.filter(allowed.has))
+
+
 func stop_choosing() -> void:
 	choose(0, [])
 

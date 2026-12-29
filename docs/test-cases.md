@@ -769,10 +769,10 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-REQ-09 | NET-04 | The same nomination sent twice | Counts once | Pass |
 | IT-REQ-10 | NET-04 | A hand raised as the vote closes | Whatever reaches the host first counts | Pass |
 | IT-REQ-11 | NET-04 | Someone the host never let in sends a request | Ignored | Pass |
-| IT-REQ-12 | ST-05 | Pause, extend and restart the timer | The timer follows | Pass |
+| IT-REQ-12 | ST-05 | Pause, add time and restart the timer | The timer follows | Pass |
 | IT-REQ-13 | ST-02 | Set the length of the current phase and of a later one | The current one keeps its time until restarted; the later one uses it | Pass |
 | IT-REQ-14 | ST-02 | Lengths and phases that make no sense, and the shortest and longest | Refused; accepted | Pass |
-| IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, extend and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
+| IT-TIMER-01 | RULE-13, ST-05 | A whole night and day; pause, change and restart where there is no timer; someone returns | Only four phases count down; refused; they see the countdown | Pass |
 
 ### 2.43 What each person sees (`ViewSender`, `GameView`): `test/integration/test_views.gd`
 
@@ -792,7 +792,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-12 | NET-07 | A host who plays | Their view hides the same things as any player's | Pass |
 | IT-VIEW-13 | NET-07 | The Scarlet Woman becomes the Demon | Only they and the Storyteller are told | Pass |
 | IT-VIEW-14 | NET-07 | Someone is awake | Only they and the Storyteller know; they see who they may pick | Pass |
-| IT-VIEW-15 | ST-02, ST-05 | The timer is extended or paused | Everyone's countdown follows | Pass |
+| IT-VIEW-15 | ST-02, ST-05 | Time is added, or the timer is paused | Everyone's countdown follows | Pass |
 | IT-VIEW-16 | ST-10 | More than 100 log entries at once | They all arrive, in order | Pass |
 | IT-VIEW-17 | ST-06, NET-07 | Who still has to wake, through a night | Only the Storyteller knows, and it follows each step | Pass |
 
@@ -1050,6 +1050,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TABLE-09 | PLAY-01 | A player, a spectator and the Storyteller | The list, with seat numbers, for the first two; the circle for the Storyteller | Pass |
 | IT-TABLE-10 | PLAY-01, PLAY-02 | Every mix of marks and statuses; a hand goes up and down | One note at most, the most important one; every status for the Storyteller | Pass |
 | IT-TABLE-11 | PLAY-01 | Someone is executed; every character when dead | They turn grey and lie down; every character has a picture for it | Pass |
+| IT-TABLE-12 | PLAY-01 | Someone leaves after the game | "Left the game", not "reconnecting" | Pass |
 | IT-CARD-01 | PLAY-04, LOB-07 | Before the start, at the start, hidden, and opened again | Only opens by itself at the start | Pass |
 | IT-CARD-02 | PLAY-04 | The Imp dies by their own hand | The new Imp sees the card again | Pass |
 | IT-CARD-03 | PLAY-04, RULE-08 | The Drunk's card | The role they think they have | Pass |
@@ -1071,6 +1072,14 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-NIGHT-UI-09 | PLAY-06 | News isn't read before the day starts, then it is | It stays, then doesn't come back | Pass |
 | IT-NIGHT-UI-10 | PLAY-04, PLAY-05 | Someone wakes with their role card open | The card is put away | Pass |
 | IT-NIGHT-UI-11 | PLAY-01 | A night with 15 players, the Spy and the Fortune Teller | Everything fits in 640 x 360, and the Storyteller's panel covers nobody | Pass |
+| IT-NIGHT-UI-12 | PLAY-07, ST-16 | The Storyteller skips someone, and the next one also chooses | The choice starts again, with the number and the players for that role | Pass |
+| IT-NIGHT-UI-13 | PLAY-07, ST-13 | Skip, say no, then undo twice | The question about what someone learns doesn't open by itself | Pass |
+| IT-NIGHT-UI-14 | PLAY-07, NET-04 | A Storyteller who isn't the host clicks the main button twice, at night and by day | One step each time | Pass |
+| IT-NIGHT-UI-15 | PLAY-07, ST-13 | Skip the last one who wakes, then undo until someone who learned something | The question about what they learn doesn't open by itself | Pass |
+| IT-NIGHT-UI-16 | PLAY-07 | A Storyteller who hosts double-clicks the main button | One step each time | Pass |
+| IT-NIGHT-UI-17 | PLAY-05, PLAY-07 | A player is skipped while they are asked if they are sure of their choice, or if they want to leave | The question about their choice closes; the one about leaving stays | Pass |
+| IT-NIGHT-UI-18 | PLAY-05, PLAY-07, RULE-40 | While someone chooses at night, one player drops and another leaves | Whoever dropped can still be chosen; whoever left can't, for the player and the Storyteller; the rest of the choice stays | Pass |
+| IT-NIGHT-UI-19 | PLAY-05, RULE-40 | The chosen player leaves while someone is asked if they are sure | The question closes | Pass |
 
 ### 2.58 Questions and sentences (`QuestionPanel`, `Wording`): `test/integration/test_game_questions.gd`
 
@@ -1090,6 +1099,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-ASK-UI-12 | PLAY-08 | The Imp attacks the Mayor, then themselves | Someone else dies; the Minion is the new Imp | Pass |
 | IT-ASK-UI-13 | PLAY-08, ST-12 | An attack that ends the game | It says who wins first | Pass |
 | IT-ASK-UI-14 | PLAY-08 | Someone drops and returns during a question | What was picked stays | Pass |
+| IT-ASK-UI-15 | PLAY-08, ST-11 | A Storyteller who hosts double-clicks the answer, with another question after it | Only the first one is answered | Pass |
 | IT-WORD-01 | PLAY-06 | Every kind of info, for none, one and more | A correct sentence with names | Pass |
 | IT-WORD-02 | PLAY-05 | Every role that chooses at night | Has its own instruction | Pass |
 | IT-WORD-03 | PLAY-07, PLAY-08 | Every choice and every phase | Has a sentence and a next step, without ids | Pass |
@@ -1112,8 +1122,76 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-12 | ST-13 | A nomination is undone during the vote | Everyone reads it, and the nominator can nominate again | Pass |
 | IT-DAY-UI-13 | PLAY-04, PLAY-10 | A vote starts with the role card open, then they open it again | It's put away once, then stays | Pass |
 | IT-DAY-UI-14 | PLAY-01 | A day with 15 players, and every button of the Storyteller | Everything fits in 640 x 360, and nothing covers a player | Pass |
+| IT-DAY-UI-15 | PLAY-10 | A host who plays double-clicks to raise their hand | It stays up | Pass |
+| IT-DAY-UI-16 | PLAY-10, ST-14 | Someone drops, then the phase ends, while a player is asked if they are sure of their nomination | The question stays, then closes | Pass |
+| IT-DAY-UI-17 | PLAY-09, RULE-21 | Someone has enough votes, and then nobody can be nominated anymore | Everyone still reads who will be executed | Pass |
+| IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
+| IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
+| IT-END-UI-04 | NET-13, PLAY-04 | The Storyteller drops while the host, who plays, has their role card open | It's put away; the host reads why, and can end the game | Pass |
+| IT-END-UI-05 | PLAY-13, ST-14 | The Storyteller double-clicks to show every role, with "Show" under the mouse by the second click | The question stays open, and no role is shown | Pass |
+
+### 2.60 The Storyteller's tools (`Requests`, `ViewSender`, `Room`): `test/integration/test_storyteller_tools.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-TOOL-01 | ST-05 | Less and more time: far too much, almost up, paused, already up | At least 5 seconds and at most an hour stay; less time never adds any; stays paused; only more is possible once time is up | Pass |
+| IT-TOOL-02 | ST-05, NET-04 | Times that make no sense | Refused | Pass |
+| IT-TOOL-03 | ST-01, NET-07 | Write, change and clear a note, then show every role; nonsense, a very long one, and a player who tries | Nothing sent to anyone else ever has it, nor does the log; refused; cut off | Pass |
+| IT-TOOL-04 | ST-01, ST-13, NET-13, NET-08 | Undo, the Storyteller returns, a second game, a new host | Kept; kept; gone; gone | Pass |
+| IT-TOOL-05 | ST-07, ST-13 | Announce by day, before the first night and while an action waits, then undo; nonsense, and a player who tries | Everyone hears it; undo takes back the step before it; refused | Pass |
+
+### 2.61 The Storyteller's tools on screen (`StorytellerTools`, `PhaseBar`, `NoteEdit`, `UndoWording`): `test/integration/test_game_tools.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-TOOL-UI-01 | PLAY-14, ST-13 | Every kind of step through a night and a day | The undo button names each one; players don't have it | Pass |
+| IT-TOOL-UI-02 | ST-13, ST-14 | Undo something nobody saw, something seen, and while a new step comes in | At once; asks first; takes nothing back and says so | Pass |
+| IT-TOOL-UI-03 | PLAY-15, ST-05 | Pause, less, more, reset, and time that ran out | Everyone's time follows; no buttons at night or for players | Pass |
+| IT-TOOL-UI-04 | PLAY-17, ST-02 | Change a phase length during the game | The next phase uses it | Pass |
+| IT-TOOL-UI-05 | PLAY-12, ST-01 | Type a note while something else happens, click someone else, press Enter, let go; at night, on a poisoned player | Saved for the right player; one short note at most in the circle; players see nothing | Pass |
+| IT-TOOL-UI-06 | PLAY-16, ST-07 | Two announcements, then the next phase | Players and spectators read the last one, until the phase ends | Pass |
+| IT-TOOL-UI-07 | PLAY-17, ST-09, ST-13 | End the game while a question waits, then after it, then undo | Not possible; asks first; the game goes on | Pass |
+| IT-TOOL-UI-08 | PLAY-01 | 15 long names, a note, every button and an announcement | Everything fits in 640 x 360, and nothing covers a player | Pass |
+| IT-TOOL-UI-09 | PLAY-14, ST-13, NET-04 | A Storyteller who isn't the host clicks undo just after a player's choice arrived, and twice in a row | Nothing but the step it named is taken back | Pass |
+| IT-TOOL-UI-10 | PLAY-14, ST-13 | A Storyteller who hosts double-clicks undo | One step | Pass |
+| IT-TOOL-UI-11 | PLAY-15, ST-05 | A Storyteller who hosts double-clicks pause | It stays paused | Pass |
+
+### 2.62 The log on screen (`LogPanel`, `LogWording`): `test/integration/test_game_log_screen.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOG-UI-01 | PLAY-18, ST-10, NET-07 | A night and a day, read by the Empath, the Slayer and the Storyteller | The same day for all; only their own info; the Storyteller reads everything | Pass |
+| IT-LOG-UI-02 | PLAY-18, ST-10 | The game ends, then every role is revealed | Nothing secret at first; then the same as the Storyteller | Pass |
+| IT-LOG-UI-03 | ST-10 | Every kind of entry, choice and announcement | A sentence with names, without ids; what says nothing has no line | Pass |
+| IT-LOG-UI-04 | PLAY-18, ST-13 | A claim and a new phase are undone | Players read that a step was taken back; the Storyteller reads which | Pass |
+| IT-LOG-UI-05 | PLAY-18 | Open a long log, read the newest and something older while more comes in, with a name full of symbols | Opens at the newest and follows it; stays at the older part; the name is shown as typed | Pass |
+| IT-LOG-UI-06 | PLAY-18, RULE-12 | The log is open when someone wakes, when a vote begins, and in a second game | Closes only for whoever is needed; nothing of the first game is left | Pass |
+| IT-LOG-UI-07 | PLAY-18, ST-11, ST-12 | The Storyteller reads the log when a question comes, and a player when their pick is sent back | It closes; it can be opened again, until the next question | Pass |
+| IT-LOG-UI-08 | PLAY-18 | A vote begins while a player and a spectator read the log | It closes only for the player | Pass |
+
+### 2.63 The menu and sounds during a game (`GameMenu`, `GameSounds`): `test/integration/test_game_menu.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-GAME-MENU-01 | MENU-02 | Change the volume during a game | It works at once, while the game goes on behind it | Pass |
+| IT-GAME-MENU-02 | MENU-02 | Leave, say no, then leave | Asks first; then back at the main menu | Pass |
+| IT-GAME-MENU-03 | MENU-02 | Escape with each panel open, with nothing open, and in the lobby | Closes that panel only; opens the menu; does nothing | Pass |
+| IT-GAME-MENU-04 | MENU-02, PLAY-04 | Escape with the role card open, then again | The card is put away; the menu opens | Pass |
+| IT-GAME-MENU-05 | MENU-02 | The log and a question are open when the game ends, then Escape in the lobby | Closes what is open in the lobby | Pass |
+| IT-GAME-MENU-06 | MENU-02, NET-11 | Escape while reconnecting | The menu stays closed | Pass |
+| IT-SOUND-01 | PLAY-19, RULE-12 | The Poisoner wakes, then the Empath | Each hears it once; nobody else hears anything | Pass |
+| IT-SOUND-02 | PLAY-19 | A nomination that waits, then is allowed, an announcement, the end | Quiet at first; then one sound each, for everyone | Pass |
+| IT-SOUND-03 | PLAY-19, ST-03 | Time runs out twice, then the phase ends in time | One sound each time; then none | Pass |
+| IT-SOUND-04 | PLAY-19, NET-11 | Someone returns after an announcement | Quiet | Pass |
+| IT-SOUND-05 | PLAY-19, NET-11 | The connection drops for a moment, with an announcement meanwhile, then another | Quiet; then one sound | Pass |
+| IT-SOUND-06 | PLAY-19, NET-11 | Someone returns to a log that comes in parts | Quiet | Pass |
+| IT-SOUND-07 | PLAY-19 | Someone leaves before time is up | Quiet at the main menu | Pass |
+| IT-SOUND-08 | PLAY-19, ST-13 | Undo back to a phase whose time was up | Quiet, as everyone has heard it | Pass |
+| IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and nobody else in the morning | Pass |
+| IT-SOUND-10 | PLAY-19, ST-15 | Every role is revealed after many announcements, so the log comes again in parts | Quiet | Pass |
+| IT-SOUND-11 | PLAY-19, NET-13 | Time runs out on their screen while reconnecting | Quiet | Pass |
 
 ---
 

@@ -37,9 +37,11 @@ func restart(phase: StringName) -> void:
 	changed.emit()
 
 
-## Adds [param seconds] to what's left. Also works after time ran out.
-func extend(seconds: float) -> void:
-	start(self.time_left + seconds)
+## Adds [param seconds] to what's left, or takes them away if it's negative. Also adds time after it
+## ran out. Taking time away leaves a few seconds, so that nobody is surprised.
+func change(seconds: float) -> void:
+	var least := minf(self.time_left, Phases.MIN_SECONDS)
+	start(clampf(self.time_left + seconds, least, Phases.MAX_SECONDS))
 	changed.emit()
 
 

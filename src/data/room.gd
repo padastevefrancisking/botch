@@ -19,6 +19,9 @@ var seat_count := RoomLimits.PLAYERS
 var phase_seconds: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplicate()
 ## Whether a game is going on. Nobody changes spots until it's over.
 var is_playing := false
+## What the Storyteller wrote about each player in this game (ST-01), by player id. Only on the
+## host's computer, and never in [method to_view], because everyone gets that.
+var notes: Dictionary[StringName, String] = {}
 
 
 ## Lets [param member] in with a free character (LOB-09), and gives them a spot: the Storyteller if
@@ -75,6 +78,7 @@ func is_waiting() -> bool:
 ## loses their spot.
 func end_game() -> void:
 	self.is_playing = false
+	self.notes.clear()
 	_clear_roles()
 	remove_absent()
 
@@ -93,6 +97,7 @@ func take_over(member: Member) -> void:
 		leave(old_host)
 
 	self.is_playing = false
+	self.notes.clear()
 	self.host_id = member.id
 	for m in self.members:
 		m.is_online = m == member

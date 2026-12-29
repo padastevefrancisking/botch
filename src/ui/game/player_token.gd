@@ -39,6 +39,8 @@ func show_player(
 
 	# Everything, and the whole name
 	var lines := [name_label.text, role_label.text, ", ".join(marks.map(PlayerMarks.words))]
+	if marks.has(PlayerMarks.NOTE):
+		lines.append("Note: %s" % page["note"])
 	tooltip_text = "\n".join(lines.filter(func(line: String) -> bool: return line != ""))
 
 

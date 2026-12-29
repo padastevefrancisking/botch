@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 class_name GameView
 extends RefCounted
 
@@ -6,6 +7,9 @@ extends RefCounted
 
 ## Everything they may read so far, in order. Their private info is in here too.
 var log_entries: Array[LogEntry] = []
+## Whether we may have missed something, until the whole log is here. True for a new game, after we
+## lost the connection, and between the parts of a long log.
+var is_catching_up := true
 
 var _state := {}
 var _timer := {}
@@ -23,6 +27,8 @@ func apply(news: Dictionary) -> void:
 		self.log_entries.resize(news["log_start"])
 		for view: Dictionary in news["log"]:
 			self.log_entries.append(LogEntry.from_view(view))
+		# A long one comes in parts
+		self.is_catching_up = self.log_entries.size() < news["log_size"]
 
 
 func phase() -> StringName:
@@ -122,6 +128,11 @@ func has_timer() -> bool:
 
 func is_timer_paused() -> bool:
 	return _timer.get("is_paused", false)
+
+
+## Whether the time ran out while we counted down. False if it was already up when we were told.
+func has_run_out() -> bool:
+	return _timer.get("time_left", 0.0) > 0 and time_left() <= 0
 
 
 ## Seconds left, counted down here so the host doesn't have to keep sending it.

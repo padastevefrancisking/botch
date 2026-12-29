@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/game_menu.gd" id="1"]
+
+[node name="GameMenu" type="ColorRect" node_paths=PackedStringArray("settings_button", "leave_button", "panel", "back_button")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.1, 0.1, 0.85)
+script = ExtResource("1")
+settings_button = NodePath("Center/Panel/Box/SettingsButton")
+leave_button = NodePath("Center/Panel/Box/LeaveButton")
+panel = NodePath("Center/Panel")
+back_button = NodePath("Center/Panel/Box/BackButton")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+horizontal_alignment = 1
+text = "Menu"
+
+[node name="SettingsButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Settings"
+
+[node name="LeaveButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Leave the game"
+
+[node name="BackButton" type="Button" parent="Center/Panel/Box"]
+layout_mode = 2
+text = "Back to the game"

@@ -8,6 +8,8 @@ extends VBoxContainer
 signal wanted(kind: StringName, data: Dictionary)
 ## The same, but only after "Are you sure?".
 signal wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary)
+## The same, to let [param player] sleep without choosing. Call [method skip] if they are sure.
+signal skip_wanted(player: StringName)
 
 ## How many roles that wake later are named. More would be a wall of text.
 const SHOWN_ROLES := 3
@@ -21,6 +23,7 @@ const SHOWN_ROLES := 3
 ## What we can do for or about the player we clicked.
 @export var person: Control
 @export var person_label: Label
+@export var note: NoteEdit
 @export var actions: DayActions
 @export var gone_button: Button
 @export var reveal_button: Button
@@ -29,6 +32,8 @@ var _table: PlayerTable
 var _view: GameView
 var _room: Room
 var _is_choosing := false
+## Who we can click for, or empty.
+var _choosing_for: StringName
 ## We just asked to wake someone, so what they learn can be asked as soon as they are awake.
 var _is_waking := false
 ## Who was awake then, if anyone.
@@ -52,6 +57,7 @@ func setup(table: PlayerTable) -> void:
 	actions.stopped.connect(_on_stopped)
 	actions.wanted.connect(wanted.emit)
 	actions.wanted_if_sure.connect(wanted_if_sure.emit)
+	note.written.connect(_on_written)
 	gone_button.pressed.connect(_on_gone)
 	reveal_button.pressed.connect(
 		func() -> void: wanted.emit(RequestKinds.REVEAL_ROLES, {"player": _person})
@@ -74,9 +80,10 @@ func update(view: GameView, room: Room) -> void:
 
 	# Nobody has to choose anything first. Not after an undo, or that would do it again
 	var awake := view.awake()
-	if _is_waking and awake.get("player", _slept_after) != _slept_after:
+	if _is_waking and awake.get("player", &"") != _slept_after:
 		_is_waking = false
-		if awake["pick_count"] == 0 and not is_asking:
+		# Whoever we skipped may have been the last one
+		if awake.get("pick_count", -1) == 0 and not is_asking:
 			wanted.emit(RequestKinds.GIVE_INFO, {})
 
 
@@ -117,11 +124,16 @@ func _with_role(id: StringName) -> String:
 ## Lets us click for whoever has to pick, in case they can't (ST-16).
 func _choose_for(awake: Dictionary) -> void:
 	var is_needed: bool = awake.get("pick_count", 0) > 0
-	if is_needed and not _is_choosing:
+	var who: StringName = awake["player"] if is_needed else &""
+	# After a skip, the next one may have to choose right away
+	if is_needed and who != _choosing_for:
 		_table.choose(awake["pick_count"], awake["targets"])
-	elif not is_needed and _is_choosing and _view.question().is_empty():
+	elif is_needed:
+		_table.allow(awake["targets"])
+	elif _is_choosing and _view.question().is_empty():
 		_table.stop_choosing()
 	_is_choosing = is_needed
+	_choosing_for = who
 
 
 func _refresh_button() -> void:
@@ -179,18 +191,11 @@ func _update_people(is_free: bool) -> void:
 	_show_person()
 
 
-## Those we may do something for. At night, that is only of use if someone is gone.
+## Everyone, as we can at least write a note about them. Once every role is shown, that's of no use.
 func _find_people() -> Array:
-	var players := _view.players()
-	var is_over := _view.winner() != Winners.NONE
-	if is_over and DayWording.is_all_revealed(_view):
+	if _view.phase() == Phases.SETUP or DayWording.is_all_revealed(_view):
 		return []
-	if not is_over:
-		players = players.filter(func(p: Dictionary) -> bool: return not p["departed"])
-	var ids := players.map(func(p: Dictionary) -> StringName: return p["id"])
-	if is_over or Phases.is_day(_view.phase()) or ids.any(_is_offline):
-		return ids if _view.phase() != Phases.SETUP else []
-	return []
+	return _view.players().map(func(p: Dictionary) -> StringName: return p["id"])
 
 
 func _is_offline(id: StringName) -> bool:
@@ -214,8 +219,15 @@ func _show_person() -> void:
 	)
 	reveal_button.visible = _view.winner() != Winners.NONE and player["role"] == &""
 	person_label.text = "%s:" % player["name"]
-	if not (actions.visible or gone_button.visible or reveal_button.visible):
-		person_label.text = "%s can't do anything now." % player["name"]
+	note.visible = not actions.is_choosing()
+	note.show_note(_person, player["name"], _note_about(_person))
+
+
+func _note_about(id: StringName) -> String:
+	for page: Dictionary in _view.grimoire():
+		if page["player"] == id:
+			return page["note"]
+	return ""
 
 
 func _on_selected() -> void:
@@ -241,6 +253,10 @@ func _on_stopped() -> void:
 	_refresh_button()
 
 
+func _on_written(id: StringName, text: String) -> void:
+	wanted.emit(RequestKinds.SET_NOTE, {"player": id, "text": text})
+
+
 func _on_gone() -> void:
 	var text := "Mark %s as gone? They can only watch if they return."
 	var who := Wording.player_name(_person, _view)
@@ -258,24 +274,27 @@ func _on_next() -> void:
 	elif not awake.is_empty():
 		wanted.emit(RequestKinds.GIVE_INFO, {})
 	elif not _view.to_wake().is_empty():
-		_start_waking()
-		wanted.emit(RequestKinds.WAKE_NEXT, {})
+		_wake_next(&"")
 	elif _view.winner() != Winners.NONE:
 		wanted_if_sure.emit("Show everyone's role?", "Show", RequestKinds.REVEAL_ROLES, {})
 	else:
-		wanted.emit(RequestKinds.NEXT_PHASE, {})
+		wanted.emit(RequestKinds.NEXT_PHASE, {"phase": _view.phase()})
 
 
-func _start_waking() -> void:
+## Lets [param player], who is awake, sleep without choosing.
+func skip(player: StringName) -> void:
+	_wake_next(player)
+
+
+## Says who is awake now, or empty, so that a double click doesn't skip anyone.
+func _wake_next(awake: StringName) -> void:
 	_is_waking = true
-	_slept_after = _view.awake().get("player", &"")
+	_slept_after = awake
+	wanted.emit(RequestKinds.WAKE_NEXT, {"awake": awake})
 
 
 func _on_skip() -> void:
-	var who := Wording.player_name(_view.awake()["player"], _view)
-	_start_waking()
-	var text := "Let %s sleep without choosing?" % who
-	wanted_if_sure.emit(text, "Skip", RequestKinds.WAKE_NEXT, {})
+	skip_wanted.emit(_view.awake()["player"])
 
 
 func _on_answered(number: int, answer: Variant) -> void:
