@@ -927,12 +927,13 @@ IT-DUSK-06 is in `test_views.gd`.
 | --- | --- | --- | --- | --- |
 | IT-END-01 | ST-15 | The game ends | Players know the winner; no role, secret entry or status is sent | Pass |
 | IT-END-02 | ST-15 | Reveal one role | Everyone sees that role only | Pass |
-| IT-END-03 | ST-15 | Reveal the Drunk, and a Scarlet Woman who became the Imp | Their real, current roles | Pass |
+| IT-END-03 | ST-15 | Reveal the Drunk and the Imp | Their real roles, not what the Drunk was shown | Pass |
 | IT-END-04 | ST-15 | Reveal the rest | Full Grimoire and log | Pass |
 | IT-END-05 | ST-15 | Reveal before the end, or by someone else | Refused | Pass |
 | IT-END-06 | ST-15 | Someone returns in the middle of revealing | They see what was revealed so far | Pass |
 | IT-END-07 | ST-15, RULE-40 | Players left during the game and after it | Their roles are revealed too | Pass |
 | IT-END-08 | ST-15 | A new game after a revealed one | Everything is hidden again | Pass |
+| IT-END-09 | ST-15 | Reveal a Scarlet Woman who became the Imp | The role they started with, in the list and in the log | Pending (D-13) |
 
 ### 2.50 Main menu and lobby (`Main`): `test/integration/test_lobby_screen.gd`
 
@@ -1399,6 +1400,7 @@ what isn't built, same setup.
 | D-10 | `NightOrder.wake_list`, `GameManager.can_act` | Resolved: `works_when_dead()` is true so a dead Spy still registers, but it also decided who wakes. Waking now has its own function, `wakes()`. | IT-NIGHT-01, IT-ACT-02 |
 | D-11 | `NightOrder.wake_list` | Resolved: a living Ravenkeeper woke every night, because every living player with a place in the night order did. `wakes()` now lets a role stay asleep. | IT-NIGHT-05, IT-NIGHT-10 |
 | D-12 | `NightOrder.OTHER_NIGHTS` | Resolved: the Scarlet Woman woke every night with nothing to do. Removed; a new Imp is told when their role changes. | IT-NIGHT-11 |
+| D-13 | `GameManager.reveal_role`, `ViewSender._player_view` | Open: a player who became the Imp is revealed as the Imp, not as the role they started with (ST-15). `change_role` replaces `role`, and nothing keeps the first one. Once everyone is revealed, `PlayerToken` shows the role from the Grimoire instead, so check that too. | IT-END-09 |
 
 ### Observations
 
