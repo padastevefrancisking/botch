@@ -11,7 +11,7 @@ const DEEDS: Dictionary[StringName, String] = {
 }
 const OTHERS: Dictionary[StringName, String] = {
 	RequestKinds.DECLARE_WINNER: "ending the game",
-	GameAction.START: "your last answer",
+	GameAction.START: "the last answer",
 }
 ## By the phase that the step began.
 const BEGAN: Dictionary[StringName, String] = {
@@ -27,24 +27,29 @@ const BEGAN: Dictionary[StringName, String] = {
 
 ## [param step] is [method GameView.undo]. Empty if there is nothing to take back.
 static func of(step: Dictionary, view: GameView) -> String:
-	if step.is_empty():
-		return ""
+	return "" if step.is_empty() else _name(step, view, view.awake().get("player", &""))
 
+
+## The same for a step that was taken back before, from the log. We no longer know who was awake.
+static func of_past(step: Dictionary, view: GameView) -> String:
+	return _name(step, view, &"")
+
+
+static func _name(step: Dictionary, view: GameView, awake: StringName) -> String:
 	if DEEDS.has(step["kind"]):
 		return DEEDS[step["kind"]] % Wording.player_name(step["player"], view)
 	if OTHERS.has(step["kind"]):
 		return OTHERS[step["kind"]]
 	if step["kind"] == RequestKinds.GIVE_INFO:
-		return "telling %s" % _who_was_told(step, view)
+		return "telling %s" % _who_was_told(step, view, awake)
 
-	var awake: StringName = view.awake().get("player", &"")
 	if step["kind"] == RequestKinds.WAKE_NEXT and awake != &"":
 		return "waking %s" % Wording.player_name(awake, view)
 	return _next_phase(step)
 
 
-static func _who_was_told(step: Dictionary, view: GameView) -> String:
-	var id: StringName = view.awake().get("player", &"")
+static func _who_was_told(step: Dictionary, view: GameView, awake: StringName) -> String:
+	var id := awake
 	for entry: Dictionary in step["entries"]:
 		if entry["kind"] == LogKinds.TOLD:
 			id = entry["data"]["info"]["receiver"]

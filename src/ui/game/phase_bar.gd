@@ -89,7 +89,7 @@ func _show_announcement() -> void:
 
 	announcement_label.text = ""
 	if last != &"":
-		announcement_label.text = "Storyteller: %s" % Messages.ANNOUNCEMENTS[last]
+		announcement_label.text = Messages.announcement(last)
 		if count > _heard:
 			UiTween.appear(announcement_label)
 	_heard = count

@@ -91,6 +91,7 @@ everyone instead (`LOB-02`).
 | PLAY-15 | Next to the time, the Storyteller has buttons for **30 seconds less or more, pause and reset** (`ST-05`), only in a phase that has a timer. |
 | PLAY-16 | What the Storyteller **announces** (`ST-07`) stands at the top of everyone's screen until the next phase, or the next announcement. |
 | PLAY-17 | What the Storyteller needs only now and then is under **Tools**: announcements, the phase lengths (`ST-02`), and ending the game (`ST-09`). |
+| PLAY-18 | Everyone can open the **log** (`ST-10`) at any time: what everyone knows, and what they learned or chose themselves in another colour. The Storyteller also reads everything secret. Once every role is revealed, everyone reads all of it. It closes by itself when its reader has to do something. |
 
 ### Main menu (MENU)
 

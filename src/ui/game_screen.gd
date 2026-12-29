@@ -23,6 +23,9 @@ extends Control
 @export var lobby_button: Button
 ## Turns the role card around.
 @export var role_button: Button
+## Everyone's log and the way out.
+@export var log_button: Button
+@export var log_panel: LogPanel
 @export var leave_button: Button
 ## Names what it takes back. Only for the Storyteller, like the next two.
 @export var undo_button: Button
@@ -38,8 +41,10 @@ var table: PlayerTable
 var _network: Main.NetworkScript
 ## The role on the card, or empty before we have one.
 var _role_id: StringName
-## We were awake, or there was a vote.
+## We had to choose, or could vote.
 var _was_needed := false
+## The number of the last question we were asked, as the Storyteller.
+var _asked := 0
 
 
 func setup(network: Main.NetworkScript) -> void:
@@ -62,17 +67,20 @@ func setup(network: Main.NetworkScript) -> void:
 	card.visibility_changed.connect(func() -> void: middle.visible = not card.visible)
 	lobby_button.pressed.connect(_on_lobby)
 	role_button.pressed.connect(_on_role)
+	log_button.pressed.connect(log_panel.open)
 	leave_button.pressed.connect(_on_leave)
 
 
 func open() -> void:
 	_role_id = &""
 	_was_needed = false
+	_asked = 0
 	player_panel.open()
 	card.hide()
 	confirm.hide()
 	tools.hide()
 	phase_lengths.hide()
+	log_panel.clear()
 
 
 func refresh() -> void:
@@ -80,6 +88,7 @@ func refresh() -> void:
 	phase_bar.update(view, _is_storyteller())
 	show_table(_is_storyteller())
 	table.update(view, _network.room, _network.my_id)
+	log_panel.update(view, _network.my_id)
 	_refresh_role(view.role_id())
 	_refresh_panels(view)
 	status_label.text = _status()
@@ -116,6 +125,7 @@ func _refresh_role(role_id: StringName) -> void:
 		card.hide()
 	elif role_id != _role_id:
 		_role_id = role_id
+		log_panel.hide()
 		card.open(RoleDef.load_by_id(role_id))
 
 
@@ -129,6 +139,10 @@ func _refresh_panels(view: GameView) -> void:
 	undo_button.visible = _is_storyteller()
 	tools_button.visible = _is_storyteller()
 	if _is_storyteller():
+		var asked: int = view.question().get("number", 0)
+		if asked != 0 and asked != _asked:
+			_asked = asked
+			log_panel.hide()
 		storyteller_panel.update(view, _network.room)
 		tools.update(view)
 		phase_lengths.update(_network.room.phase_seconds, true)
@@ -137,12 +151,14 @@ func _refresh_panels(view: GameView) -> void:
 		undo_button.text = "Undo" if undoing == "" else "Undo: %s" % undoing
 		return
 
-	# The card would cover what they have to do now
-	var is_needed := not view.awake().is_empty() or view.phase() == Phases.VOTING
+	player_panel.update(view, _network.my_id)
+	# The card or the log would cover what they have to do now
+	var is_choosing := not view.awake().is_empty() and view.waiting().is_empty()
+	var is_needed := is_choosing or player_panel.actions.can(RequestKinds.RAISE_HAND)
 	if is_needed and not _was_needed:
 		card.hide()
+		log_panel.hide()
 	_was_needed = is_needed
-	player_panel.update(view, _network.my_id)
 
 
 func _status() -> String:

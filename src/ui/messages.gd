@@ -30,6 +30,11 @@ const ANNOUNCEMENTS: Dictionary[StringName, String] = {
 }
 
 
+## [param kind] is an [Announcements] id.
+static func announcement(kind: StringName) -> String:
+	return "Storyteller: %s" % ANNOUNCEMENTS[kind]
+
+
 ## What people call [param phase], a [Phases] id.
 static func phase_name(phase: StringName) -> String:
 	return String(phase).trim_prefix("PHASE_").capitalize()

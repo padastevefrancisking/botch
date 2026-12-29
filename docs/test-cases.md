@@ -1149,6 +1149,19 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TOOL-UI-10 | PLAY-14, ST-13 | A Storyteller who hosts double-clicks undo | One step | Pass |
 | IT-TOOL-UI-11 | PLAY-15, ST-05 | A Storyteller who hosts double-clicks pause | It stays paused | Pass |
 
+### 2.62 The log on screen (`LogPanel`, `LogWording`): `test/integration/test_game_log_screen.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LOG-UI-01 | PLAY-18, ST-10, NET-07 | A night and a day, read by the Empath, the Slayer and the Storyteller | The same day for all; only their own info; the Storyteller reads everything | Pass |
+| IT-LOG-UI-02 | PLAY-18, ST-10 | The game ends, then every role is revealed | Nothing secret at first; then the same as the Storyteller | Pass |
+| IT-LOG-UI-03 | ST-10 | Every kind of entry, choice and announcement | A sentence with names, without ids; what says nothing has no line | Pass |
+| IT-LOG-UI-04 | PLAY-18, ST-13 | A claim and a new phase are undone | Players read that a step was taken back; the Storyteller reads which | Pass |
+| IT-LOG-UI-05 | PLAY-18 | Open a long log, read the newest and something older while more comes in, with a name full of symbols | Opens at the newest and follows it; stays at the older part; the name is shown as typed | Pass |
+| IT-LOG-UI-06 | PLAY-18, RULE-12 | The log is open when someone wakes, when a vote begins, and in a second game | Closes only for whoever is needed; nothing of the first game is left | Pass |
+| IT-LOG-UI-07 | PLAY-18, ST-11, ST-12 | The Storyteller reads the log when a question comes, and a player when their pick is sent back | It closes; it can be opened again, until the next question | Pass |
+| IT-LOG-UI-08 | PLAY-18 | A vote begins while a player and a spectator read the log | It closes only for the player | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)
