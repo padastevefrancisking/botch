@@ -79,6 +79,11 @@ func update(view: GameView, my_id: StringName) -> void:
 	_show_learned()
 
 
+## Whether we choose a player now, at night or by day.
+func is_choosing() -> bool:
+	return _is_choosing or actions.is_choosing()
+
+
 func _prompt(is_awake: bool, waiting: Dictionary) -> String:
 	if not Phases.is_night(_view.phase()):
 		return _day_prompt(waiting)

@@ -35,14 +35,15 @@ static func of(
 	player: Dictionary, page: Dictionary, member: Member, view: GameView
 ) -> Array[StringName]:
 	var id: StringName = player["id"]
-	if player["departed"]:
+	# Whoever only lost their connection is still a member
+	if player["departed"] or member == null:
 		return [LEFT]
 
 	var is_dead: bool = not player["alive"]
 	var marks := {
 		HAND_UP: view.vote().get("hands", []).has(id),
 		ON_BLOCK: view.on_block() == id,
-		RECONNECTING: member == null or not member.is_online,
+		RECONNECTING: not member.is_online,
 		DEAD: is_dead,
 		NO_VOTE: is_dead and not player["has_ghost_vote"],
 	}

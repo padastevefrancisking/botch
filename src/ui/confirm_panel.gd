@@ -9,6 +9,7 @@ extends Control
 @export var no_button: Button
 
 var _on_yes: Callable
+var _is_possible: Callable
 
 
 func _ready() -> void:
@@ -23,13 +24,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Calls [param on_yes] if they agree. [param yes_text] names what will happen, such as "Leave".
-func ask(text: String, yes_text: String, on_yes: Callable) -> void:
+## With [param is_possible], [method refresh] closes the question once that returns false.
+func ask(text: String, yes_text: String, on_yes: Callable, is_possible := Callable()) -> void:
 	question.text = text
 	yes_button.text = yes_text
 	_on_yes = on_yes
+	_is_possible = is_possible
 	show()
 	UiTween.appear(panel)
 	no_button.grab_focus()
+
+
+## Call it when the game changed.
+func refresh() -> void:
+	if visible and _is_possible.is_valid() and not _is_possible.call():
+		hide()
 
 
 func _answer(is_yes: bool) -> void:

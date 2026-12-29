@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-DAY-UI, IT-END-UI: the day and the end, played with the buttons on each person's screen. Side
 ## 0 is the host and the Storyteller.
@@ -404,6 +405,31 @@ func test_it_end_ui_02_lob_08_back_to_the_lobby_and_again() -> void:
 	assert_eq(_table.view(IMP).phase(), Phases.FIRST_NIGHT)
 
 
+func test_it_end_ui_03_play_13_the_role_card_makes_way() -> void:
+	await _start([IMP])
+	var game := _play.game(IMP)
+	await _play.press(game.role_button)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	assert_false(game.card.visible)
+	assert_true(game.result_label.is_visible_in_tree(), "everyone reads who won")
+
+	# They may still look at it again
+	await _play.press(game.role_button)
+	await _table.send(HOST, RequestKinds.REVEAL_ROLES, {"player": _table.id(IMP)})
+	assert_true(game.card.visible)
+
+
+func test_it_end_ui_04_net_13_the_role_card_when_the_storyteller_is_away() -> void:
+	var teller_side := await _start_with_playing_host()
+	var game := _play.open(HOST)
+	await _play.press(game.role_button)
+	assert_true(game.card.visible)
+	await _table.drop(teller_side)
+	assert_false(game.card.visible)
+	assert_true(game.message.is_visible_in_tree(), "it says who everyone waits for")
+	assert_true(game.lobby_button.is_visible_in_tree(), "the host can end the game")
+
+
 func test_it_end_ui_05_st_14_a_double_click_does_not_say_yes() -> void:
 	await _start([])
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
@@ -425,6 +451,20 @@ func test_it_day_ui_15_a_double_click_keeps_the_hand_up() -> void:
 	var viewport: SubViewport = add_child_autofree(SubViewport.new())
 	await GameWindows.double_click(viewport, _play.windows[HOST], hand)
 	assert_eq(_table.view(HOST).vote()["hands"], [_table.id(HOST)])
+
+
+func test_it_day_ui_16_the_question_closes_with_the_phase() -> void:
+	await _start([IMP])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _play.press(_play.actions(IMP).nominate_button)
+	await _play.click(IMP, CHEF)
+	await _play.press(_play.actions(IMP).choose_button)
+	assert_true(_play.game(IMP).confirm.visible)
+	await _table.drop(BUTLER)
+	assert_true(_play.game(IMP).confirm.visible, "they can still nominate")
+	await _play.next()
+	assert_eq(_table.view(IMP).phase(), Phases.DUSK)
+	assert_false(_play.game(IMP).confirm.visible)
 
 
 ## Six players in the first night, with the host as the last one. Returns who tells the story.

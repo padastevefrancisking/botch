@@ -47,6 +47,8 @@ var _role_id: StringName
 var _was_needed := false
 ## The number of the last question we were asked, as the Storyteller.
 var _asked := 0
+## What stood in the middle last: who won, or that we wait for the Storyteller.
+var _news := ""
 
 
 func setup(network: Main.NetworkScript) -> void:
@@ -55,7 +57,7 @@ func setup(network: Main.NetworkScript) -> void:
 	player_panel.setup(list)
 	player_panel.chosen.connect(_on_chosen)
 	player_panel.wanted.connect(_network.request)
-	player_panel.wanted_if_sure.connect(_on_wanted_if_sure)
+	player_panel.wanted_if_sure.connect(_on_player_wanted_if_sure)
 	storyteller_panel.setup(circle)
 	storyteller_panel.wanted.connect(_network.request)
 	storyteller_panel.wanted_if_sure.connect(_on_wanted_if_sure)
@@ -91,6 +93,7 @@ func open() -> void:
 	_role_id = &""
 	_was_needed = false
 	_asked = 0
+	_news = ""
 	player_panel.open()
 	card.hide()
 	confirm.hide()
@@ -119,6 +122,11 @@ func refresh() -> void:
 	if is_waiting:
 		message.text = "The Storyteller lost their connection. Waiting for them to return."
 	message.visible = message.text != ""
+	# The card would cover it
+	var news := message.text + result_label.text
+	if news != "" and news != _news:
+		card.hide()
+	_news = news
 	status_label.visible = status_label.text != ""
 	lobby_button.visible = _network.is_host() and (is_waiting or view.winner() != Winners.NONE)
 	lobby_button.text = "End the game" if is_waiting else "Back to the lobby"
@@ -171,6 +179,7 @@ func _refresh_panels(view: GameView) -> void:
 		return
 
 	player_panel.update(view, _network.my_id)
+	confirm.refresh()
 	# The card or the log would cover what they have to do now
 	var is_choosing := not view.awake().is_empty() and view.waiting().is_empty()
 	var is_needed := is_choosing or player_panel.actions.can(RequestKinds.RAISE_HAND)
@@ -191,7 +200,14 @@ func _status() -> String:
 func _on_chosen(targets: Array[StringName]) -> void:
 	var names := Wording.join(targets.map(Wording.player_name.bind(_network.view)))
 	var pick := _network.request.bind(RequestKinds.PICK, {"targets": targets})
-	confirm.ask("Choose %s?" % names, "Choose", pick)
+	confirm.ask("Choose %s?" % names, "Choose", pick, player_panel.is_choosing)
+
+
+## The same as [method _on_wanted_if_sure], but only while we can still nominate or claim.
+func _on_player_wanted_if_sure(
+	question: String, yes: String, kind: StringName, data: Dictionary
+) -> void:
+	confirm.ask(question, yes, _network.request.bind(kind, data), player_panel.is_choosing)
 
 
 func _on_wanted_if_sure(question: String, yes: String, kind: StringName, data: Dictionary) -> void:

@@ -370,6 +370,29 @@ func test_it_night_ui_16_a_double_click_when_the_storyteller_hosts() -> void:
 		assert_eq(GameManager.phase, phase, "one step, though the host sees it at once")
 
 
+func test_it_night_ui_17_the_question_closes_when_the_turn_ends() -> void:
+	await _start(ROLE_IDS, [POISONER, FORTUNE_TELLER])
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	var game := _game(POISONER)
+	game.list.token(_table.id(IMP)).pressed.emit()
+	game.player_panel.choose_button.pressed.emit()
+	assert_true(game.confirm.visible)
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	assert_false(game.confirm.visible, "they were skipped")
+
+	# Not a question about something else
+	while _awake_side() != FORTUNE_TELLER:
+		await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	game = _game(FORTUNE_TELLER)
+	for side: int in [IMP, BUTLER]:
+		game.list.token(_table.id(side)).pressed.emit()
+	game.player_panel.choose_button.pressed.emit()
+	game.confirm.no_button.pressed.emit()
+	game.menu.leave_button.pressed.emit()
+	await _table.send(HOST, RequestKinds.WAKE_NEXT)
+	assert_true(game.confirm.visible, "they may still want to leave")
+
+
 ## Until [param side] is awake. Whoever comes before them learns or picks something.
 func _wake_up_to(side: int) -> void:
 	await _table.send(HOST, RequestKinds.WAKE_NEXT)

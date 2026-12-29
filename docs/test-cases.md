@@ -1050,6 +1050,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TABLE-09 | PLAY-01 | A player, a spectator and the Storyteller | The list, with seat numbers, for the first two; the circle for the Storyteller | Pass |
 | IT-TABLE-10 | PLAY-01, PLAY-02 | Every mix of marks and statuses; a hand goes up and down | One note at most, the most important one; every status for the Storyteller | Pass |
 | IT-TABLE-11 | PLAY-01 | Someone is executed; every character when dead | They turn grey and lie down; every character has a picture for it | Pass |
+| IT-TABLE-12 | PLAY-01 | Someone leaves after the game | "Left the game", not "reconnecting" | Pass |
 | IT-CARD-01 | PLAY-04, LOB-07 | Before the start, at the start, hidden, and opened again | Only opens by itself at the start | Pass |
 | IT-CARD-02 | PLAY-04 | The Imp dies by their own hand | The new Imp sees the card again | Pass |
 | IT-CARD-03 | PLAY-04, RULE-08 | The Drunk's card | The role they think they have | Pass |
@@ -1076,6 +1077,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-NIGHT-UI-14 | PLAY-07, NET-04 | A Storyteller who isn't the host clicks the main button twice, at night and by day | One step each time | Pass |
 | IT-NIGHT-UI-15 | PLAY-07, ST-13 | Skip the last one who wakes, then undo until someone who learned something | The question about what they learn doesn't open by itself | Pass |
 | IT-NIGHT-UI-16 | PLAY-07 | A Storyteller who hosts double-clicks the main button | One step each time | Pass |
+| IT-NIGHT-UI-17 | PLAY-05, PLAY-07 | A player is skipped while they are asked if they are sure of their choice, or if they want to leave | The question about their choice closes; the one about leaving stays | Pass |
 
 ### 2.58 Questions and sentences (`QuestionPanel`, `Wording`): `test/integration/test_game_questions.gd`
 
@@ -1119,8 +1121,11 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-13 | PLAY-04, PLAY-10 | A vote starts with the role card open, then they open it again | It's put away once, then stays | Pass |
 | IT-DAY-UI-14 | PLAY-01 | A day with 15 players, and every button of the Storyteller | Everything fits in 640 x 360, and nothing covers a player | Pass |
 | IT-DAY-UI-15 | PLAY-10 | A host who plays double-clicks to raise their hand | It stays up | Pass |
+| IT-DAY-UI-16 | PLAY-10, ST-14 | Someone drops, then the phase ends, while a player is asked if they are sure of their nomination | The question stays, then closes | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
+| IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
+| IT-END-UI-04 | NET-13, PLAY-04 | The Storyteller drops while the host, who plays, has their role card open | It's put away; the host reads why, and can end the game | Pass |
 | IT-END-UI-05 | PLAY-13, ST-14 | The Storyteller double-clicks to show every role, with "Show" under the mouse by the second click | The question stays open, and no role is shown | Pass |
 
 ### 2.60 The Storyteller's tools (`Requests`, `ViewSender`, `Room`): `test/integration/test_storyteller_tools.gd`
