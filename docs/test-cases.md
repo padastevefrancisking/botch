@@ -148,6 +148,16 @@ Run with Node's own test runner, not GUT: `npm test` in `server/room-service`.
 | UT-ROOM-20 | NET-07 | Broken, empty and huge messages | Ignored | Pass |
 | UT-ROOM-21 | NET-08 | The host is gone, and everyone else reconnects at the same moment, again and again | A new host after 45 s; the wait doesn't start over | Pass |
 | UT-ROOM-22 | NET-08 | The host was silent for too long, but their game still runs | Their connection is closed, so they return: as the host in time, otherwise as an ordinary member | Pass |
+| UT-ROOM-23 | NET-08 | The host leaves while the next person has been silent for 30 seconds | The next person who is really there hosts | Not run |
+| UT-ROOM-24 | NET-09 | One address tries to fill the room | Refused before every place is taken; friends in one home still fit | Not run |
+| UT-ROOM-25 | NET-15 | Connections that never say hello, also when there is no room | Refused or closed after a few seconds, and closed along with the room | Not run |
+| UT-ROOM-26 | NET-15 | Everyone's computer loses power, so their connections still look open | The room closes | Not run |
+| UT-ROOM-27 | NET-08, NET-10 | Someone is refused while the host has been silent for too long | The wait for a new host still starts | Not run |
+| UT-ROOM-28 | NET-01 | An address that can't be read, such as `/join/%` | "Room not found", no error | Not run |
+| UT-ROOM-29 | NET-07 | An introduction without data | Not passed on, and no error in the host's game | Not run |
+| UT-ROOM-30 | NET-09 | The host drops from a full room, someone joins, the host returns | Never more than 26 people | Not run |
+| UT-ROOM-31 | NET-08, NET-15 | With the relay: someone quits while joining, or says hello twice | Nobody stays behind who isn't there | Not run |
+| UT-ROOM-32 | NET-08 | With the relay: it doesn't answer | People can still join and leave, and a new host is chosen | Not run |
 
 ---
 
@@ -201,6 +211,7 @@ Evil count among seats 1–3 (true count 1).
 | --- | --- | --- | --- | --- | --- |
 | IT-ABIL-01 | | One copy per player | Two players share one RoleDef | Separate copies, not the RoleDef's; `me` is each owner | Pass |
 | IT-ABIL-02 | | No leaks between games | A listening ability hears a death; reset; new game, another death | The old copy hears nothing more | Pass |
+| IT-ABIL-03 | | Old players are forgotten | Undo and answer questions many times | No players from earlier replays are kept in memory | Not run |
 
 ### 2.6 Librarian (`LibrarianAbility`, `OneOfForm`): `test/integration/test_librarian.gd`
 
@@ -244,6 +255,7 @@ The roles offered come from the Washerwoman's ability.
 | IT-ROLE-01 | | Washerwoman | One other Townsfolk in play | Told that Townsfolk role, with them shown | Pass |
 | IT-ROLE-02 | | Investigator | One Minion in play | Told that Minion role, with them shown | Pass |
 | IT-ROLE-03 | Glossary "Register as" | No visible Minion | The only Minion is a Spy registering as Butler | CountInfo of Minions, 0 | Pass |
+| IT-ROLE-04 | | The only Townsfolk | 5 players with the Baron; the Washerwoman is the only Townsfolk | CountInfo of Townsfolk, 0; the Storyteller confirms it | Not run |
 
 ### 2.9 Empath (`EmpathAbility`, `CountForm`): `test/integration/test_empath.gd`
 
@@ -320,6 +332,7 @@ Washerwoman), 3 Recluse (registers as the Imp), 4 Poisoner, 5 Imp.
 | IT-UND-04 | Recluse | Registers even if dead | Execute the Recluse; night | Learns Imp | Pass |
 | IT-UND-05 | | Today only | Execute the Chef; night; night again | Chef; then nothing | Pass |
 | IT-UND-06 | Poisoned | Only the executed | Poisoned; execute the Chef; Storyteller picks the Imp | Asked once, about the Chef only; told Imp | Pass |
+| IT-UND-07 | | Night ends before their turn | Execute the Chef; the Storyteller goes to dawn before they wake; next night | Doesn't wake; nothing told | Not run |
 
 ### 2.15 Monk (`MonkAbility`, night statuses): `test/integration/test_monk.gd`
 
@@ -348,6 +361,7 @@ Seats: 0 Ravenkeeper, 1 Chef, 2 Poisoner, 3 Imp.
 | IT-RAVEN-04 | | Once | Killed at night; pick; then pick again | `can_act` false after; nothing told the second time | Pass |
 | IT-RAVEN-05 | | Any pick | Chef dead; killed at night; pick themselves | Themselves and the dead Chef pickable; learns Ravenkeeper | Pass |
 | IT-RAVEN-06 | Poisoned | Still wakes | Poisoned, killed at night; Storyteller says the Imp is the Chef | `can_act` true; told Chef | Pass |
+| IT-RAVEN-07 | | Skipped | Killed at night; skipped; next night | Doesn't wake | Not run |
 
 ### 2.17 Virgin (`VirginAbility`): `test/integration/test_virgin.gd`
 
@@ -460,6 +474,7 @@ BotC Drunk: thinks they're a Townsfolk. Seats: 0 Drunk, 1 Chef, 2 Imp, 3 Librari
 | IT-DRUNK-08 | Soldier | Attacked | Imp attacks | Dead | Pass |
 | IT-DRUNK-09 | Virgin | Nominated by a Townsfolk | Chef nominates them | Chef alive | Pass |
 | IT-DRUNK-10 |  | No leaks | The game resets | The believed ability hears nothing more | Pass |
+| IT-DRUNK-11 | RULE-08 | Picks themself | Thinks they're the Ravenkeeper; killed at night; picks themself | Learns Ravenkeeper; "Drunk" can't be chosen | Not run |
 
 ### 2.24 Recluse (`RecluseAbility`): `test/integration/test_recluse.gd`
 
@@ -527,6 +542,7 @@ BotC Scarlet Woman: becomes the Demon if they die with 5 or more alive. Seats: 0
 | IT-SCARLET-06 | Imp | Before other Minions | Imp kills themselves, in both seat orders | Scarlet Woman, whoever is picked | Pass |
 | IT-SCARLET-07 | Imp | When they don't take over | 4 alive; then 5 alive and poisoned | The Storyteller picks a Minion | Pass |
 | IT-SCARLET-08 |  | Dies as the Imp | Execute both | Good wins | Pass |
+| IT-SCARLET-09 | RULE-40 | The Imp leaves at night | The Imp leaves before their turn; then the next night | Doesn't wake as the Imp that night; attacks the next | Not run |
 
 ### 2.28 Poisoner (`PoisonerAbility`): `test/integration/test_poisoner.gd`
 
@@ -594,6 +610,10 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 | IT-VOTES-03 | RULE-22 | Raised twice | Empath raises twice | 1 | Pass |
 | IT-VOTES-04 | RULE-40 | Leaves before the count | Empath raises, then leaves | 0 | Pass |
 | IT-VOTES-05 | Butler, RULE-23 | Dead Butler | Votes without their Master; then again | 1; then can't | Pass |
+| IT-VOTES-06 | RULE-40 | The nominee leaves with the most votes | P5 on the block with 4; P2 leaves during their own vote and gets 5 | P5 is still on the block | Not run |
+| IT-VOTES-07 | RULE-40 | The nominee leaves with a tie | The same, but P2 gets 4 | P5 is still on the block | Not run |
+| IT-VOTES-08 | RULE-23, RULE-40 | A dead voter | A dead player's hand is up when the nominee leaves | They keep their last vote | Not run |
+| IT-VOTES-09 | RULE-40 | The next nomination | After IT-VOTES-06, someone else is nominated | They still have to beat 4 | Not run |
 
 ### 2.32 Running a night: `test/integration/test_night.gd`
 
@@ -642,6 +662,8 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pass |
 | IT-SETUP-05 | RULE-01 | Player count | 4 roles; 16 roles | Refused | Pass |
 | IT-SETUP-06 | Drunk | Thinks they're the Fortune Teller | Prepare the first night | No red herring | Pass |
+| IT-SETUP-07 | RULE-40 | Someone leaves during the setup questions | The Fortune Teller leaves while the red herring is being chosen | No more questions about them | Not run |
+| IT-SETUP-08 | RULE-09, RULE-40 | A departed red herring | Another good player leaves while the red herring is being chosen | They aren't offered, and are refused | Not run |
 
 ### 2.35 Leaving mid-game: `test/integration/test_depart.gd`
 
@@ -658,6 +680,8 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-DEPART-09 | RULE-40 | After the game | Evil has won; the Imp leaves | Evil still wins; nobody is told they're the Imp | Pass |
 | IT-DEPART-10 | RULE-40 | On the block | The Saint is on the block and leaves; the day ends | Nobody is executed; the game goes on | Pass |
 | IT-DEPART-11 | RULE-40 | Awake at night | The Poisoner leaves while awake, then picks | No poison; the next player wakes | Pass |
+| IT-DEPART-12 | RULE-40, Monk | Protection ends | The Monk protects the Chef and leaves; the Imp attacks the Chef | The Chef dies | Not run |
+| IT-DEPART-13 | RULE-10, RULE-40 | The Imp leaves during the setup questions | The Scarlet Woman takes over; the first night starts | Evil learns the new Imp as the Demon; the Storyteller picks bluffs for the new Imp only | Not run |
 
 ### 2.36 Role files (`src/data/roles`): `test/integration/test_role_files.gd`
 
@@ -755,6 +779,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-13 | ST-02 | Set a phase's length in the lobby, then play twice | Only the Storyteller may; both games use it, a new room doesn't | Pass |
 | IT-ROOM-14 | ST-02, NET-08 | The host leaves after lengths were set | The new host's game uses them | Pass |
 | IT-ROOM-15 | LOB-06 | Ask for random roles with 4 players, then with 5 | Refused, and nobody has a role; then the game can start | Pass |
+| IT-ROOM-16 | NET-08 | The host reopens the room they already had | Nobody has a role left from the stopped game | Not run |
 
 ### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
 
@@ -840,6 +865,14 @@ IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 | IT-CONN-22 | NET-05 | A spectator drops and returns | They get the whole game again | Pass |
 | IT-CONN-23 | NET-05, NET-11 | The Poisoner is marked as gone while awake, then returns | No role, no question and no private info, like any spectator | Pass |
 | IT-CONN-24 | RULE-13 | The host ends a game while its timer is paused | No timer is left over for the next game | Pass |
+| IT-CONN-25 | NET-11 | A player drops, then types the room's code instead of pressing Return | Same seat and role | Not run |
+| IT-CONN-26 | NET-11 | A player drops, then types a wrong code | "Room not found"; they can still return | Not run |
+| IT-CONN-27 | NET-08, NET-11 | What a player sends the host | Nothing that lets the host pass for them at the room service | Not run |
+| IT-CONN-28 | NET-08, PLAY-13 | Someone has won, and the host leaves before the lobby | The new host isn't told that there was no winner | Not run |
+| IT-CONN-29 | NET-11, PLAY-13 | Someone is away while the game ends and everyone returns to the lobby | They aren't told that there was no winner | Not run |
+| IT-CONN-30 | NET-08 | A host who was away returns after someone else took over | They see "reconnecting" until the new host lets them in | Not run |
+| IT-CONN-31 | NET-11, LOB-09 | Someone drops in the lobby after the roles were given out, then everyone does | Same seat, role and character when they return in time; the seat is free after that | Not run |
+| IT-CONN-32 | NET-13 | The Storyteller leaves a game on purpose | Everyone reads that they left, not that they may return; the host can end the game | Not run |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -851,6 +884,9 @@ IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 | IT-LINK-04 | NET-03 | The method can't open or join a room | Refused with the reason; not in a room | Pass |
 | IT-LINK-05 | NET-12 | Host a room without a name | Refused; nothing left open | Pass |
 | IT-LINK-06 | NET-03 | Leave before the room has opened | It never opens | Pass |
+| IT-LINK-07 | MENU-01 | The service answers, but the host can't be reached | Told that it failed after a minute | Not run |
+| IT-LINK-08 | NET-14 | The service closed the room while everyone was cut off from it | The game goes on; the host is told that nobody can join or return | Not run |
+| IT-LINK-09 | NET-11 | The same person connects from a second copy | The first copy says that they connected from somewhere else | Not run |
 
 ### 2.46 Undo (`History`): `test/integration/test_undo.gd`
 
@@ -880,6 +916,9 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
 | IT-UNDO-20 | ST-13 | Undo a winner declared at night | The night goes on; everyone is told, since they saw the end | Pass |
 | IT-UNDO-21 | ST-13 | Undo a second nomination with hands up, then undo closing the first vote | The first vote has only its own hands | Pass |
+| IT-UNDO-22 | ST-13 | Someone leaving ends the game | Undo is refused, and nothing is lost | Not run |
+| IT-UNDO-23 | ST-13, ST-14 | Close a vote | Undo warns that people have seen it | Not run |
+| IT-UNDO-24 | ST-13 | P4 and P7 raise their hands, someone makes a claim, P4 lowers and raises again; then play it again | The voters are in the same order | Not run |
 
 ### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
 
@@ -925,6 +964,7 @@ players do, and doing it for them, is in `test_confirming.gd`.
 | IT-ASK-34 | ST-12, NET-11 | Someone whose pick waits drops and returns | Still waiting | Pass |
 | IT-ASK-35 | ST-12, NET-07 | A player nominates or claims while the Storyteller's own step waits | "Not now", without saying that something waits; the Storyteller is told to wait | Pass |
 | IT-ASK-36 | ST-12, RULE-40 | Someone whose pick waits is marked as gone | Nothing waits anymore, and nobody is poisoned; the next player can be woken | Pass |
+| IT-ASK-37 | ST-12, RULE-40 | The Saint is about to be executed and leaves while the Storyteller is asked to confirm | The day goes on until the Storyteller presses again | Not run |
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 
@@ -982,6 +1022,8 @@ These press the real buttons, with several people connected.
 | IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
 | IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned; so is the new host, next to the warning that the host plays | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
+| IT-LOB-45 | NET-11, MENU-01 | Press "Back to the menu" while reconnecting | The menu offers Return, which brings back the same role | Not run |
+| IT-LOB-47 | NET-11 | Marked as gone, then returns | The screen says they are watching | Not run |
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
 
@@ -1031,6 +1073,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOB-40 | LOB-09 | Choose one on screen, also one that was just taken | Shown in every list once the host agrees; taken ones say who has them | Pass |
 | IT-LOB-41 | LOB-04, LOB-09 | Open the characters while giving out roles, and the other way round | Only one of the two is open | Pass |
 | IT-LOB-42 | LOB-09, NET-08 | Point at a character while someone joins; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
+| IT-LOB-46 | LOB-09, NET-11 | A spectator drops and returns during a game | Same character | Not run |
 
 ### 2.54 Phase lengths, removing someone and dealing (`PhaseLengths`, `Requests`): `test/integration/test_lobby_control.gd`
 
@@ -1149,6 +1192,8 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
 | IT-DAY-UI-19 | PLAY-09, RULE-25 | A tie without enough votes, one that clears the block, then the same count again | Only the second one says who was saved | Pass |
 | IT-DAY-UI-20 | NET-04, RULE-22 | Press "Raise hand" just as that vote closes and the next one opens | The hand isn't up in the next vote, until they press it again | Pass |
+| IT-DAY-UI-21 | PLAY-09, ST-13 | A claim waits during a vote; then it's sent back, confirmed or undone, or someone leaves | The votes so far and the votes needed are always there, with what happened last | Not run |
+| IT-DAY-UI-22 | PLAY-10, ST-12 | The nominee leaves while the nomination waits | The nominator isn't told that the Storyteller sent it back | Not run |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
 | IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
@@ -1406,6 +1451,9 @@ what isn't built, same setup.
 
 ### Defects
 
+D-31 to D-65 come from the reviews of 2026-12-30. Their tests are written together with each fix, so they're
+"Not run" until then.
+
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
 | D-1 | `constants/distribution.gd` | Resolved: RULE-03 in rules.md now uses the official BotC table, which the code already had. Open: keys are `String` while every other id is a `StringName`. | UT-DIST-03 |
@@ -1438,6 +1486,41 @@ what isn't built, same setup.
 | D-28 | `History.add` | Resolved: if the Imp left while the game was being prepared, the Storyteller was asked to allow an ending that had already happened. | IT-VIEW-19 |
 | D-29 | `Requests._raise_hand` | Resolved: a hand raised or lowered as a vote closed could count in the next one. | IT-REQ-20, IT-DAY-UI-20 |
 | D-30 | `Requests._random_roles` | Resolved: asking for random roles with fewer than 5 players did nothing, but wasn't refused. | IT-ROOM-15 |
+| D-31 | `Network.join_room` | Open: typing the right code after a drop, instead of pressing Return, makes a new person and overwrites the saved secret, so the seat is lost. | IT-CONN-25 |
+| D-32 | `Network._on_transport_failed` | Open: any wrong code makes the game forget the room it could return to. | IT-CONN-26 |
+| D-33 | `Main` | Open: "Leave the room" while reconnecting forgets the way back without asking. | IT-LOB-45 |
+| D-34 | `Network._use` | Open: the identity for the room service is a hash of the secret that the host gets, so an earlier host with a changed game can take the room from the new one. | IT-CONN-27 |
+| D-35 | `Network._become_host`, `_receive_room` | Open: after a finished game, a new host, or someone who was away, is told that there was no winner. | IT-CONN-28, IT-CONN-29 |
+| D-36 | `Network._become_client` | Open: a host who was replaced sees the old game, and nothing they press works until the new host answers. | IT-CONN-30 |
+| D-37 | `Room.drop` | Open: a short drop in the lobby loses the seat, role and character. If the host's internet fails, it happens to everyone. | IT-CONN-31 |
+| D-38 | `Room.is_waiting`, `GameScreen` | Open: when the Storyteller leaves on purpose, everyone is told to wait for them. | IT-CONN-32 |
+| D-39 | `Room.drop` | Open: a spectator who returns to a game gets another character. | IT-LOB-46 |
+| D-40 | `GameScreen._status` | Open: a player marked as gone who returns isn't told that they're watching. | IT-LOB-47 |
+| D-41 | `Night.tell_evil`, `EvilForm` | Open: if the Imp leaves during the setup questions, evil is told that the player who left is the Demon. | IT-DEPART-13 |
+| D-42 | `IdentityForm` | Open: a Drunk who thinks they're the Ravenkeeper and picks themself is told "Drunk". | IT-DRUNK-11 |
+| D-43 | `GameManager.prepare` | Open: the Storyteller is asked setup questions for someone who left. | IT-SETUP-07 |
+| D-44 | `GameManager._clear` | Open: players from earlier replays are never freed, so every undo and question uses a little more memory. | IT-ABIL-03 |
+| D-45 | `FortuneTellerAbility.prepare` | Open: a player who left can be the red herring. | IT-SETUP-08 |
+| D-46 | `MonkAbility` | Open: the protection stays when the Monk leaves. | IT-DEPART-12 |
+| D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Open: if the night ends before their turn, or they're skipped, they act on it the next night. | IT-RAVEN-07, IT-UND-07 |
+| D-48 | `WasherwomanAbility` | Open: as the only Townsfolk, they wake and are told nothing. | IT-ROLE-04 |
+| D-49 | `ImpAbility` | Open: if the Imp leaves at night, the Scarlet Woman can attack that same night. | IT-SCARLET-09 |
+| D-50 | `Day.close_vote` | Open: a nominee who left during their own vote can take the block, which saves whoever was on it, and last votes are spent on them. | IT-VOTES-06 to 09 |
+| D-51 | `History.add` | Open: if someone leaves while the Storyteller is asked whether a step may end the game, the step can happen without a yes. | IT-ASK-37 |
+| D-52 | `History.undo` | Open: if someone leaving ended the game, undo removes steps but can't bring the game back. | IT-UNDO-22 |
+| D-53 | `History.EYE_CATCHING` | Open: undoing a closed vote gives no warning, although everyone saw the result. | IT-UNDO-23 |
+| D-54 | `History._forget_last_hand` | Open: the order of the voters can change after a question or an undo. Who voted stays right. | IT-UNDO-24 |
+| D-55 | `WebRtcTransport._on_welcomed` | Open: every retry resets the time limit, so someone who can't reach the host is never told. | IT-LINK-07 |
+| D-56 | `RoomService`, `WebRtcTransport` | Open: if the service closed the room meanwhile, the host isn't told that nobody can return. | IT-LINK-08 |
+| D-57 | `RoomService._on_closed` | Open: when someone connects twice, the older copy gets a vague message that doesn't say why. | IT-LINK-09 |
+| D-58 | `DayWording` | Open: during a vote, a waiting claim hides the votes, and other events aren't shown. | IT-DAY-UI-21 |
+| D-59 | `PlayerPanel._follow_deed` | Open: "The Storyteller sent it back", although the nominee left. | IT-DAY-UI-22 |
+| D-60 | `keeper.js`, `room.js` | Open: a host in a hidden browser tab is replaced when someone joins or returns after 45 seconds, which ends the game (NET-16). | After a trial, see the roadmap |
+| D-61 | `keeper.js` | Open: a host who leaves can hand the room to someone who is already gone. | UT-ROOM-23 |
+| D-62 | `room.js`, `worker.js` | Open: one person can take every place, or open connections without end. | UT-ROOM-24, UT-ROOM-25 |
+| D-63 | `room.js` | Open: a room with only silent people never closes. | UT-ROOM-26 |
+| D-64 | `keeper.js`, `worker.js`, `room.js`, `RoomService` | Open: a refused join can skip the wait for a new host, `/join/%` and an introduction without data cause errors, and a 27th person can fit. | UT-ROOM-27 to 30 |
+| D-65 | `keeper.js`, `worker.js` | Open: only with the relay on, someone who quits while joining stays behind, and a relay that doesn't answer blocks everyone. | UT-ROOM-31, UT-ROOM-32 |
 
 ### Observations
 
@@ -1451,6 +1534,12 @@ what isn't built, same setup.
 | O-7 | Picking dead players | Resolved: the Monk and Slayer may pick a dead player, as on the wiki. Nothing happens. | Covered by IT-MONK-04 and IT-COMBO-17. |
 | O-8 | `MayorAbility` | Resolved: the Storyteller may redirect the death to a dead player, as on the wiki, so nobody dies. | Covered by IT-MAYOR-13. |
 | O-9 | `ImpAbility` | Resolved: a Mayor redirect onto the Imp counts as their own attack, so a Minion takes over. The wiki pages checked don't cover this; otherwise the Storyteller's choice could win the game for good. | Covered by IT-IMP-10. |
+| O-10 | `Room.take_over` | Not confirmed: roles may stay given out if the same host reopens the room. | Try IT-ROOM-16 first. |
+| O-11 | `WebRtcTransport` | Not confirmed: 5 seconds for each attempt may be too short on a slow connection or through the relay. | Time a friend who joins on mobile data. Over 3 seconds is too close. |
+| O-12 | `RoomService` | Not confirmed: the host doesn't notice when the service stops answering, so changing networks may cost them the room. | Move the host from Wi-Fi to a hotspot during a game. |
+| O-13 | `SavedRoom` | Not confirmed: in the browser, the way back may be lost if the tab closes right after joining. | Join, close the tab at once, and look for Return. |
+| O-14 | `Network._take_news` | After someone returns, `info_received` can repeat what they already knew. Nothing uses it yet. | Fix it before anything does. |
+| O-15 | Room service | Nothing limits how many rooms or messages one person sends, room codes are probably in Cloudflare's logs, and passes for the relay aren't renewed during a long game. | Look at it before the relay is turned on. |
 
 ### Not covered yet
 
