@@ -176,9 +176,12 @@ static func _evil(told: Dictionary, view: GameView) -> String:
 			text += " You are a Minion together with %s." % join(minions)
 		return text
 
-	var title := "Your Minion is %s." if minions.size() == 1 else "Your Minions are %s."
+	var who := "You have no Minions."
+	if not minions.is_empty():
+		var title := "Your Minion is %s." if minions.size() == 1 else "Your Minions are %s."
+		who = title % join(minions)
 	var bluffs: Array = told["bluffs"].map(role_name)
-	return (title % join(minions)) + " Not in play: %s." % join(bluffs)
+	return who + " Not in play: %s." % join(bluffs)
 
 
 ## One line of the Grimoire, as the Spy reads it.

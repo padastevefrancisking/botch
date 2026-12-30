@@ -211,7 +211,7 @@ Evil count among seats 1–3 (true count 1).
 | --- | --- | --- | --- | --- | --- |
 | IT-ABIL-01 | | One copy per player | Two players share one RoleDef | Separate copies, not the RoleDef's; `me` is each owner | Pass |
 | IT-ABIL-02 | | No leaks between games | A listening ability hears a death; reset; new game, another death | The old copy hears nothing more | Pass |
-| IT-ABIL-03 | | Old players are forgotten | Undo and answer questions many times | No players from earlier replays are kept in memory | Not run |
+| IT-ABIL-03 | | Old players are forgotten | A game with a Drunk, a poisoned player, an execution and a new Imp, then a reset, as every replay does | No player or ability of it is kept in memory | Pass |
 
 ### 2.6 Librarian (`LibrarianAbility`, `OneOfForm`): `test/integration/test_librarian.gd`
 
@@ -474,7 +474,7 @@ BotC Drunk: thinks they're a Townsfolk. Seats: 0 Drunk, 1 Chef, 2 Imp, 3 Librari
 | IT-DRUNK-08 | Soldier | Attacked | Imp attacks | Dead | Pass |
 | IT-DRUNK-09 | Virgin | Nominated by a Townsfolk | Chef nominates them | Chef alive | Pass |
 | IT-DRUNK-10 |  | No leaks | The game resets | The believed ability hears nothing more | Pass |
-| IT-DRUNK-11 | RULE-08 | Picks themself | Thinks they're the Ravenkeeper; killed at night; picks themself | Learns Ravenkeeper; "Drunk" can't be chosen | Not run |
+| IT-DRUNK-11 | RULE-08 | Picks themself | Thinks they're the Ravenkeeper; killed at night; picks themself | Learns Ravenkeeper; "Drunk" can't be chosen | Pass |
 
 ### 2.24 Recluse (`RecluseAbility`): `test/integration/test_recluse.gd`
 
@@ -652,7 +652,7 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-DAY-09 | | Vote still open | End the day during a vote | Nothing happens; nobody is executed | Pass |
 | IT-DAY-10 | RULE-11, RULE-26 | Executing the dead | A dead player is executed; nominate again | Refused: it was the day's execution | Pass |
 
-### 2.34 Setup (`Bag`, `GameManager.prepare`): `test/integration/test_setup.gd`
+### 2.34 Setup (`Bag`, `GameManager.prepare`): `test/integration/test_setup.gd`, `test_setup_departures.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -662,10 +662,10 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-SETUP-04 | RULE-04 | Duplicates | A role twice in the bag | Refused | Pass |
 | IT-SETUP-05 | RULE-01 | Player count | 4 roles; 16 roles | Refused | Pass |
 | IT-SETUP-06 | Drunk | Thinks they're the Fortune Teller | Prepare the first night | No red herring | Pass |
-| IT-SETUP-07 | RULE-40 | Someone leaves during the setup questions | The Fortune Teller leaves while the red herring is being chosen | No more questions about them | Not run |
+| IT-SETUP-07 | RULE-40 | Someone leaves during the setup questions | The Fortune Teller or the Drunk leaves during their question, a later one, or the only one (in `test_setup_departures.gd`) | No more questions about them | Pass |
 | IT-SETUP-08 | RULE-09, RULE-40 | A departed red herring | Another good player leaves while the red herring is being chosen | They aren't offered, and are refused | Pass |
 
-### 2.35 Leaving mid-game: `test/integration/test_depart.gd`
+### 2.35 Leaving mid-game: `test/integration/test_depart.gd`, `test_setup_departures.gd`
 
 | Test ID | Req | Title | Steps | Expected behaviour | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -681,7 +681,8 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-DEPART-10 | RULE-40 | On the block | The Saint is on the block and leaves; the day ends | Nobody is executed; the game goes on | Pass |
 | IT-DEPART-11 | RULE-40 | Awake at night | The Poisoner leaves while awake, then picks | No poison; the next player wakes | Pass |
 | IT-DEPART-12 | RULE-40, Monk | Protection ends | The Monk protects the Chef and leaves; the Imp attacks the Chef | The Chef dies | Not run |
-| IT-DEPART-13 | RULE-10, RULE-40 | The Imp leaves during the setup questions | The Scarlet Woman takes over; the first night starts | Evil learns the new Imp as the Demon; the Storyteller picks bluffs for the new Imp only | Not run |
+| IT-DEPART-13 | RULE-10, RULE-40 | The Imp leaves during the setup questions | The Scarlet Woman takes over; the first night starts (in `test_setup_departures.gd`) | Evil learns the new Imp as the Demon; the Storyteller picks bluffs for the new Imp only | Pass |
+| IT-DEPART-14 | RULE-10, RULE-40 | A Minion leaves during the setup questions | The first night starts (in `test_setup_departures.gd`) | Evil isn't told that they were a Minion, and their role isn't a bluff | Pass |
 
 ### 2.36 Role files (`src/data/roles`): `test/integration/test_role_files.gd`
 
@@ -932,6 +933,7 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-22 | ST-13 | Someone leaving ends the game | Undo is refused, and nothing is lost | Not run |
 | IT-UNDO-23 | ST-13, ST-14 | Close a vote | Undo warns that people have seen it | Not run |
 | IT-UNDO-24 | ST-13 | P4 and P7 raise their hands, someone makes a claim, P4 lowers and raises again; then play it again | The voters are in the same order | Not run |
+| IT-UNDO-25 | ST-13, RULE-40 | Undo the start after the Fortune Teller, the Drunk, the red herring or the Imp has left (in `test_setup_departures.gd`) | Every question that is left is asked again, and the game can start | Pass |
 
 ### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
 
@@ -1181,6 +1183,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-ASK-UI-13 | PLAY-08, ST-12 | An attack that ends the game | It says who wins first | Pass |
 | IT-ASK-UI-14 | PLAY-08 | Someone drops and returns during a question | What was picked stays | Pass |
 | IT-ASK-UI-15 | PLAY-08, ST-11 | A Storyteller who hosts double-clicks the answer, with another question after it | Only the first one is answered | Pass |
+| IT-ASK-UI-16 | RULE-08 | The Drunk thinks they're the Ravenkeeper, and picks themself | The Storyteller only confirms "Ravenkeeper", without a list; "Drunk" is never sent to them | Pass |
 | IT-WORD-01 | PLAY-06 | Every kind of info, for none, one and more | A correct sentence with names | Pass |
 | IT-WORD-02 | PLAY-05 | Every role that chooses at night | Has its own instruction | Pass |
 | IT-WORD-03 | PLAY-07, PLAY-08 | Every choice and every phase | Has a sentence and a next step, without ids | Pass |
@@ -1242,6 +1245,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-TOOL-UI-09 | PLAY-14, ST-13, NET-04 | A Storyteller who isn't the host clicks undo just after a player's choice arrived, and twice in a row | Nothing but the step it named is taken back | Pass |
 | IT-TOOL-UI-10 | PLAY-14, ST-13 | A Storyteller who hosts double-clicks undo | One step | Pass |
 | IT-TOOL-UI-11 | PLAY-15, ST-05 | A Storyteller who hosts double-clicks pause | It stays paused | Pass |
+| IT-TOOL-UI-12 | ST-13, RULE-40 | Undo the start after the Slayer has left, answer one question, then the rest | The button and the question name all the choices before the first night; after that, only the last answer | Pass |
 
 ### 2.62 The log on screen (`LogPanel`, `LogWording`): `test/integration/test_game_log_screen.gd`
 
@@ -1468,7 +1472,7 @@ what isn't built, same setup.
 
 ### Defects
 
-D-31 to D-71 come from the reviews of 2026-12-30, and from fixing what they found. Their tests are written
+D-31 to D-73 come from the reviews of 2026-12-30, and from fixing what they found. Their tests are written
 together with each fix, so they're "Not run" until then.
 
 | # | Area | Defect | Test |
@@ -1513,10 +1517,10 @@ together with each fix, so they're "Not run" until then.
 | D-38 | `Room.is_waiting`, `GameScreen` | Resolved: when the Storyteller left on purpose, everyone was told to wait for them. | IT-CONN-32 |
 | D-39 | `Room.drop` | Resolved: a spectator who returned to a game got another character. | IT-LOB-46 |
 | D-40 | `GameScreen._status` | Resolved: a player marked as gone who returned wasn't told that they were watching. | IT-LOB-47 |
-| D-41 | `Night.tell_evil`, `EvilForm` | Open: if the Imp leaves during the setup questions, evil is told that the player who left is the Demon. | IT-DEPART-13 |
-| D-42 | `IdentityForm` | Open: a Drunk who thinks they're the Ravenkeeper and picks themself is told "Drunk". | IT-DRUNK-11 |
-| D-43 | `GameManager.prepare` | Open: the Storyteller is asked setup questions for someone who left. | IT-SETUP-07 |
-| D-44 | `GameManager._clear` | Open: players from earlier replays are never freed, so every undo and question uses a little more memory. | IT-ABIL-03 |
+| D-41 | `Night.tell_evil`, `EvilForm` | Resolved: if the Imp left during the setup questions, evil was told that the player who left was the Demon. | IT-DEPART-13, IT-DEPART-14 |
+| D-42 | `IdentityForm` | Resolved: a Drunk who thought they were the Ravenkeeper and picked themself was told "Drunk". | IT-DRUNK-11, IT-ASK-UI-16 |
+| D-43 | `GameManager.prepare` | Resolved: the Storyteller was asked setup questions for someone who left. | IT-SETUP-07 |
+| D-44 | `GameManager._clear` | Resolved: players from earlier replays were never freed, so every undo and question used a little more memory. | IT-ABIL-03 |
 | D-45 | `FortuneTellerAbility.prepare` | Resolved: a player who left could be the red herring. | IT-SETUP-08 |
 | D-46 | `MonkAbility` | Open: the protection stays when the Monk leaves. | IT-DEPART-12 |
 | D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Open: if the night ends before their turn, or they're skipped, they act on it the next night. | IT-RAVEN-07, IT-UND-07 |
@@ -1544,6 +1548,8 @@ together with each fix, so they're "Not run" until then.
 | D-69 | `Network._receive_room` | Resolved: a Storyteller who dropped in the lobby returned as a player, and still saw the roles they had dealt. | IT-CONN-44 |
 | D-70 | `Room.take_over` | Resolved: a host who was replaced got another character when they returned, and roles stayed given out if the same host reopened the room. | IT-CONN-14, IT-ROOM-16 |
 | D-71 | `GameScreen` | Resolved: the question about ending the game stayed open after the Storyteller had returned. | IT-LOB-51 |
+| D-72 | `History.undo` | Resolved: undoing the start of the game after someone had left could leave it without a question and without a way to start. | IT-UNDO-25 |
+| D-73 | `Wording` | Resolved: a Demon without Minions read "Your Minions are ." | IT-WORD-01 |
 
 ### Observations
 

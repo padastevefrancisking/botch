@@ -14,7 +14,7 @@ func _init(p_receiver: PlayerState) -> void:
 	pick_default()
 
 
-## The good roles that aren't in play.
+## The good roles that aren't in play. The role of someone who left still is.
 func options() -> Array[RoleDef]:
 	var in_play := GameManager.players.map(func(p: PlayerState) -> StringName: return p.role.id)
 	return GameManager.script_roles.filter(
@@ -86,9 +86,14 @@ func _is_demon() -> bool:
 	return self.receiver.role.team == Teams.Kind.DEMON
 
 
-## Everyone on [param team] except the receiver, unless they're the Demon.
+## Everyone on [param team] except the receiver, unless they're the Demon. Not those who left, as
+## that doesn't reveal their role (RULE-40).
 func _evil(team: Teams.Kind) -> Array[PlayerState]:
 	return GameManager.players.filter(
 		func(p: PlayerState) -> bool:
-			return p.role.team == team and (p != self.receiver or team == Teams.Kind.DEMON)
+			return (
+				p.role.team == team
+				and not p.departed
+				and (p != self.receiver or team == Teams.Kind.DEMON)
+			)
 	)

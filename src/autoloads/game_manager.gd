@@ -53,6 +53,8 @@ func _clear() -> void:
 	# Disconnect old abilities first, so they don't react to the next game
 	for p in players:
 		p.ability.stop_listening()
+		# They hold on to each other, so neither would ever be freed
+		p.ability = null
 
 	players.clear()
 	script_roles.clear()
@@ -100,10 +102,11 @@ func _seat_players(game_setup: GameSetup) -> void:
 
 
 ## Lets each role make its choices before the first night, such as the red herring.
-## [method next_phase] calls it when setup ends.
+## [method next_phase] calls it when setup ends. Nothing is asked about someone who left by then.
 func prepare() -> void:
 	for p in players:
-		p.ability.prepare()
+		if not p.departed:
+			p.ability.prepare()
 
 
 func add_player(player: PlayerState) -> void:

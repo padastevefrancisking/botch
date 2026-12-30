@@ -349,6 +349,34 @@ func test_it_tool_ui_11_st_05_a_double_click_pauses_once() -> void:
 	assert_true(GameManager.timer.paused)
 
 
+func test_it_tool_ui_12_rule_40_undoing_the_start_names_every_choice() -> void:
+	const FORTUNE_TELLER := 6
+	var role_ids := ROLE_IDS + [Roles.FORTUNE_TELLER, Roles.MONK]
+	await _table.open(role_ids.size())
+	await _table.start_game(role_ids)
+	_play.open(HOST)
+	assert_eq(_undo_text(), "Undo: the last answer")
+
+	# Even someone the choices weren't about
+	var slayer := _table.id(SLAYER)
+	_table.sides[SLAYER].leave_room()
+	await _table.until(func() -> bool: return GameManager.player_by_id(slayer).departed)
+	await _table.settle()
+	assert_eq(_undo_text(), "Undo: all the choices before the first night")
+	await _play.press(_play.game(HOST).undo_button)
+	assert_eq(
+		_play.game(HOST).confirm.question.text,
+		"People have already seen this. Take back all the choices before the first night?"
+	)
+	await _play.sure(HOST)
+	assert_eq(_table.view(HOST).question()["about"], _table.id(FORTUNE_TELLER), "the first one")
+
+	await _table.confirm()
+	assert_eq(_undo_text(), "Undo: the last answer", "only that one this time")
+	await _table.confirm_all()
+	assert_eq(_undo_text(), "Undo: the last answer")
+
+
 ## Five players in the first night. Opens a window for the Storyteller and for each of
 ## [param sides].
 func _start(sides: Array) -> void:

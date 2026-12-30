@@ -12,6 +12,7 @@ const DEEDS: Dictionary[StringName, String] = {
 const OTHERS: Dictionary[StringName, String] = {
 	RequestKinds.DECLARE_WINNER: "ending the game",
 	GameAction.START: "the last answer",
+	GameAction.WHOLE_START: "all the choices before the first night",
 }
 ## By the phase that the step began.
 const BEGAN: Dictionary[StringName, String] = {

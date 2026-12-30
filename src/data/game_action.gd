@@ -6,6 +6,9 @@ extends RefCounted
 
 ## The game starts: the Storyteller's choices before the first night.
 const START := &"ACTION_START"
+## What [method History.next_undo] calls the start when undoing it takes back every choice, and not
+## only the last one. Never the kind of an action.
+const WHOLE_START := &"ACTION_WHOLE_START"
 ## Someone left for good. Not something they can ask for, so it isn't in [RequestKinds].
 const DEPART := &"ACTION_DEPART"
 ## The note that a step was taken back.

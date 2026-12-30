@@ -201,7 +201,7 @@ func next_undo() -> Dictionary:
 	var step := _actions[position]
 	return {
 		"number": position,
-		"kind": step.kind,
+		"kind": GameAction.WHOLE_START if _starts_over(position) else step.kind,
 		"player": step.player_id,
 		"entries": step.entries,
 		"was_seen": step.entries.any(func(e: Dictionary) -> bool: return e["kind"] in EYE_CATCHING),
@@ -229,6 +229,7 @@ func undo() -> void:
 	var position := _last_step()
 	var step := _actions[position]
 	var phase := GameManager.phase
+	var starts_over := _starts_over(position)
 
 	_actions.remove_at(position)
 	# They would go up in an earlier vote if closing that one is undone too
@@ -245,9 +246,24 @@ func undo() -> void:
 	var note := {"kind": step.kind, "entries": step.entries, "is_public": not is_quiet}
 	add(GameAction.new(GameAction.NOTE_UNDONE, step.player_id, note))
 
-	# There is no game without a start, so only its last answer is taken back
-	if step.kind == GameAction.START:
+	# There is no game without a start, so only its answers are taken back
+	if starts_over:
+		step.answers.clear()
+		_try(step)
+	elif step.kind == GameAction.START:
 		_reopen(step)
+
+
+## Whether undoing the step at [param position] takes back every choice from before the first night.
+## If someone left since, the questions may be different, so the old answers could end up at the
+## wrong ones.
+func _starts_over(position: int) -> bool:
+	return (
+		_actions[position].kind == GameAction.START
+		and _actions.slice(position).any(
+			func(a: GameAction) -> bool: return a.kind == GameAction.DEPART
+		)
+	)
 
 
 func _without_hands(actions: Array[GameAction]) -> Array[GameAction]:
