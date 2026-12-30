@@ -61,7 +61,7 @@ Good wins by killing the Demon. Evil wins when only two players are left alive.
 | RULE-05 | The **Storyteller seats the players and gives out the roles**. They may choose who gets each role, deal the chosen roles to random players, or start from a completely random legal game, and change anything until the game starts. Then each player privately sees their own role. |
 | RULE-06 | The bag always has exactly 1 Demon. |
 | RULE-07 | **Setup modifiers.** Some roles change the team counts while they are in play. In Trouble Brewing that's only the Baron: −2 Townsfolk, +2 Outsiders. The bag is checked against the table *after* modifiers are applied. |
-| RULE-08 | **The Drunk.** The Drunk counts as an Outsider, but they are shown a Townsfolk role that is not in play, picked by the Storyteller. They are never told they are the Drunk. Abilities still see the real role (the Drunk, an Outsider). |
+| RULE-08 | **The Drunk.** The Drunk counts as an Outsider, but they are shown a Townsfolk role that is not in play, picked by the Storyteller. They are never told they are the Drunk: if they would learn their own role, such as a Drunk "Ravenkeeper" who picks themself, they are shown the role they think they have. Abilities still see the real role (the Drunk, an Outsider). |
 | RULE-09 | **Red herring.** If the Fortune Teller is in play, the Storyteller picks one good player as their red herring. It may be the Fortune Teller. It stays the same all game. |
 
 ### Distribution table (`RULE-03`)
@@ -127,7 +127,7 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 | RULE-31 | **Evil wins** when only **2 living players** remain and one of them is the Demon. |
 | RULE-32 | If both a good and an evil win condition are met by the same event, **good wins**. |
 | RULE-33 | **Win conditions on roles.** The Saint and the Mayor have their own (section 7). They are checked before `RULE-30` and `RULE-31`, and don't apply while that player is poisoned. |
-| RULE-40 | **Leaving.** A player whose **connection drops** mid-game is still in the game: they count as alive, can be nominated and chosen, and a raised hand stays up. Their seat is held until they return or the Storyteller marks them as gone. A player who is marked as gone, or who chooses to leave, becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. Win conditions are re-checked immediately. If they come back after that, they join as a spectator and do not take their seat back. |
+| RULE-40 | **Leaving.** A player whose **connection drops** mid-game is still in the game: they count as alive, can be nominated and chosen, and a raised hand stays up. Their seat is held until they return or the Storyteller marks them as gone. A player who is marked as gone, or who chooses to leave, becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. What their ability was still doing ends at once, such as the Poisoner's poison or the Monk's protection. If a nominee becomes Departed while their vote is open, that vote doesn't count: the block and the count to beat stay as they were, and no last votes are spent. Win conditions are re-checked immediately. If they come back after that, they join as a spectator and do not take their seat back. |
 | RULE-41 | The Storyteller may also **end the game manually** and declare a winner (e.g. too many players left). |
 
 ---
@@ -151,9 +151,9 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 
 | Role | Ability |
 | --- | --- |
-| **Washerwoman** | First night only: you are shown 2 players and a Townsfolk role. One of them has that role. |
+| **Washerwoman** | First night only: you are shown 2 players and a Townsfolk role. One of them has that role. If there are no other Townsfolk in play, you learn that instead. |
 | **Librarian** | First night only: you are shown 2 players and an Outsider role. One of them has that role. If there are no Outsiders in play, you learn that instead. |
-| **Investigator** | First night only: you are shown 2 players and a Minion role. One of them has that role. |
+| **Investigator** | First night only: you are shown 2 players and a Minion role. One of them has that role. If nobody registers as a Minion, such as when the only one is a Spy who registers as good (`RULE-63`), you learn that there are none. |
 | **Chef** | First night only: you learn how many pairs of evil players sit next to each other. |
 | **Empath** | Each night, you learn how many of your 2 closest living neighbours are evil (0–2). |
 | **Fortune Teller** | Each night, choose 2 different players, yourself included if you like. You learn whether either is the Demon. Your red herring (`RULE-09`) counts as the Demon to you. |
@@ -180,7 +180,7 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 | --- | --- |
 | **Poisoner** | Each night, choose a player. They are poisoned tonight and tomorrow. It ends early if you die or stop being the Poisoner. |
 | **Spy** | Each night, you see the Grimoire. You might register as good, and as a Townsfolk or an Outsider, even when dead (`RULE-63`). |
-| **Scarlet Woman** | If the Demon dies or departs while 5 or more players are alive (counting the Demon), you become the Demon. |
+| **Scarlet Woman** | If the Demon dies or departs while 5 or more players are alive (counting the Demon), you become the Demon. If the Demon departs at night, you don't attack until the next night. |
 | **Baron** | *Setup:* 2 more Outsiders are in play, each replacing a Townsfolk (`RULE-07`). |
 
 ### Demon (evil)
