@@ -3,6 +3,7 @@ extends GutTest
 
 
 func after_each() -> void:
+	GameManager.answers = null
 	GameManager.reset()
 
 
@@ -74,3 +75,21 @@ func test_it_setup_06_drunk_who_thinks_they_are_the_fortune_teller() -> void:
 	assert_eq(players[0].shown_role.id, Roles.FORTUNE_TELLER)
 	for p in players:
 		assert_false(p.has_status(Statuses.RED_HERRING), "only a real Fortune Teller has one")
+
+
+func test_it_setup_08_rule_40_a_departed_player_is_no_red_herring() -> void:
+	var players := TroubleBrewing.start(
+		[Roles.FORTUNE_TELLER, Roles.RECLUSE, Roles.SPY, Roles.CHEF, Roles.IMP]
+	)
+	GameManager.depart(players[3])
+
+	# Nothing answered yet, so the question stays open
+	GameManager.answers = Answers.new([])
+	GameManager.prepare()
+	assert_eq(GameManager.answers.open["options"], [players[0].id, players[1].id])
+
+	# A changed game could still send their id
+	GameManager.answers = Answers.new([players[3].id])
+	GameManager.prepare()
+	assert_true(GameManager.answers.has_bad_answer)
+	assert_false(players[3].has_status(Statuses.RED_HERRING))
