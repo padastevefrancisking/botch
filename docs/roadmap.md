@@ -87,8 +87,8 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 
 ## Whenever there's time
 
-- [ ] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12). Try five first: Empath, Butler, Imp, raised
-      hand, poisoned. Words are used until then
+- [x] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12), in `assets/Icons/`
+- [ ] Put the icons on the game's screens. Words are used until then
 - [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
       tools CI no longer uses
 - [x] Use the same fixed `gdtoolkit` version in CI and on our own computers
