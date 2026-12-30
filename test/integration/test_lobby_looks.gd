@@ -220,7 +220,9 @@ func test_it_lob_42_lob_09_pointing_at_a_character() -> void:
 	assert_eq(picker.portrait.texture, Looks.portrait(wanted))
 	assert_eq(picker.button(wanted).figure.effect, LookFigure.Effect.OUTLINE)
 	picker.button(_look(HOST)).focus_exited.emit()
-	await _table.join("P2")
+	# Not someone who joins: they get a random character, which could be this one
+	await _table.send(HOST, RequestKinds.SET_SEAT_COUNT, {"count": 10})
+	assert_eq(_table.sides[1].room.seat_count, 10)
 	assert_eq(picker.portrait.texture, Looks.portrait(wanted), "whatever happens meanwhile")
 	picker.button(wanted).mouse_exited.emit()
 	assert_eq(picker.portrait.texture, Looks.portrait(_look(1)))

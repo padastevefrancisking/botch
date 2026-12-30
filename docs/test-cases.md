@@ -1089,7 +1089,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOB-39 | LOB-09 | Fill the room, then someone leaves | All different; theirs is free again | Pass |
 | IT-LOB-40 | LOB-09 | Choose one on screen, also one that was just taken | Shown in every list once the host agrees; taken ones say who has them | Pass |
 | IT-LOB-41 | LOB-04, LOB-09 | Open the characters while giving out roles, and the other way round | Only one of the two is open | Pass |
-| IT-LOB-42 | LOB-09, NET-08 | Point at a character while someone joins; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
+| IT-LOB-42 | LOB-09, NET-08 | Point at a character while the lobby changes; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
 | IT-LOB-46 | LOB-09, NET-11 | A spectator drops and returns during a game | Same character, and newcomers don't get it meanwhile | Pass |
 
 ### 2.54 Phase lengths, removing someone and dealing (`PhaseLengths`, `Requests`): `test/integration/test_lobby_control.gd`
