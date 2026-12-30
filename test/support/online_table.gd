@@ -43,6 +43,9 @@ var seen: Array[Array] = []
 ## Makes the [Transport] each side uses.
 var new_transport := func() -> Transport: return LocalTransport.new()
 
+## What each new side runs. A test can use a subclass, to see what arrives.
+var network_script: GDScript = NetworkScript
+
 var _echoes: Array[Echo] = []
 var _round := 0
 
@@ -264,7 +267,7 @@ func _add_side() -> NetworkScript:
 	add_child(root)
 	get_tree().set_multiplayer(SceneMultiplayer.new(), root.get_path())
 
-	var network := NetworkScript.new()
+	var network: NetworkScript = network_script.new()
 	network.name = "Network"
 	network.saved = SavedRoom.new(
 		"user://test_%d_%d.cfg" % [OS.get_process_id(), get_instance_id() + number]

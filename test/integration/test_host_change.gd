@@ -151,3 +151,71 @@ func test_it_conn_24_rule_13_the_host_forgets_the_old_timer() -> void:
 	# The next game shows no time while it's being prepared
 	for side: int in [HOST, MONK]:
 		assert_false(_table.view(side).has_timer())
+
+
+func test_it_conn_28_play_13_host_leaves_after_someone_won() -> void:
+	await _start()
+	await _lose_connection(MONK)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	for side: int in [IMP, POISONER, MONK]:
+		watch_signals(_table.sides[side])
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(IMP, [POISONER, MONK, UNDERTAKER, SLAYER])
+	for side: int in [IMP, POISONER]:
+		assert_signal_not_emitted(_table.sides[side], "game_stopped", "they saw who won")
+	assert_signal_emitted_with_parameters(
+		_table.sides[MONK], "game_stopped", [StopReasons.EVIL_WON]
+	)
+
+
+func test_it_conn_29_play_13_away_while_the_game_ends() -> void:
+	await _start()
+	await _lose_connection(MONK)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	assert_eq(await _table.send(HOST, RequestKinds.BACK_TO_LOBBY), OK)
+	watch_signals(_table.sides[MONK])
+	_table.sides[MONK]._transport.open_as_client()
+	await _table.until(func() -> bool: return _table.id(MONK) != &"")
+	await _table.settle()
+	assert_signal_emitted_with_parameters(
+		_table.sides[MONK], "game_stopped", [StopReasons.GOOD_WON]
+	)
+
+	# Nobody wins the next one, whoever won before
+	await _table.start_game(ROLE_IDS)
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(IMP, [POISONER, MONK, UNDERTAKER, SLAYER])
+	assert_signal_emitted_with_parameters(
+		_table.sides[MONK], "game_stopped", [StopReasons.HOST_LEFT]
+	)
+
+
+func test_it_conn_34_play_13_new_host_missed_the_last_game() -> void:
+	await _table.open(6)
+	await _table.send(6, RequestKinds.LEAVE_SEAT)
+	await _table.start_game(ROLE_IDS)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	await _lose_connection(IMP)
+	await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
+
+	# The next game goes on without them, and then they have to host
+	await _table.send(6, RequestKinds.TAKE_SEAT)
+	for i in ROLE_IDS.size():
+		var data := {"member": _table.id(i + 2), "role": ROLE_IDS[i]}
+		await _table.send(HOST, RequestKinds.ASSIGN_ROLE, data)
+	assert_eq(await _table.send(HOST, RequestKinds.START_GAME), OK)
+	watch_signals(_table.sides[MONK])
+	_table.sides[HOST].leave_room()
+	await _table.until_hosted_by(IMP, [POISONER, MONK, UNDERTAKER, SLAYER, 6])
+	assert_signal_emitted_with_parameters(
+		_table.sides[MONK], "game_stopped", [StopReasons.HOST_LEFT]
+	)
+
+
+## [param side]'s internet fails, but their game stays open and keeps trying to return.
+func _lose_connection(side: int) -> void:
+	var member := _table.host_room().member_by_id(_table.id(side))
+	_table.sides[side]._close_peer()
+	_table.sides[side]._on_host_lost()
+	await _table.until(func() -> bool: return not member.is_online)
+	await _table.settle()

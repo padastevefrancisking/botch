@@ -15,6 +15,7 @@ extends Control
 @export var credits_button: Button
 @export var quit_button: Button
 @export var message: Label
+@export var confirm: ConfirmPanel
 @export var fog: Fog
 ## So people can see that they have the same version (MENU-04).
 @export var version_label: Label
@@ -23,6 +24,7 @@ var _network: Main.NetworkScript
 var _new_transport: Callable
 var _settings: Settings
 var _is_connecting := false
+var _not_in_codes := RegEx.create_from_string("[\\s-]")
 
 
 func setup(network: Main.NetworkScript, new_transport: Callable, settings: Settings) -> void:
@@ -76,9 +78,10 @@ func _update_buttons() -> void:
 	cancel_button.visible = _is_connecting
 
 
-## Codes only have capitals, but people type them in any way.
+## Codes only have capitals, but people type them in any way. The room service reads them like this
+## too, so "abc-234" is the room we saved as "ABC234".
 func _code() -> String:
-	return code_edit.text.strip_edges().to_upper()
+	return _not_in_codes.sub(code_edit.text, "", true).to_upper()
 
 
 ## Call it before connecting, because the answer may come at once.
@@ -108,7 +111,25 @@ func _on_create() -> void:
 	_network.host_room(_new_transport.call(), name_edit.text)
 
 
+## Joining makes us someone new, so ask first if we already are someone in that room (NET-11).
+## Another copy of the game on this computer may be that person, so we can't just return.
 func _on_join() -> void:
+	if not _network.saved.is_for(_code()):
+		_join_as_new()
+		return
+
+	var who := _network.saved.display_name
+	var text := "You were in this room as %s. Return as %s?\n" % [who, who]
+	confirm.choose(
+		text + "Still playing in another window? Join as someone new.",
+		"Return",
+		_on_return,
+		"Join as someone new",
+		_join_as_new
+	)
+
+
+func _join_as_new() -> void:
 	_remember_name()
 	_start_connecting()
 	_network.join_room(_new_transport.call(), _code(), name_edit.text)

@@ -865,14 +865,17 @@ IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 | IT-CONN-22 | NET-05 | A spectator drops and returns | They get the whole game again | Pass |
 | IT-CONN-23 | NET-05, NET-11 | The Poisoner is marked as gone while awake, then returns | No role, no question and no private info, like any spectator | Pass |
 | IT-CONN-24 | RULE-13 | The host ends a game while its timer is paused | No timer is left over for the next game | Pass |
-| IT-CONN-25 | NET-11 | A player drops, then types the room's code instead of pressing Return | Same seat and role | Not run |
-| IT-CONN-26 | NET-11 | A player drops, then types a wrong code | "Room not found"; they can still return | Not run |
-| IT-CONN-27 | NET-08, NET-11 | What a player sends the host | Nothing that lets the host pass for them at the room service | Not run |
-| IT-CONN-28 | NET-08, PLAY-13 | Someone has won, and the host leaves before the lobby | The new host isn't told that there was no winner | Not run |
-| IT-CONN-29 | NET-11, PLAY-13 | Someone is away while the game ends and everyone returns to the lobby | They aren't told that there was no winner | Not run |
-| IT-CONN-30 | NET-08 | A host who was away returns after someone else took over | They see "reconnecting" until the new host lets them in | Not run |
+| IT-CONN-25 | NET-11 | A player drops, then types the room's code with a space and a dash, instead of pressing Return (in `test_lobby_screen.gd`) | It asks first; "Return" gives the same seat and role | Pass |
+| IT-CONN-26 | NET-11 | A player drops, then types a wrong code; later their own room is gone | "Room not found"; they can still return, until their own room is gone | Pass |
+| IT-CONN-27 | NET-08, NET-11 | What a player sends the host | Nothing that lets the host pass for them at the room service, which still knows them when they return | Pass |
+| IT-CONN-28 | NET-08, PLAY-13 | Someone has won, and the host leaves before the lobby | Nobody is told that there was no winner; someone who was away reads who won | Pass |
+| IT-CONN-29 | NET-11, PLAY-13 | Someone is away while the game ends and everyone returns to the lobby | They read who won; if nobody wins the next game, they aren't told the old winner | Pass |
+| IT-CONN-30 | NET-08 | A host who was away returns after someone else took over (in `test_lobby_screen.gd`) | They see "reconnecting" until the new host lets them in | Pass |
 | IT-CONN-31 | NET-11, LOB-09 | Someone drops in the lobby after the roles were given out, then everyone does | Same seat, role and character when they return in time; the seat is free after that | Not run |
 | IT-CONN-32 | NET-13 | The Storyteller leaves a game on purpose | Everyone reads that they left, not that they may return; the host can end the game | Not run |
+| IT-CONN-33 | NET-11 | Return with a room that an older version of the game saved, without the second secret | Same seat and role, and the room service knows them from then on | Pass |
+| IT-CONN-34 | NET-08, PLAY-13 | The next host was away since someone won, and the host leaves during the next game | Nobody is told that the old winner won this one | Pass |
+| IT-CONN-35 | NET-08, PLAY-13 | Two people are away when someone wins, then the host leaves and one of the two becomes the host | They aren't told that there was no winner | Not run |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -1022,8 +1025,9 @@ These press the real buttons, with several people connected.
 | IT-LOB-36 | LOB-02 | The Storyteller drops in the lobby, then returns | Everyone is told; roles taken back; they're a player | Pass |
 | IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned; so is the new host, next to the warning that the host plays | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
-| IT-LOB-45 | NET-11, MENU-01 | Press "Back to the menu" while reconnecting | The menu offers Return, which brings back the same role | Not run |
+| IT-LOB-45 | NET-11, MENU-01 | Press "Back to the menu" while reconnecting | The menu offers Return, which brings back the same role | Pass |
 | IT-LOB-47 | NET-11 | Marked as gone, then returns | The screen says they are watching | Not run |
+| IT-LOB-48 | NET-11 | A second copy of the game on one computer types the code, and joins as someone new | A new person without a role; the first copy stays in its seat | Pass |
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
 
@@ -1451,7 +1455,7 @@ what isn't built, same setup.
 
 ### Defects
 
-D-31 to D-65 come from the reviews of 2026-12-30. Their tests are written together with each fix, so they're
+D-31 to D-66 come from the reviews of 2026-12-30. Their tests are written together with each fix, so they're
 "Not run" until then.
 
 | # | Area | Defect | Test |
@@ -1486,12 +1490,12 @@ D-31 to D-65 come from the reviews of 2026-12-30. Their tests are written togeth
 | D-28 | `History.add` | Resolved: if the Imp left while the game was being prepared, the Storyteller was asked to allow an ending that had already happened. | IT-VIEW-19 |
 | D-29 | `Requests._raise_hand` | Resolved: a hand raised or lowered as a vote closed could count in the next one. | IT-REQ-20, IT-DAY-UI-20 |
 | D-30 | `Requests._random_roles` | Resolved: asking for random roles with fewer than 5 players did nothing, but wasn't refused. | IT-ROOM-15 |
-| D-31 | `Network.join_room` | Open: typing the right code after a drop, instead of pressing Return, makes a new person and overwrites the saved secret, so the seat is lost. | IT-CONN-25 |
-| D-32 | `Network._on_transport_failed` | Open: any wrong code makes the game forget the room it could return to. | IT-CONN-26 |
-| D-33 | `Main` | Open: "Leave the room" while reconnecting forgets the way back without asking. | IT-LOB-45 |
-| D-34 | `Network._use` | Open: the identity for the room service is a hash of the secret that the host gets, so an earlier host with a changed game can take the room from the new one. | IT-CONN-27 |
-| D-35 | `Network._become_host`, `_receive_room` | Open: after a finished game, a new host, or someone who was away, is told that there was no winner. | IT-CONN-28, IT-CONN-29 |
-| D-36 | `Network._become_client` | Open: a host who was replaced sees the old game, and nothing they press works until the new host answers. | IT-CONN-30 |
+| D-31 | `Network.join_room`, `MainMenu` | Resolved: typing the right code after a drop, instead of pressing Return, made a new person and overwrote the saved secret, so the seat was lost. | IT-CONN-25, IT-LOB-48 |
+| D-32 | `Network._on_transport_failed` | Resolved: any wrong code made the game forget the room it could return to. | IT-CONN-26 |
+| D-33 | `Main` | Resolved: "Leave the room" while reconnecting forgot the way back without asking. | IT-LOB-45 |
+| D-34 | `Network._use` | Resolved: the identity for the room service was a hash of the secret that the host gets, so an earlier host with a changed game could take the room from the new one. | IT-CONN-27, IT-CONN-33 |
+| D-35 | `Network._become_host`, `_receive_room` | Resolved: after a finished game, a new host, or someone who was away, was told that there was no winner. | IT-CONN-28, IT-CONN-29, IT-CONN-34 |
+| D-36 | `Network._become_client` | Resolved: a host who was replaced saw the old game, and nothing they pressed worked until the new host answered. | IT-CONN-30 |
 | D-37 | `Room.drop` | Open: a short drop in the lobby loses the seat, role and character. If the host's internet fails, it happens to everyone. | IT-CONN-31 |
 | D-38 | `Room.is_waiting`, `GameScreen` | Open: when the Storyteller leaves on purpose, everyone is told to wait for them. | IT-CONN-32 |
 | D-39 | `Room.drop` | Open: a spectator who returns to a game gets another character. | IT-LOB-46 |
@@ -1521,6 +1525,7 @@ D-31 to D-65 come from the reviews of 2026-12-30. Their tests are written togeth
 | D-63 | `room.js` | Open: a room with only silent people never closes. | UT-ROOM-26 |
 | D-64 | `keeper.js`, `worker.js`, `room.js`, `RoomService` | Open: a refused join can skip the wait for a new host, `/join/%` and an introduction without data cause errors, and a 27th person can fit. | UT-ROOM-27 to 30 |
 | D-65 | `keeper.js`, `worker.js` | Open: only with the relay on, someone who quits while joining stays behind, and a relay that doesn't answer blocks everyone. | UT-ROOM-31, UT-ROOM-32 |
+| D-66 | `Network._become_host` | Open: if the new host was away too when someone won, whoever was away is told that there was no winner. The new host would have to ask those who saw the end. | IT-CONN-35 |
 
 ### Observations
 

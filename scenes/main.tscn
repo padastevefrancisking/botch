@@ -15,7 +15,7 @@ resource_local_to_scene = true
 shader = ExtResource("3")
 shader_parameter/progress = 0.0
 
-[node name="Main" type="Control" node_paths=PackedStringArray("menu", "lobby", "game", "settings_panel", "credits_panel", "reconnecting", "give_up_button", "wipe", "music", "click")]
+[node name="Main" type="Control" node_paths=PackedStringArray("menu", "lobby", "game", "settings_panel", "credits_panel", "reconnecting", "back_button", "wipe", "music", "click")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,7 +29,7 @@ game = NodePath("GameScreen")
 settings_panel = NodePath("SettingsPanel")
 credits_panel = NodePath("CreditsPanel")
 reconnecting = NodePath("Reconnecting")
-give_up_button = NodePath("Reconnecting/Center/Box/GiveUp")
+back_button = NodePath("Reconnecting/Center/Box/BackButton")
 wipe = NodePath("Wipe")
 music = NodePath("Music")
 click = NodePath("Click")
@@ -79,9 +79,9 @@ layout_mode = 2
 theme_type_variation = &"Notice"
 text = "Lost the connection. Trying to get back..."
 
-[node name="GiveUp" type="Button" parent="Reconnecting/Center/Box"]
+[node name="BackButton" type="Button" parent="Reconnecting/Center/Box"]
 layout_mode = 2
-text = "Leave the room"
+text = "Back to the menu"
 
 [node name="Wipe" type="ColorRect" parent="."]
 visible = false

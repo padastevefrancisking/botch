@@ -13,8 +13,8 @@ signal refused(kind: StringName, reason: StringName)
 ## The connection to the host is gone. Either [signal room_changed] follows when we are back, or
 ## [signal refused] when we can't be.
 signal connection_lost
-## The game stopped without a winner, and we're back in the lobby. [param reason] is a [StopReasons]
-## id.
+## We're back in the lobby, but didn't see anyone win: the game stopped without a winner, or we were
+## away. [param reason] is a [StopReasons] id.
 signal game_stopped(reason: StringName)
 
 const HOST_PEER := 1
@@ -34,6 +34,10 @@ var my_id: StringName
 var _name := ""
 ## Proves who we are. Our id comes from it, so any host can check it without having met us.
 var _secret := ""
+## Proves to the room service who we are. Never sent to the host, who could take our place there.
+var _service_secret := ""
+## The code of the room we're in or trying to get in. Empty until our own new room has one.
+var _code := ""
 var _transport: Transport
 var _is_leaving := false
 # Only for the host
@@ -54,7 +58,7 @@ func _ready() -> void:
 ## to share is then in [member room].
 func host_room(transport: Transport, display_name: String) -> void:
 	_close_room()
-	_start_as(display_name, _new_secret())
+	_start_as(display_name, _new_secret(), _new_secret(), "")
 
 	var reason := room.join(Member.new(_id_from(_secret), display_name, HOST_PEER))
 	if reason != RefuseReasons.NONE:
@@ -66,11 +70,11 @@ func host_room(transport: Transport, display_name: String) -> void:
 	transport.host()
 
 
-## Asks the host of the room called [param code] to let us in. Wait for [signal room_changed] or
-## [signal refused].
+## Asks the host of the room called [param code] to let us in, as someone new. Wait for
+## [signal room_changed] or [signal refused].
 func join_room(transport: Transport, code: String, display_name: String) -> void:
 	_close_room()
-	_start_as(display_name, _new_secret())
+	_start_as(display_name, _new_secret(), _new_secret(), code)
 	_use(transport)
 	transport.join(code)
 
@@ -80,11 +84,17 @@ func join_room(transport: Transport, code: String, display_name: String) -> void
 func return_to_room(transport: Transport) -> void:
 	_close_room()
 	if not saved.restore():
+		# Unreadable, so there's nothing to offer again
+		saved.forget()
 		transport.free()
 		_on_transport_failed(RefuseReasons.ROOM_NOT_FOUND)
 		return
 
-	_start_as(saved.display_name, saved.secret)
+	# Without one, we're new to the service, but the host still knows us
+	var service_secret := saved.service_secret
+	if service_secret == "":
+		service_secret = _new_secret()
+	_start_as(saved.display_name, saved.secret, service_secret, saved.code)
 	_use(transport)
 	transport.join(saved.code)
 
@@ -156,14 +166,16 @@ func _close_peer() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 
 
-func _start_as(display_name: String, secret: String) -> void:
+func _start_as(display_name: String, secret: String, service_secret: String, code: String) -> void:
 	_name = display_name
 	_secret = secret
+	_service_secret = service_secret
+	_code = code
 
 
 func _use(transport: Transport) -> void:
 	_transport = transport
-	transport.identity = ("room service:" + _secret).sha256_text()
+	transport.identity = _service_secret.sha256_text()
 	add_child(transport)
 	transport.opened.connect(_on_transport_opened)
 	transport.failed.connect(_on_transport_failed)
@@ -179,12 +191,14 @@ func _id_from(secret: String) -> StringName:
 
 ## So that we can return if the connection drops.
 func _save_room() -> void:
-	if saved.code == room.code and saved.secret == _secret:
+	var is_same := saved.secret == _secret and saved.service_secret == _service_secret
+	if is_same and saved.code == room.code:
 		return
 
 	saved.code = room.code
 	saved.display_name = _name
 	saved.secret = _secret
+	saved.service_secret = _service_secret
 	saved.store()
 
 
@@ -195,11 +209,15 @@ func _become_host() -> void:
 		room.join(Member.new(my_id, _name))
 
 	var was_playing := room.is_playing
+	var winner := view.winner()
+	if was_playing:
+		room.last_winner = winner
 	var me := room.member_by_id(my_id)
 	room.take_over(me)
 	room.bring_back(me, HOST_PEER)
 	if room.code == "":
 		room.code = _transport.code
+	_code = room.code
 
 	GameManager.reset()
 	view = GameView.new()
@@ -210,7 +228,7 @@ func _become_host() -> void:
 	_save_room()
 	_update_everyone()
 
-	if was_playing:
+	if was_playing and winner == Winners.NONE:
 		game_stopped.emit(StopReasons.HOST_LEFT)
 	if room.members.size() > 1:
 		get_tree().create_timer(seconds_to_return).timeout.connect(_remove_absent.bind(room))
@@ -229,9 +247,13 @@ func _become_client() -> void:
 		GameManager.reset()
 
 	# Nobody until the host lets us in, so nothing is sent before that
+	var was_in := my_id != &""
 	my_id = &""
 	_requests = null
 	_views = null
+	if was_in:
+		view.is_catching_up = true
+		connection_lost.emit()
 
 
 func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
@@ -239,7 +261,10 @@ func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 	var reason := _requests.handle(sender, kind, data)
 	# What we knew was about a game that is over, its timer too
 	if was_playing and not room.is_playing:
+		room.last_winner = view.winner()
 		view = GameView.new()
+	elif room.is_playing and not was_playing:
+		room.game_id = randi()
 	if reason == RefuseReasons.NONE:
 		_update_everyone()
 	return reason
@@ -357,6 +382,7 @@ func _receive_request(kind: Variant, data: Variant) -> void:
 @rpc("authority", "reliable")
 func _receive_room(member_id: StringName, room_view: Dictionary) -> void:
 	var old_host := room.host_id
+	var old_game := room.game_id
 	var was_playing := room.is_playing
 	my_id = member_id
 	room.load_view(room_view)
@@ -370,8 +396,18 @@ func _receive_room(member_id: StringName, room_view: Dictionary) -> void:
 	room_changed.emit()
 
 	if was_playing and not room.is_playing and not had_winner:
-		var reason := StopReasons.HOST_LEFT if is_new_host else StopReasons.HOST_ENDED_IT
-		game_stopped.emit(reason)
+		# A new host who was away may only know about an earlier game than ours
+		var knows_winner := not is_new_host or room.game_id == old_game
+		game_stopped.emit(_stop_reason(is_new_host, knows_winner))
+
+
+func _stop_reason(is_new_host: bool, knows_winner: bool) -> StringName:
+	match room.last_winner if knows_winner else Winners.NONE:
+		Winners.GOOD:
+			return StopReasons.GOOD_WON
+		Winners.EVIL:
+			return StopReasons.EVIL_WON
+	return StopReasons.HOST_LEFT if is_new_host else StopReasons.HOST_ENDED_IT
 
 
 @rpc("authority", "reliable")
@@ -397,7 +433,8 @@ func _on_transport_opened(peer: MultiplayerPeer, we_are_host: bool) -> void:
 
 
 func _on_transport_failed(reason: StringName) -> void:
-	if reason == RefuseReasons.ROOM_NOT_FOUND:
+	# A wrong code says nothing about the room we can return to
+	if reason == RefuseReasons.ROOM_NOT_FOUND and saved.is_for(_code):
 		saved.forget()
 	_close_room()
 	refused.emit(&"", reason)

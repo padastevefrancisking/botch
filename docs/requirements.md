@@ -23,7 +23,7 @@ given/when/then so they can become tests directly.
 | NET-08 | The **room outlives its host**. When the host leaves, or their connection has been gone for **45 seconds**, the earliest person to have joined who is still connected becomes the host, and the code stays the same. In the lobby everyone keeps their spot, but roles already given out are cleared. A game in progress **ends with no winner**, and everyone returns to the lobby and is told why. If the old host comes back, they join as an ordinary person. |
 | NET-09 | Room size: up to 15 players, or fewer if the Storyteller wants (`LOB-08`), + 1 Storyteller + spectators (spectator limit: 10, adjustable). When every seat is taken, the next person joins as a spectator. |
 | NET-10 | Everyone in a room runs the **same version** of the game. Anyone else is refused, with the reason. |
-| NET-11 | A person whose connection dropped can **return as themselves**, even after restarting the game, using a secret saved on their computer. They get back what they already knew: their role, their private info and the public log. A player marked as gone returns as a spectator. In the **lobby**, their seat, role and character are held for as long as after a host change (`NET-08`), except the Storyteller's spot, which is empty at once (`LOB-02`). While the game tries to reconnect, they can go **back to the menu** without giving up their seat, and return from there (`MENU-01`). |
+| NET-11 | A person whose connection dropped can **return as themselves**, even after restarting the game, using a secret saved on their computer. The room service knows them by a **second secret**, which the host never gets, so a host can't take someone's place there. They get back what they already knew: their role, their private info and the public log. A player marked as gone returns as a spectator. In the **lobby**, their seat, role and character are held for as long as after a host change (`NET-08`), except the Storyteller's spot, which is empty at once (`LOB-02`). While the game tries to reconnect, they can go **back to the menu** without giving up their seat, and return from there (`MENU-01`). If they type the room's code instead, the menu asks whether to **return as themselves** or join as someone new, because another copy of the game on the same computer may be that person. A wrong code doesn't take away the way back. |
 | NET-12 | Everyone has a **name**. An empty one is refused, and a second "Ana" becomes "Ana (2)". |
 | NET-13 | If the **Storyteller's connection drops** while the host is still there, the game pauses: the timer stops and requests are refused. The host can wait, or end the game with no winner. |
 | NET-14 | If the **room service** goes down, a game in progress goes on. Nobody can join or return until it's back. If nobody in the room could reach it for a minute, it has closed the room (`NET-15`): the game still goes on, but nobody can join or return any more, and the host is told. |
@@ -52,6 +52,9 @@ The game only knows the `Transport` class, so another method can replace this on
 **Known limit:** the host's computer knows every role, so a host who also plays could read them with a
 modified game. Only a server that isn't a player's computer would prevent that. The lobby warns
 everyone instead (`LOB-02`).
+
+**Known limit:** every host gets the secret that proves who you are to the next host (`NET-11`). So someone
+who was the host, with a modified game, could join a later game in the same room as you, and see your role.
 
 ---
 
@@ -86,7 +89,7 @@ everyone instead (`LOB-02`).
 | PLAY-10 | Players **nominate, raise or lower a hand, and claim to be the Slayer** with buttons that only show when the rules allow it. The host still checks. While choosing someone in the list, they can cancel. A nomination or claim that is sent back (`ST-12`) tells only whoever made it. |
 | PLAY-11 | During a vote, the **Butler** is reminded who their Master is. It never stops them from voting. |
 | PLAY-12 | The Storyteller **clicks a player** in the circle to nominate, vote or claim for them (`ST-16`), to mark them as gone if their connection dropped (`NET-06`), or to write a **note** about them (`ST-01`). The main button names who is about to be executed. |
-| PLAY-13 | When the game ends, everyone reads who won. The Storyteller then shows the roles, one player at a time or all at once (`ST-15`). The host takes everyone back to the lobby, and is asked first if some roles are still hidden. |
+| PLAY-13 | When the game ends, everyone reads who won. Someone whose game was still trying to reconnect at that moment reads it in the lobby. The Storyteller then shows the roles, one player at a time or all at once (`ST-15`). The host takes everyone back to the lobby, and is asked first if some roles are still hidden. |
 | PLAY-14 | The Storyteller always sees an **undo** button that names what it takes back, such as "Undo: Ana's nomination" (`ST-13`). |
 | PLAY-15 | Next to the time, the Storyteller has buttons for **30 seconds less or more, pause and reset** (`ST-05`), only in a phase that has a timer. |
 | PLAY-16 | What the Storyteller **announces** (`ST-07`) stands at the top of everyone's screen until the next phase, or the next announcement. |
@@ -98,7 +101,7 @@ everyone instead (`LOB-02`).
 
 | ID | Requirement |
 | --- | --- |
-| MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
+| MENU-01 | The game opens on the main menu. A person enters a name, then creates a room or joins one with its code, in capitals or not, and with or without spaces and dashes. They can cancel while connecting. If they were in a room that may still be open, they can return to it (`NET-11`). When something fails, the menu says why and keeps what they typed. |
 | MENU-02 | The settings can be opened from the main menu, the lobby, and the **menu during a game**, which is also the way to leave it: music and sound volume, full screen and fewer animations. They work at once and are remembered on that computer, together with the last name used to create or join a room. A missing or damaged settings file means the usual settings. The settings close when the game starts, so they never cover the role card. Escape closes whatever is open, or opens the menu during a game. |
 | MENU-03 | The main menu has **credits**, which name everyone whose work the game uses and say that it is a fan game. |
 | MENU-04 | The main menu shows the game's version, so people can see that they have the same one. |
