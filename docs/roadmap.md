@@ -22,7 +22,8 @@ Last updated: 2026-12-30
 - [ ] The host loses internet for 20 seconds: everyone keeps their role
 - [ ] A player closes the game and returns: same seat and role
 - [ ] The web version together with the Windows version, on two networks
-- [ ] Someone on mobile data
+- [ ] Someone on mobile data. Time how long joining takes: over 3 seconds is too close to the limit of 5
+- [ ] The host moves from Wi-Fi to a hotspot during a game: the game goes on
 - [ ] Full screen on Linux
 
 ## Next, in this order
@@ -52,12 +53,35 @@ Before friends get 0.2.0:
 
 Before the town:
 
-- [ ] `src/autoloads`: nearly everything depends on it
-- [ ] `server/room-service`
-- [ ] `src/abilities`, compared with [rules.md](rules.md)
-- [ ] `src/data`: days, votes, nights and undo
-- [ ] A nomination and vote, up to the execution
-- [ ] A player who drops out and returns
+- [x] `src/autoloads`: nearly everything depends on it
+- [x] `server/room-service`
+- [x] `src/abilities`, compared with [rules.md](rules.md)
+- [x] `src/data`: days, votes, nights and undo
+- [x] A nomination and vote, up to the execution
+- [x] A player who drops out and returns
+
+### Fix what the reviews found
+
+The bugs are D-31 to D-65 in [test-cases.md](test-cases.md). Each group gets its own branch, in this order.
+
+Before playing with friends:
+
+- [ ] Keeping your seat: returning, wrong codes, leaving while reconnecting, taking over a room (D-31 to D-36)
+- [ ] The lobby and the room: short drops, a Storyteller who leaves (D-37 to D-40). After the one above, as both
+      change `network.gd`
+- [ ] Wrong or secret information: the Demon, the Drunk, setup questions (D-41 to D-44)
+- [ ] The abilities, written by the owner: Fortune Teller, Monk, Ravenkeeper, Undertaker, Washerwoman, Imp
+      (D-45 to D-49)
+
+After that:
+
+- [ ] Votes and undo (D-50 to D-54)
+- [ ] Connecting (D-55 to D-57)
+- [ ] What the screens say during a vote (D-58, D-59)
+- [ ] The room service (D-61 to D-65). It has to be put online again afterwards
+- [ ] Try to keep a browser host's game running in a hidden tab (D-60): host in Chrome, Edge and Firefox, hide the
+      tab for 10 minutes, and see if a friend can still join. Then change `NET-16` and the lobby's warning
+- [ ] The Storyteller chooses which statuses a poisoned Spy sees, not only the roles. A feature, so plan it first
 
 For a folder: `/code-review medium --include-pre-existing src/net`
 
