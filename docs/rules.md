@@ -94,12 +94,12 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 
 | ID | Rule |
 | --- | --- |
-| RULE-10 | **First night.** With 7 or more players, the evil players learn each other: the Minions learn who the Demon and the other Minions are, and the Demon learns who the Minions are. The Demon also learns **3 good roles that are not in play**, to bluff as. First-night abilities then resolve in night order (section 8). The Demon does not kill on the first night. |
+| RULE-10 | **First night.** If the game started with 7 or more players, the evil players learn each other: the Minions learn who the Demon and the other Minions are, and the Demon learns who the Minions are. The Demon also learns **3 good roles that are not in play**, to bluff as. Someone who has left by then isn't named, as leaving doesn't reveal their role (`RULE-40`), and their role still counts as in play. First-night abilities then resolve in night order (section 8). The Demon does not kill on the first night. |
 | RULE-11 | **Day.** Players move around, talk and make nominations (section 5). There is at most **one execution** per day, and there may be none. |
 | RULE-12 | **Night.** Each player is alone in their own house. They can move and talk inside it, but can't go out, and nobody hears them except a Storyteller who is there. The Storyteller wakes roles one at a time in night order. Deaths caused at night are announced at dawn, without saying how or why. |
 | RULE-13 | **Talks, Discussion, Nominations and Voting** have a **timer**. Nights take as long as they need, and dawn, the execution and dusk are short, so those have none. The timer never advances the phase by itself. When it runs out, everyone is told time is up, and the **Storyteller advances the phase** when ready. The Storyteller may also advance at any time before the timer ends. |
 | RULE-14 | Win conditions (section 6) are checked after every death, whenever a player departs and at the end of every day. The game ends as soon as one is met. |
-| RULE-15 | **Small games.** With 5 or 6 players, the Minion and the Demon do not learn each other, and the Demon gets no bluffs. |
+| RULE-15 | **Small games.** If the game started with 5 or 6 players, the Minion and the Demon do not learn each other, and the Demon gets no bluffs. |
 | RULE-16 | **Dusk.** When the day is over, players walk home. They can still talk, but not nominate, vote or claim a day ability. The night can't start while someone is outside; the Storyteller can bring everyone home at once. If the day ended the game, there is no dusk. |
 
 ---
@@ -218,7 +218,8 @@ role. The order in code is `src/rules/night_order.gd`.
 Most of these exist because BotC is played around a table:
 
 - **Departed players** (`RULE-40`). They are skipped when finding neighbours, and can't be chosen. If the Demon departs, the
-  Scarlet Woman takes over, so a lost connection doesn't have to end the game.
+  Scarlet Woman takes over, so a lost connection doesn't have to end the game. Whoever leaves before the first
+  night isn't named to evil, and their role can't be a bluff (`RULE-10`).
 - **The Storyteller may choose who gets each role** (`RULE-05`). In BotC, players draw a token without
   anyone choosing it. Dealing the chosen roles at random works the same way.
 - **Timers** (`RULE-13`).

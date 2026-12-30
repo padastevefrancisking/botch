@@ -32,3 +32,38 @@ func test_it_abil_02_abilities_stop_listening_when_the_game_resets() -> void:
 	GameManager.kill(next[2], null, DeathCauses.EXECUTION)
 	assert_eq(old_listener.heard, 1, "an old game's ability hears nothing from the new one")
 	assert_eq((next[0].ability as TestFixtures.DeathListener).heard, 1)
+
+
+func test_it_abil_03_old_players_are_forgotten() -> void:
+	var old := _play_and_forget()
+	assert_eq(old.size(), 14)
+	for ref in old:
+		assert_null(ref.get_ref())
+
+
+## Plays a game in which abilities hold on to players, and starts over. Its own function, because a
+## variable that still has a player would keep them alive.
+func _play_and_forget() -> Array[WeakRef]:
+	var players := TroubleBrewing.start(
+		[
+			Roles.DRUNK,
+			Roles.POISONER,
+			Roles.UNDERTAKER,
+			Roles.CHEF,
+			Roles.SCARLET_WOMAN,
+			Roles.MONK,
+			Roles.IMP
+		]
+	)
+	GameManager.prepare()
+	GameManager.set_phase(Phases.NIGHT)
+	players[1].ability.act([players[2]] as Array[PlayerState])
+	GameManager.execute(players[3])
+	GameManager.depart(players[6])
+
+	var out: Array[WeakRef] = []
+	for player in players:
+		out.append(weakref(player))
+		out.append(weakref(player.ability))
+	GameManager.reset()
+	return out

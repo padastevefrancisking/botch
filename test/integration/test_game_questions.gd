@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-ASK-UI and IT-WORD: every question the Storyteller can get, answered on their screen, and the
 ## sentences for it. Side 0 is the host and the Storyteller.
@@ -80,6 +81,23 @@ func test_it_ask_ui_04_rule_61_a_role() -> void:
 	assert_eq(panel.preview.text, "P1 is the Saint.")
 	await _confirm()
 	assert_eq(_told(4)["reveal_id"], Roles.SAINT)
+
+
+func test_it_ask_ui_16_rule_08_drunk_who_picks_themself() -> void:
+	await _open([Roles.IMP, Roles.POISONER, Roles.MONK, Roles.DRUNK, Roles.SLAYER, Roles.VIRGIN])
+	await _table.start_game(_roles, false)
+	assert_eq(await _table.confirm(Roles.RAVENKEEPER), RefuseReasons.NONE)
+	await _table.next_phase(Phases.NIGHT)
+	await _wake(1)
+	await _act(1, [4])
+	await _wake(4)
+	await _table.send(4, RequestKinds.PICK, {"targets": [_table.id(4)]})
+	assert_eq(_panel().preview.text, "You are the Ravenkeeper.")
+	assert_eq(_lists(), 0)
+	assert_false(_panel().hint.visible, "it isn't true, but there is nothing else to say")
+	await _confirm()
+	assert_eq(_told(4)["reveal_id"], Roles.RAVENKEEPER)
+	assert_false(var_to_str(_table.seen[4]).contains(Roles.DRUNK))
 
 
 func test_it_ask_ui_05_st_11_one_of_two_players() -> void:
@@ -344,6 +362,12 @@ func test_it_word_01_every_info() -> void:
 			"The Demon is Ana. You are a Minion together with Ben."
 		],
 		[InfoKinds.EVIL, {}, {"demon": &"p0", "minions": [], "bluffs": []}, "The Demon is Ana."],
+		[
+			InfoKinds.EVIL,
+			{},
+			{"demon": &"p2", "minions": [], "bluffs": [Roles.CHEF, Roles.MONK]},
+			"You have no Minions. Not in play: Chef and Monk."
+		],
 	]:
 		var told := {"kind": step[0], "receiver": &"p2"}
 		told.merge(step[1])

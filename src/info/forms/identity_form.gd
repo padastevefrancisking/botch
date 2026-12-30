@@ -15,14 +15,19 @@ func _init(
 ) -> void:
 	super(p_receiver)
 	for p in p_subjects:
-		self.truths[p] = Reveal.of(reveal_kind, p, p_receiver)
+		self.truths[p] = (
+			RoleReveal.new(p.shown_role.id)
+			if _is_deceived_about(p)
+			else Reveal.of(reveal_kind, p, p_receiver)
+		)
 	pick_default()
 
 
-## What may be said about [param p_subject]: the truth first, then any false reveal if poisoned.
+## What may be said about [param p_subject]: the truth first, then any false reveal if poisoned. The
+## Drunk only ever learns about themself what they already believe.
 func reveals_for(p_subject: PlayerState) -> Array[Reveal]:
 	var out: Array[Reveal] = [self.truths[p_subject]]
-	if not self._poisoned:
+	if not self._poisoned or _is_deceived_about(p_subject):
 		return out
 
 	# Never the receiver's own role as a lie: only one player has each role, so it would give the
@@ -47,6 +52,11 @@ func pick_default() -> void:
 
 func kind() -> StringName:
 	return InfoKinds.IDENTITY
+
+
+## There is nothing to choose for a Drunk who picked themself.
+func may_be_false() -> bool:
+	return super() and not _is_deceived_about(self.picked_subject)
 
 
 func needs_storyteller() -> bool:
@@ -80,6 +90,11 @@ func take(answer: Variant) -> bool:
 
 func to_info() -> Info:
 	return IdentityInfo.new(self.receiver, self.picked, self.picked_subject)
+
+
+## Whether this is the Drunk asking about themself. They must never find out (RULE-08).
+func _is_deceived_about(subject: PlayerState) -> bool:
+	return subject == self.receiver and subject.role.id != subject.shown_role.id
 
 
 func _is_on_offer() -> bool:

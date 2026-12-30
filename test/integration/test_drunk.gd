@@ -107,3 +107,25 @@ func test_it_drunk_10_believed_ability_stops_listening_when_the_game_ends() -> v
 	_believe(Roles.UNDERTAKER, UndertakerAbility.new())
 	GameManager.reset()
 	assert_eq(EventBus.player_died.get_connections().size(), before)
+
+
+func test_it_drunk_11_rule_08_ravenkeeper_who_picks_themself() -> void:
+	_believe(Roles.RAVENKEEPER, RavenkeeperAbility.new())
+	for is_poisoned: bool in [false, true]:
+		if is_poisoned:
+			GameManager.add_status(_players[0], Statuses.POISONED)
+		var myself: Array[PlayerState] = [_players[0]]
+		var form := IdentityForm.new(_players[0], myself, RevealKinds.ROLE)
+		var asked := InfoQuestion.new(form).to_view()
+		assert_eq(asked["info"]["reveal_id"], Roles.RAVENKEEPER)
+		assert_eq(asked["options"]["reveals"], {_players[0].id: [Roles.RAVENKEEPER]})
+		assert_false(asked["may_be_false"], "there is nothing to choose")
+		for role_id: StringName in [Roles.DRUNK, Roles.CHEF]:
+			var answer := {"player": _players[0].id, "reveal": role_id}
+			assert_false(InfoQuestion.new(form).take(answer), role_id)
+
+	# Somebody else can still be anything
+	var other: Array[PlayerState] = [_players[1]]
+	var about_other := IdentityForm.new(_players[0], other, RevealKinds.ROLE)
+	assert_true(about_other.may_be_false())
+	assert_gt(about_other.reveals_for(_players[1]).size(), 1)

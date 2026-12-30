@@ -73,11 +73,12 @@ func act(targets: Array[PlayerState] = []) -> void:
 		player.ability.act(targets)
 
 
-## Tells the evil players about each other, and gives the Demon their bluffs (RULE-10).
+## Tells the evil players about each other, and gives the Demon their bluffs (RULE-10). Someone may
+## have left already, but the number of players is the one the game started with.
 func tell_evil() -> void:
 	if GameManager.players.size() < EVIL_INFO_PLAYERS:
 		return
 
 	for p in GameManager.players:
-		if p.is_evil():
+		if p.is_evil() and not p.departed:
 			GameManager.tell(EvilForm.new(p))
