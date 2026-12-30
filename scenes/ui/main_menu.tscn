@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1"]
 [ext_resource type="Script" path="res://src/ui/fog.gd" id="2"]
 [ext_resource type="Shader" path="res://assets/Shaders/fog.gdshader" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="4"]
 
 [sub_resource type="ShaderMaterial" id="fog"]
 shader = ExtResource("3")
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "credits_button", "quit_button", "message", "fog", "version_label")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("panel", "name_edit", "code_edit", "create_button", "join_button", "return_button", "cancel_button", "settings_button", "credits_button", "quit_button", "message", "confirm", "fog", "version_label")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,6 +27,7 @@ settings_button = NodePath("Center/Panel/Box/Bottom/SettingsButton")
 credits_button = NodePath("Center/Panel/Box/Bottom/CreditsButton")
 quit_button = NodePath("Center/Panel/Box/Bottom/QuitButton")
 message = NodePath("Center/Panel/Box/Message")
+confirm = NodePath("ConfirmPanel")
 fog = NodePath("Fog")
 version_label = NodePath("Version")
 
@@ -143,3 +145,6 @@ offset_bottom = -4.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"Faint"
+
+[node name="ConfirmPanel" parent="." instance=ExtResource("4")]
+layout_mode = 1

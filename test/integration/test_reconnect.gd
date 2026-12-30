@@ -1,7 +1,20 @@
+# gdlint:disable=max-public-methods
 extends GutTest
 ## IT-CONN: losing the connection and returning. Side 0 is the host and the
 ## Storyteller, and the players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertaker, 5 Slayer. In the tests
 ## about the Storyteller, side 6 is the Storyteller and the host watches.
+
+
+## Remembers what everyone sends to get in.
+class Listener:
+	extends OnlineTable.NetworkScript
+
+	var heard := []
+
+	func _receive_join(display_name: Variant, secret: Variant) -> void:
+		heard.append([display_name, secret])
+		super(display_name, secret)
+
 
 const HOST := OnlineTable.HOST
 const IMP := 1
@@ -272,3 +285,70 @@ func test_it_conn_23_net_05_net_11_marked_as_gone_while_awake() -> void:
 	assert_eq(view.role_id(), &"")
 	assert_eq(view.awake(), {})
 	assert_true(view.log_entries.all(func(e: LogEntry) -> bool: return e.is_public))
+
+
+func test_it_conn_26_net_11_a_wrong_code_keeps_the_way_back() -> void:
+	await _start()
+	var id := _table.id(MONK)
+	await _table.drop(MONK)
+	_table.sides[MONK].join_room(_service.transport(), "WRONG2", "P3")
+	assert_eq(_table.refusals.back(), [MONK, &"", RefuseReasons.ROOM_NOT_FOUND])
+	assert_true(_table.sides[MONK].saved.exists())
+	await _table.bring_back(MONK)
+	assert_eq(_table.id(MONK), id)
+	assert_eq(_table.view(MONK).role_id(), Roles.MONK)
+
+	# Once their own room is gone, there's nothing to return to
+	await _table.drop(MONK)
+	_service.order.clear()
+	await _table.bring_back(MONK)
+	assert_eq(_table.refusals.back(), [MONK, &"", RefuseReasons.ROOM_NOT_FOUND])
+	assert_false(_table.sides[MONK].saved.exists())
+
+
+func test_it_conn_27_net_08_the_host_cannot_pass_for_a_player() -> void:
+	_table.network_script = Listener
+	await _start()
+	var monk := _table.sides[MONK]
+	var identity := monk._transport.identity
+	var heard: Array = _table.sides[HOST].heard
+	assert_eq(heard.size(), 5)
+	assert_eq(heard[MONK - 1], ["P3", monk._secret])
+	assert_false(var_to_str(heard).contains(monk._service_secret))
+	assert_false(var_to_str(heard).contains(identity))
+
+	# All that a host ever learns about them
+	var fake := _table._add_side()
+	fake.saved.code = FakeService.CODE
+	fake.saved.display_name = "P3"
+	fake.saved.secret = monk._secret
+	fake.saved.store()
+	fake.return_to_room(_service.transport())
+	assert_ne(fake._transport.identity, identity)
+	assert_ne(monk._service_secret, monk._secret)
+	fake._close_room()
+
+	# But the service has to know them when they return themselves
+	await _table.drop(MONK)
+	await _table.bring_back(MONK)
+	assert_eq(monk._transport.identity, identity)
+
+
+func test_it_conn_33_net_11_room_saved_by_an_older_game() -> void:
+	await _start()
+	var id := _table.id(MONK)
+	await _table.drop(MONK)
+	var file := ConfigFile.new()
+	file.load(_table.sides[MONK].saved.path)
+	file.erase_section_key(SavedRoom.SECTION, "service_secret")
+	file.save(_table.sides[MONK].saved.path)
+
+	await _table.bring_back(MONK)
+	assert_eq(_table.id(MONK), id)
+	assert_eq(_table.view(MONK).role_id(), Roles.MONK)
+
+	# From now on the service knows them too
+	var identity := _table.sides[MONK]._transport.identity
+	await _table.drop(MONK)
+	await _table.bring_back(MONK)
+	assert_eq(_table.sides[MONK]._transport.identity, identity)

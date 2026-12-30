@@ -19,6 +19,8 @@ const REFUSED: Dictionary[StringName, String] = {
 const STOPPED: Dictionary[StringName, String] = {
 	StopReasons.HOST_LEFT: "The game ended without a winner, because the host left.",
 	StopReasons.HOST_ENDED_IT: "The host ended the game without a winner.",
+	StopReasons.GOOD_WON: "The game ended while you were away. Good won.",
+	StopReasons.EVIL_WON: "The game ended while you were away. Evil won.",
 }
 const ANNOUNCEMENTS: Dictionary[StringName, String] = {
 	Announcements.COME_BACK: "Come back to the square",

@@ -15,7 +15,8 @@ const MUSIC_FADE_SECONDS := 0.8
 @export var credits_panel: CreditsPanel
 ## Covers everything while we look for the host.
 @export var reconnecting: Control
-@export var give_up_button: Button
+## Stops looking, but keeps our seat (NET-11).
+@export var back_button: Button
 ## Covers the new screen for a moment, then clears.
 @export var wipe: ColorRect
 ## For the menu and the lobby.
@@ -40,7 +41,7 @@ func _ready() -> void:
 	menu.setup(network, new_transport, settings)
 	lobby.setup(network)
 	game.setup(network)
-	give_up_button.pressed.connect(network.leave_room)
+	back_button.pressed.connect(network.stop_connecting)
 	menu.settings_button.pressed.connect(settings_panel.open)
 	lobby.settings_button.pressed.connect(settings_panel.open)
 	game.menu.settings_button.pressed.connect(settings_panel.open)

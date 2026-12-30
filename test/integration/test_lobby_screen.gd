@@ -210,6 +210,79 @@ func test_it_lob_10_net_11_cancelling_keeps_the_way_back() -> void:
 	assert_eq(menu.message.text, "")
 
 
+func test_it_conn_25_net_11_typing_the_code_after_a_drop() -> void:
+	await _table.open(5)
+	await _table.start_game(FIVE)
+	var id := _table.id(3)
+	await _table.drop(3)
+	var window := _open_window(_table.sides[3])
+	# The room service reads it with spaces and dashes too
+	_join_by_code(window.menu, "Someone", " abc-2 34")
+	assert_true(window.menu.confirm.visible)
+	assert_string_contains(window.menu.confirm.question.text, "P3")
+	assert_eq(_table.sides[3].get_child_count(), 0, "nothing happens before they answer")
+
+	window.menu.confirm.yes_button.pressed.emit()
+	await _table.until(func() -> bool: return _table.id(3) != &"")
+	await _table.settle()
+	assert_eq(_table.id(3), id)
+	assert_eq(window.game.card.role_label.text, "You are the Monk")
+	assert_eq(_table.host_room().members.size(), 6, "one person, not two")
+
+
+func test_it_lob_48_net_11_joining_as_someone_new() -> void:
+	# Two copies of the game on one computer remember the same room
+	await _table.open(5)
+	await _table.start_game(FIVE)
+	var second := _table._add_side()
+	second.saved.path = _table.sides[3].saved.path
+	var window := _open_window(second)
+	_join_by_code(window.menu, "Ben")
+	window.menu.confirm.no_button.pressed.emit()
+	await _table.until(func() -> bool: return second.my_id != &"")
+	await _table.settle()
+
+	assert_ne(second.my_id, _table.id(3))
+	assert_eq(second.room.member_by_id(second.my_id).display_name, "Ben")
+	assert_eq(second.view.role_id(), &"")
+	assert_true(_table.host_room().member_by_id(_table.id(3)).is_online, "the first one stays")
+
+
+func test_it_lob_45_net_11_back_to_the_menu_while_reconnecting() -> void:
+	await _table.open(5)
+	await _table.start_game(FIVE)
+	var window := _open_window(_table.sides[3])
+	var member := _table.host_room().member_by_id(_table.id(3))
+	_table.sides[3]._on_host_lost()
+	window.back_button.pressed.emit()
+	await _table.until(func() -> bool: return not member.is_online)
+	assert_true(window.menu.is_visible_in_tree())
+	assert_false(window.reconnecting.visible)
+	assert_true(window.menu.return_button.visible)
+
+	window.menu.return_button.pressed.emit()
+	await _table.until(func() -> bool: return _table.id(3) != &"")
+	await _table.settle()
+	assert_eq(_table.id(3), member.id)
+	assert_eq(window.game.card.role_label.text, "You are the Monk")
+
+
+func test_it_conn_30_net_08_a_replaced_host_waits_to_be_let_in() -> void:
+	await _table.open(5)
+	await _table.start_game(FIVE)
+	var window := _open_window(_table.sides[HOST])
+	var old_host := _service.order[0]
+	_service.lose([old_host])
+	await _table.until(_table.sides[1].is_host)
+	assert_false(window.reconnecting.visible, "they haven't noticed yet")
+
+	_service.bring_back(old_host)
+	assert_true(window.reconnecting.visible)
+	await _table.until_hosted_by(1, [HOST, 2, 3, 4, 5])
+	assert_false(window.reconnecting.visible)
+	assert_true(window.lobby.visible)
+
+
 func test_it_lob_11_rule_08_drunk_sees_the_shown_role() -> void:
 	await _table.open(6)
 	var game := _open_window(_table.sides[HOST]).game
@@ -466,6 +539,12 @@ func _open_window(network: OnlineTable.NetworkScript) -> Main:
 func _type(edit: LineEdit, text: String) -> void:
 	edit.text = text
 	edit.text_changed.emit(text)
+
+
+func _join_by_code(menu: MainMenu, display_name: String, code := FakeService.CODE) -> void:
+	_type(menu.name_edit, display_name)
+	_type(menu.code_edit, code)
+	menu.join_button.pressed.emit()
 
 
 ## Clicks whoever is on [param side], then "Make Storyteller". Only without roles, or it asks first.
