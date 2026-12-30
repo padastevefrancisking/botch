@@ -882,7 +882,7 @@ IT-CONN-12 to 14, 17, 20, 21, 24, 28, 29 and 34 are in `test_host_change.gd`. IT
 | IT-CONN-38 | LOB-02, NET-11 | The Storyteller drops in the lobby, with and without a free seat | The spot is empty and the roles are taken back; they're held as a player, or a spectator, with the same character | Pass |
 | IT-CONN-39 | LOB-03 | Start while a spectator is away | It starts, and they can return to watch | Pass |
 | IT-CONN-40 | NET-11 | A player is away while the game ends | Same seat and character for one minute, then the seat is free | Pass |
-| IT-CONN-41 | LOB-02 | Give the Storyteller to someone who is away | Refused | Pending: `Requests._give_storyteller` doesn't check it yet |
+| IT-CONN-41 | LOB-02 | Give the Storyteller to someone who is away | Refused | Pass |
 | IT-CONN-42 | NET-11 | A spectator's minute ends after the game has started | They are held until then, then gone, and the game goes on | Pass |
 | IT-CONN-43 | NET-08 | After a host change, someone drops while the Storyteller is still finding the new host | The Storyteller keeps the spot | Pass |
 | IT-CONN-44 | LOB-02, NET-07 | The Storyteller drops in the lobby after dealing, and returns as a player | The roles they dealt are no longer on their screen | Pass |
@@ -1540,7 +1540,7 @@ together with each fix, so they're "Not run" until then.
 | D-65 | `keeper.js`, `worker.js` | Open: only with the relay on, someone who quits while joining stays behind, and a relay that doesn't answer blocks everyone. | UT-ROOM-31, UT-ROOM-32 |
 | D-66 | `Network._become_host` | Open: if the new host was away too when someone won, whoever was away is told that there was no winner. The new host would have to ask those who saw the end. | IT-CONN-35 |
 | D-67 | `GameScreen` | Resolved: if the Storyteller was away after someone won, the host was asked to end the game without a winner. | IT-LOB-50 |
-| D-68 | `Requests._give_storyteller` | Open: the host accepts giving the Storyteller to someone who is away. The button is already disabled. Written by the owner. | IT-CONN-41 |
+| D-68 | `Requests._give_storyteller` | Resolved: the host accepted giving the Storyteller to someone who is away. Only the button was disabled. | IT-CONN-41 |
 | D-69 | `Network._receive_room` | Resolved: a Storyteller who dropped in the lobby returned as a player, and still saw the roles they had dealt. | IT-CONN-44 |
 | D-70 | `Room.take_over` | Resolved: a host who was replaced got another character when they returned, and roles stayed given out if the same host reopened the room. | IT-CONN-14, IT-ROOM-16 |
 | D-71 | `GameScreen` | Resolved: the question about ending the game stayed open after the Storyteller had returned. | IT-LOB-51 |

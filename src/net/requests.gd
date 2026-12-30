@@ -254,7 +254,7 @@ func _give_storyteller(_sender: Member, data: Dictionary) -> StringName:
 	var member := _room.member_by_id(_id(data, "member"))
 	if member == null:
 		return RefuseReasons.BAD_REQUEST
-	if _is_storyteller(member):
+	if _is_storyteller(member) or not member.is_online:
 		return RefuseReasons.NOT_NOW
 
 	_room.give_storyteller(member)

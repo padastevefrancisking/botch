@@ -134,9 +134,6 @@ func test_it_conn_40_net_11_away_while_the_game_ends() -> void:
 
 
 func test_it_conn_41_lob_02_giving_it_to_someone_away() -> void:
-	pending("the host has to refuse it in Requests._give_storyteller, which the owner writes")
-	return
-	@warning_ignore("unreachable_code")
 	await _table.open(5)
 	var away := _table.id(2)
 	await _table.drop(2)
