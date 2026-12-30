@@ -10,7 +10,7 @@ const TARGET := 2
 ## The Storyteller picks the red herring: any good player, even the Fortune Teller.
 func prepare() -> void:
 	var good := GameManager.players.filter(
-		func(p: PlayerState) -> bool: return not Teams.is_evil(p.role.team)
+		func(p: PlayerState) -> bool: return not Teams.is_evil(p.role.team) and not p.departed
 	)
 	var herring: PlayerState = GameManager.choose(
 		good, ChoiceReasons.RED_HERRING, {"about": self.me.id}

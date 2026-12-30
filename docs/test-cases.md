@@ -663,7 +663,7 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-SETUP-05 | RULE-01 | Player count | 4 roles; 16 roles | Refused | Pass |
 | IT-SETUP-06 | Drunk | Thinks they're the Fortune Teller | Prepare the first night | No red herring | Pass |
 | IT-SETUP-07 | RULE-40 | Someone leaves during the setup questions | The Fortune Teller leaves while the red herring is being chosen | No more questions about them | Not run |
-| IT-SETUP-08 | RULE-09, RULE-40 | A departed red herring | Another good player leaves while the red herring is being chosen | They aren't offered, and are refused | Not run |
+| IT-SETUP-08 | RULE-09, RULE-40 | A departed red herring | Another good player leaves while the red herring is being chosen | They aren't offered, and are refused | Pass |
 
 ### 2.35 Leaving mid-game: `test/integration/test_depart.gd`
 
@@ -1517,7 +1517,7 @@ together with each fix, so they're "Not run" until then.
 | D-42 | `IdentityForm` | Open: a Drunk who thinks they're the Ravenkeeper and picks themself is told "Drunk". | IT-DRUNK-11 |
 | D-43 | `GameManager.prepare` | Open: the Storyteller is asked setup questions for someone who left. | IT-SETUP-07 |
 | D-44 | `GameManager._clear` | Open: players from earlier replays are never freed, so every undo and question uses a little more memory. | IT-ABIL-03 |
-| D-45 | `FortuneTellerAbility.prepare` | Open: a player who left can be the red herring. | IT-SETUP-08 |
+| D-45 | `FortuneTellerAbility.prepare` | Resolved: a player who left could be the red herring. | IT-SETUP-08 |
 | D-46 | `MonkAbility` | Open: the protection stays when the Monk leaves. | IT-DEPART-12 |
 | D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Open: if the night ends before their turn, or they're skipped, they act on it the next night. | IT-RAVEN-07, IT-UND-07 |
 | D-48 | `WasherwomanAbility` | Open: as the only Townsfolk, they wake and are told nothing. | IT-ROLE-04 |
