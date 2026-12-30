@@ -47,6 +47,7 @@ func _member(side: int) -> Dictionary:
 
 func test_it_conn_12_net_13_host_ends_the_game() -> void:
 	await _start_with_other_storyteller()
+	var teller := _table.id(TELLER)
 	assert_eq(await _table.send(HOST, RequestKinds.BACK_TO_LOBBY), NOT_NOW, "nobody is away")
 
 	await _table.drop(TELLER)
@@ -60,7 +61,10 @@ func test_it_conn_12_net_13_host_ends_the_game() -> void:
 	)
 	for side: int in [HOST, MONK]:
 		assert_false(_table.sides[side].room.is_playing)
-		assert_eq(_table.sides[side].room.members.size(), 6)
+		assert_eq(_table.sides[side].room.storyteller_id, &"", "that spot isn't held")
+		assert_eq(_table.sides[side].room.members.size(), 7)
+		var seats := _table.sides[side].room.game_setup.seats
+		assert_eq(seats.back().player_id, teller, "but they are, as a player")
 		assert_eq(_table.view(side).role_id(), &"")
 		assert_eq(_table.view(side).log_entries, [])
 		assert_eq(_table.view(side).winner(), Winners.NONE)
@@ -86,6 +90,7 @@ func test_it_conn_13_net_08_host_leaves_mid_game() -> void:
 func test_it_conn_14_net_08_old_host_returns() -> void:
 	await _start()
 	var old_id := _table.id(HOST)
+	var old_look := _table.host_room().member_by_id(old_id).look
 	var old_host := _service.order[0]
 	_service.lose([old_host])
 	await _table.until(_table.sides[IMP].is_host)
@@ -97,6 +102,7 @@ func test_it_conn_14_net_08_old_host_returns() -> void:
 
 	assert_false(_table.sides[HOST].is_host())
 	assert_eq(_table.id(HOST), old_id)
+	assert_eq(_table.host_room().member_by_id(old_id).look, old_look)
 	assert_eq(_table.view(HOST).grimoire(), [], "their old game is gone")
 	assert_ne(GameManager.phase, Phases.DAWN, "cleared on their computer too")
 	assert_eq(_table.host_room().members.back().id, old_id, "last in line")
@@ -196,7 +202,9 @@ func test_it_conn_34_play_13_new_host_missed_the_last_game() -> void:
 	await _table.start_game(ROLE_IDS)
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
 	await _lose_connection(IMP)
+	_table.sides[HOST].seconds_to_return = 0.2
 	await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
+	await _table.until(func() -> bool: return _table.host_room().members.size() == 6)
 
 	# The next game goes on without them, and then they have to host
 	await _table.send(6, RequestKinds.TAKE_SEAT)

@@ -779,7 +779,7 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-ROOM-13 | ST-02 | Set a phase's length in the lobby, then play twice | Only the Storyteller may; both games use it, a new room doesn't | Pass |
 | IT-ROOM-14 | ST-02, NET-08 | The host leaves after lengths were set | The new host's game uses them | Pass |
 | IT-ROOM-15 | LOB-06 | Ask for random roles with 4 players, then with 5 | Refused, and nobody has a role; then the game can start | Pass |
-| IT-ROOM-16 | NET-08 | The host reopens the room they already had | Nobody has a role left from the stopped game | Not run |
+| IT-ROOM-16 | NET-08 | The host reopens the room they already had | Nobody has a role left from the stopped game | Pass |
 
 ### 2.42 Requests to the host (`Requests`): `test/integration/test_requests.gd`
 
@@ -834,10 +834,11 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
 | IT-VIEW-22 | RULE-40, RULE-27 | A voter drops with their hand up, then is marked as gone | The hand stays up, then goes; everyone sees as many votes as are counted | Pass |
 
-### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`
+### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`, `test_lobby_drops.gd`
 
 A stand-in for the room service (`FakeService`) keeps the join order and picks the next host.
-IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
+IT-CONN-12 to 14, 17, 20, 21, 24, 28, 29 and 34 are in `test_host_change.gd`. IT-CONN-31 and 36 to 43 are in
+`test_lobby_drops.gd`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
@@ -852,9 +853,9 @@ IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 | IT-CONN-09 | RULE-23 | They drop with their hand up, then the vote closes | The hand counts | Pass |
 | IT-CONN-10 | NET-13 | The Storyteller drops | Timer paused, requests refused | Pass |
 | IT-CONN-11 | NET-13 | The Storyteller returns | Same time left, Grimoire sent again | Pass |
-| IT-CONN-12 | NET-13 | The host ends the game while waiting | Lobby, no winner | Pass |
+| IT-CONN-12 | NET-13 | The host ends the game while waiting | Lobby, no winner; the absent Storyteller is held as a player | Pass |
 | IT-CONN-13 | NET-08 | The host leaves mid-game | Clients drop their view, see why, and are in the lobby with the new host | Pass |
-| IT-CONN-14 | NET-08 | The old host returns after that | Their old game is cleared | Pass |
+| IT-CONN-14 | NET-08 | The old host returns after that | Their old game is cleared, and they have the same character | Pass |
 | IT-CONN-15 | NET-05 | A spectator drops | Nothing changes in the game | Pass |
 | IT-CONN-16 | NET-14 | The room service drops mid-game | The game goes on | Pass |
 | IT-CONN-17 | NET-08 | Host and next host drop together mid-game | One new host, one lobby | Pass |
@@ -871,11 +872,20 @@ IT-CONN-12 to 14, 17, 20, 21 and 24 are in `test_host_change.gd`.
 | IT-CONN-28 | NET-08, PLAY-13 | Someone has won, and the host leaves before the lobby | Nobody is told that there was no winner; someone who was away reads who won | Pass |
 | IT-CONN-29 | NET-11, PLAY-13 | Someone is away while the game ends and everyone returns to the lobby | They read who won; if nobody wins the next game, they aren't told the old winner | Pass |
 | IT-CONN-30 | NET-08 | A host who was away returns after someone else took over (in `test_lobby_screen.gd`) | They see "reconnecting" until the new host lets them in | Pass |
-| IT-CONN-31 | NET-11, LOB-09 | Someone drops in the lobby after the roles were given out, then everyone does | Same seat, role and character when they return in time; the seat is free after that | Not run |
-| IT-CONN-32 | NET-13 | The Storyteller leaves a game on purpose | Everyone reads that they left, not that they may return; the host can end the game | Not run |
+| IT-CONN-31 | NET-11, LOB-09 | Someone drops in the lobby after the roles were given out, then everyone does | Same seat, role and character when they return in time | Pass |
+| IT-CONN-32 | NET-13 | The Storyteller leaves a game on purpose (in `test_lobby_screen.gd`) | Everyone reads that they left, not that they may return; the host can end the game | Pass |
 | IT-CONN-33 | NET-11 | Return with a room that an older version of the game saved, without the second secret | Same seat and role, and the room service knows them from then on | Pass |
 | IT-CONN-34 | NET-08, PLAY-13 | The next host was away since someone won, and the host leaves during the next game | Nobody is told that the old winner won this one | Pass |
 | IT-CONN-35 | NET-08, PLAY-13 | Two people are away when someone wins, then the host leaves and one of the two becomes the host | They aren't told that there was no winner | Not run |
+| IT-CONN-36 | NET-11 | Someone is away in the lobby for too long | Their seat is free after 60 seconds | Pass |
+| IT-CONN-37 | NET-11 | Someone drops, returns, and drops again within the minute | They get a new minute | Pass |
+| IT-CONN-38 | LOB-02, NET-11 | The Storyteller drops in the lobby, with and without a free seat | The spot is empty and the roles are taken back; they're held as a player, or a spectator, with the same character | Pass |
+| IT-CONN-39 | LOB-03 | Start while a spectator is away | It starts, and they can return to watch | Pass |
+| IT-CONN-40 | NET-11 | A player is away while the game ends | Same seat and character for one minute, then the seat is free | Pass |
+| IT-CONN-41 | LOB-02 | Give the Storyteller to someone who is away | Refused | Pending: `Requests._give_storyteller` doesn't check it yet |
+| IT-CONN-42 | NET-11 | A spectator's minute ends after the game has started | They are held until then, then gone, and the game goes on | Pass |
+| IT-CONN-43 | NET-08 | After a host change, someone drops while the Storyteller is still finding the new host | The Storyteller keeps the spot | Pass |
+| IT-CONN-44 | LOB-02, NET-07 | The Storyteller drops in the lobby after dealing, and returns as a player | The roles they dealt are no longer on their screen | Pass |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -1026,7 +1036,10 @@ These press the real buttons, with several people connected.
 | IT-MENU-12 | NET-16 | The host is in a browser, or a player is, then the host leaves | Only the host is warned; so is the new host, next to the warning that the host plays | Pass |
 | IT-LOB-37 | NET-13 | The Storyteller drops in a game | Everyone sees the wait; only the host can end the game; it goes on when they return | Pass |
 | IT-LOB-45 | NET-11, MENU-01 | Press "Back to the menu" while reconnecting | The menu offers Return, which brings back the same role | Pass |
-| IT-LOB-47 | NET-11 | Marked as gone, then returns | The screen says they are watching | Not run |
+| IT-LOB-47 | NET-11 | Marked as gone, then returns | The screen says they are watching | Pass |
+| IT-LOB-49 | LOB-02, LOB-03 | A spectator, then a player, is away in the lobby | Start only waits for the player; "Make Storyteller" is disabled for them (the host's own check is IT-CONN-41) | Pass |
+| IT-LOB-50 | NET-13, PLAY-13 | The Storyteller drops, then leaves, after someone won | The host can go back to the lobby, and isn't asked to end the game without a winner; once the Storyteller left, nobody reads that the roles are about to be shown | Pass |
+| IT-LOB-51 | NET-13 | The Storyteller returns while the host is asked whether to end the game | The question closes | Pass |
 | IT-LOB-48 | NET-11 | A second copy of the game on one computer types the code, and joins as someone new | A new person without a role; the first copy stays in its seat | Pass |
 | IT-MENU-04 | MENU-01 | Every font in the theme | Has é, ñ and ü, and is only used at multiples of its own size | Pass |
 | IT-MENU-05 | § | Every `@export` slot in every screen | Filled in | Pass |
@@ -1077,7 +1090,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOB-40 | LOB-09 | Choose one on screen, also one that was just taken | Shown in every list once the host agrees; taken ones say who has them | Pass |
 | IT-LOB-41 | LOB-04, LOB-09 | Open the characters while giving out roles, and the other way round | Only one of the two is open | Pass |
 | IT-LOB-42 | LOB-09, NET-08 | Point at a character while someone joins; someone is reconnecting | The large portrait stays; they are grey, and the words say so | Pass |
-| IT-LOB-46 | LOB-09, NET-11 | A spectator drops and returns during a game | Same character | Not run |
+| IT-LOB-46 | LOB-09, NET-11 | A spectator drops and returns during a game | Same character, and newcomers don't get it meanwhile | Pass |
 
 ### 2.54 Phase lengths, removing someone and dealing (`PhaseLengths`, `Requests`): `test/integration/test_lobby_control.gd`
 
@@ -1455,8 +1468,8 @@ what isn't built, same setup.
 
 ### Defects
 
-D-31 to D-66 come from the reviews of 2026-12-30. Their tests are written together with each fix, so they're
-"Not run" until then.
+D-31 to D-71 come from the reviews of 2026-12-30, and from fixing what they found. Their tests are written
+together with each fix, so they're "Not run" until then.
 
 | # | Area | Defect | Test |
 | --- | --- | --- | --- |
@@ -1496,10 +1509,10 @@ D-31 to D-66 come from the reviews of 2026-12-30. Their tests are written togeth
 | D-34 | `Network._use` | Resolved: the identity for the room service was a hash of the secret that the host gets, so an earlier host with a changed game could take the room from the new one. | IT-CONN-27, IT-CONN-33 |
 | D-35 | `Network._become_host`, `_receive_room` | Resolved: after a finished game, a new host, or someone who was away, was told that there was no winner. | IT-CONN-28, IT-CONN-29, IT-CONN-34 |
 | D-36 | `Network._become_client` | Resolved: a host who was replaced saw the old game, and nothing they pressed worked until the new host answered. | IT-CONN-30 |
-| D-37 | `Room.drop` | Open: a short drop in the lobby loses the seat, role and character. If the host's internet fails, it happens to everyone. | IT-CONN-31 |
-| D-38 | `Room.is_waiting`, `GameScreen` | Open: when the Storyteller leaves on purpose, everyone is told to wait for them. | IT-CONN-32 |
-| D-39 | `Room.drop` | Open: a spectator who returns to a game gets another character. | IT-LOB-46 |
-| D-40 | `GameScreen._status` | Open: a player marked as gone who returns isn't told that they're watching. | IT-LOB-47 |
+| D-37 | `Room.drop` | Resolved: a short drop in the lobby lost the seat, role and character. If the host's internet failed, it happened to everyone. | IT-CONN-31, IT-CONN-36 to 43 |
+| D-38 | `Room.is_waiting`, `GameScreen` | Resolved: when the Storyteller left on purpose, everyone was told to wait for them. | IT-CONN-32 |
+| D-39 | `Room.drop` | Resolved: a spectator who returned to a game got another character. | IT-LOB-46 |
+| D-40 | `GameScreen._status` | Resolved: a player marked as gone who returned wasn't told that they were watching. | IT-LOB-47 |
 | D-41 | `Night.tell_evil`, `EvilForm` | Open: if the Imp leaves during the setup questions, evil is told that the player who left is the Demon. | IT-DEPART-13 |
 | D-42 | `IdentityForm` | Open: a Drunk who thinks they're the Ravenkeeper and picks themself is told "Drunk". | IT-DRUNK-11 |
 | D-43 | `GameManager.prepare` | Open: the Storyteller is asked setup questions for someone who left. | IT-SETUP-07 |
@@ -1526,6 +1539,11 @@ D-31 to D-66 come from the reviews of 2026-12-30. Their tests are written togeth
 | D-64 | `keeper.js`, `worker.js`, `room.js`, `RoomService` | Open: a refused join can skip the wait for a new host, `/join/%` and an introduction without data cause errors, and a 27th person can fit. | UT-ROOM-27 to 30 |
 | D-65 | `keeper.js`, `worker.js` | Open: only with the relay on, someone who quits while joining stays behind, and a relay that doesn't answer blocks everyone. | UT-ROOM-31, UT-ROOM-32 |
 | D-66 | `Network._become_host` | Open: if the new host was away too when someone won, whoever was away is told that there was no winner. The new host would have to ask those who saw the end. | IT-CONN-35 |
+| D-67 | `GameScreen` | Resolved: if the Storyteller was away after someone won, the host was asked to end the game without a winner. | IT-LOB-50 |
+| D-68 | `Requests._give_storyteller` | Open: the host accepts giving the Storyteller to someone who is away. The button is already disabled. Written by the owner. | IT-CONN-41 |
+| D-69 | `Network._receive_room` | Resolved: a Storyteller who dropped in the lobby returned as a player, and still saw the roles they had dealt. | IT-CONN-44 |
+| D-70 | `Room.take_over` | Resolved: a host who was replaced got another character when they returned, and roles stayed given out if the same host reopened the room. | IT-CONN-14, IT-ROOM-16 |
+| D-71 | `GameScreen` | Resolved: the question about ending the game stayed open after the Storyteller had returned. | IT-LOB-51 |
 
 ### Observations
 
@@ -1539,7 +1557,7 @@ D-31 to D-66 come from the reviews of 2026-12-30. Their tests are written togeth
 | O-7 | Picking dead players | Resolved: the Monk and Slayer may pick a dead player, as on the wiki. Nothing happens. | Covered by IT-MONK-04 and IT-COMBO-17. |
 | O-8 | `MayorAbility` | Resolved: the Storyteller may redirect the death to a dead player, as on the wiki, so nobody dies. | Covered by IT-MAYOR-13. |
 | O-9 | `ImpAbility` | Resolved: a Mayor redirect onto the Imp counts as their own attack, so a Minion takes over. The wiki pages checked don't cover this; otherwise the Storyteller's choice could win the game for good. | Covered by IT-IMP-10. |
-| O-10 | `Room.take_over` | Not confirmed: roles may stay given out if the same host reopens the room. | Try IT-ROOM-16 first. |
+| O-10 | `Room.take_over` | Resolved: roles stayed given out if the same host reopened the room (D-70). | Covered by IT-ROOM-16. |
 | O-11 | `WebRtcTransport` | Not confirmed: 5 seconds for each attempt may be too short on a slow connection or through the relay. | Time a friend who joins on mobile data. Over 3 seconds is too close. |
 | O-12 | `RoomService` | Not confirmed: the host doesn't notice when the service stops answering, so changing networks may cost them the room. | Move the host from Wi-Fi to a hotspot during a game. |
 | O-13 | `SavedRoom` | Not confirmed: in the browser, the way back may be lost if the tab closes right after joining. | Join, close the tab at once, and look for Return. |

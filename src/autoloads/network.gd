@@ -20,8 +20,8 @@ signal game_stopped(reason: StringName)
 const HOST_PEER := 1
 const LONGEST_SECRET := 64
 
-## How long others have to find a new host before they lose their spot.
-var seconds_to_return := 10.0
+## How long a spot in the lobby is held for someone who is away (NET-11).
+var seconds_to_return := 60.0
 ## The room we can return to with [method return_to_room].
 var saved := SavedRoom.new()
 
@@ -230,15 +230,34 @@ func _become_host() -> void:
 
 	if was_playing and winner == Winners.NONE:
 		game_stopped.emit(StopReasons.HOST_LEFT)
-	if room.members.size() > 1:
-		get_tree().create_timer(seconds_to_return).timeout.connect(_remove_absent.bind(room))
+	_hold_spots()
 
 
-## Whoever hasn't found the new host by now isn't coming. [param old_room] is the room it was about.
-func _remove_absent(old_room: Room) -> void:
-	if is_host() and room == old_room and not room.is_playing:
-		room.remove_absent()
-		_update_everyone()
+## Host side: we're in the lobby now, and everyone who is away has some time to return.
+func _hold_spots() -> void:
+	for m in room.members:
+		if not m.is_online:
+			_hold_spot(m)
+
+
+func _hold_spot(member: Member) -> void:
+	var timer := get_tree().create_timer(seconds_to_return)
+	timer.timeout.connect(_stop_holding.bind(room, member, member.peer_id))
+
+
+## Whoever isn't back by now loses their spot. [param old_room] and [param old_peer] say which
+## absence it was about, as they may be back, or away again.
+func _stop_holding(old_room: Room, member: Member, old_peer: int) -> void:
+	if not is_host() or room != old_room or not room.members.has(member):
+		return
+	if member.is_online or member.peer_id != old_peer:
+		return
+	# Players who drop during a game are the Storyteller's to mark as gone (NET-06)
+	if room.is_playing and not room.spectators().has(member):
+		return
+
+	room.leave(member)
+	_update_everyone()
 
 
 ## Someone else is the host. We may have been until now, if our connection was gone for too long.
@@ -263,6 +282,7 @@ func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 	if was_playing and not room.is_playing:
 		room.last_winner = view.winner()
 		view = GameView.new()
+		_hold_spots()
 	elif room.is_playing and not was_playing:
 		room.game_id = randi()
 	if reason == RefuseReasons.NONE:
@@ -384,14 +404,15 @@ func _receive_room(member_id: StringName, room_view: Dictionary) -> void:
 	var old_host := room.host_id
 	var old_game := room.game_id
 	var was_playing := room.is_playing
+	var was_away := my_id == &""
 	my_id = member_id
 	room.load_view(room_view)
 	_save_room()
 
-	# What we knew was about a game that is over, or from a host who is gone
+	# What we knew was about a game that is over, from a host who is gone, or from before we were away
 	var is_new_host := old_host != &"" and old_host != room.host_id
 	var had_winner := view.winner() != Winners.NONE
-	if is_new_host or (was_playing and not room.is_playing):
+	if is_new_host or (not room.is_playing and (was_playing or was_away)):
 		view = GameView.new()
 	room_changed.emit()
 
@@ -459,6 +480,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	var member := room.member_by_peer(peer_id)
 	if is_host() and member != null:
 		room.drop(member)
+		if not room.is_playing:
+			_hold_spot(member)
 		# Others may have dropped at the same moment, so hear about all of them first
 		_update_if_host.call_deferred()
 

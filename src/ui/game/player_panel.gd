@@ -22,6 +22,7 @@ signal wanted_if_sure(question: String, yes: String, kind: StringName, data: Dic
 var _table: PlayerTable
 var _view: GameView
 var _my_id: StringName
+var _has_storyteller := true
 var _was_waiting := false
 var _is_choosing := false
 ## What we have read and put away, each with the number of its night.
@@ -53,9 +54,11 @@ func open() -> void:
 	_stop_choosing()
 
 
-func update(view: GameView, my_id: StringName) -> void:
+## [param has_storyteller] is false once the Storyteller has left for good.
+func update(view: GameView, my_id: StringName, has_storyteller: bool) -> void:
 	_view = view
 	_my_id = my_id
+	_has_storyteller = has_storyteller
 	var is_awake: bool = not view.awake().is_empty() and view.awake()["player"] == my_id
 	var waiting := view.waiting()
 	var is_waiting: bool = is_awake and not waiting.is_empty()
@@ -102,11 +105,9 @@ func _prompt(is_awake: bool, waiting: Dictionary) -> String:
 
 func _day_prompt(waiting: Dictionary) -> String:
 	if _view.winner() != Winners.NONE:
-		return (
-			""
-			if DayWording.is_all_revealed(_view)
-			else "The Storyteller is about to show the roles."
-		)
+		if DayWording.is_all_revealed(_view) or not _has_storyteller:
+			return ""
+		return "The Storyteller is about to show the roles."
 	if not waiting.is_empty() and waiting["player"] == _my_id:
 		return DayWording.of(_view) + " Wait for the Storyteller."
 	if _sent_back_in == _view.phase():

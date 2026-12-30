@@ -437,6 +437,22 @@ func test_it_lob_36_lob_02_storyteller_drops_in_the_lobby() -> void:
 	assert_eq(_names(host.storyteller), [])
 
 
+func test_it_lob_49_lob_03_who_the_start_waits_for() -> void:
+	await _table.open(6)
+	await _table.send(6, RequestKinds.LEAVE_SEAT)
+	await _table.send(HOST, RequestKinds.RANDOM_ROLES)
+	var lobby := _open_window(_table.sides[HOST]).lobby
+	await _table.drop(6)
+	assert_eq(lobby.status.text, "", "they only watch")
+	assert_false(lobby.start_button.disabled)
+
+	await _table.drop(2)
+	assert_eq(lobby.status.text, "Waiting for P2 to reconnect.")
+	assert_true(lobby.start_button.disabled)
+	lobby.players.rows()[1].pressed.emit()
+	assert_true(lobby.give_button.disabled, "nobody away can be the Storyteller")
+
+
 func test_it_lob_37_net_13_storyteller_drops_in_a_game() -> void:
 	await _table.open(6)
 	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(6)})
@@ -461,6 +477,67 @@ func test_it_lob_37_net_13_storyteller_drops_in_a_game() -> void:
 	host.confirm.yes_button.pressed.emit()
 	await _table.settle()
 	assert_false(_table.sides[2].room.is_playing)
+
+
+func test_it_conn_32_net_13_storyteller_leaves_a_game_on_purpose() -> void:
+	await _start_with_other_storyteller()
+	var host := _open_window(_table.sides[HOST]).game
+	var player := _open_window(_table.sides[2]).game
+	_table.sides[6].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().storyteller_id == &"")
+	await _table.settle()
+	for game: GameScreen in [host, player]:
+		assert_eq(game.message.text, GameScreen.STORYTELLER_LEFT)
+	assert_false(player.lobby_button.visible)
+
+	host.lobby_button.pressed.emit()
+	assert_eq(host.confirm.question.text, "End the game without a winner?")
+	host.confirm.yes_button.pressed.emit()
+	await _table.settle()
+	assert_false(_table.sides[2].room.is_playing)
+
+
+func test_it_lob_50_play_13_storyteller_is_gone_after_someone_won() -> void:
+	await _start_with_other_storyteller()
+	var host := _open_window(_table.sides[HOST]).game
+	await _table.send(6, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	await _table.drop(6)
+	assert_eq(host.lobby_button.text, "Back to the lobby")
+	host.lobby_button.pressed.emit()
+	assert_eq(host.confirm.question.text, "Go back before every role is shown?")
+	host.confirm.no_button.pressed.emit()
+
+	await _table.bring_back(6)
+	_table.sides[6].leave_room()
+	await _table.until(func() -> bool: return _table.host_room().storyteller_id == &"")
+	await _table.settle()
+	assert_eq(host.message.text, GameScreen.STORYTELLER_LEFT_AT_THE_END)
+	assert_eq(host.lobby_button.text, "Back to the lobby")
+	assert_eq(host.player_panel.prompt.text, "", "nobody is about to show the roles")
+
+
+func test_it_lob_51_net_13_storyteller_returns_while_the_host_is_asked() -> void:
+	await _start_with_other_storyteller()
+	var host := _open_window(_table.sides[HOST]).game
+	await _table.drop(6)
+	host.lobby_button.pressed.emit()
+	await _table.settle()
+	assert_true(host.confirm.visible)
+	await _table.bring_back(6)
+	assert_false(host.confirm.visible, "the game goes on")
+
+
+func test_it_lob_47_net_11_marked_as_gone_then_returns() -> void:
+	await _table.open(5)
+	await _table.start_game(FIVE)
+	var game := _open_window(_table.sides[3]).game
+	assert_eq(game.status_label.text, "")
+	var gone := {"member": _table.id(3)}
+	await _table.drop(3)
+	await _table.send(HOST, RequestKinds.MARK_GONE, gone)
+	await _table.bring_back(3)
+	assert_eq(game.status_label.text, "You are watching.")
+	assert_true(game.status_label.visible)
 
 
 func test_it_menu_04_menu_01_fonts() -> void:
@@ -497,6 +574,14 @@ func test_it_menu_05_every_slot_is_filled() -> void:
 				if property["type"] == TYPE_OBJECT:
 					assert_not_null(root.get(property["name"]), path + " " + property["name"])
 		root.free()
+
+
+func _start_with_other_storyteller() -> void:
+	await _table.open(6)
+	await _table.send(HOST, RequestKinds.GIVE_STORYTELLER, {"member": _table.id(6)})
+	await _table.send(6, RequestKinds.RANDOM_ROLES)
+	assert_eq(await _table.send(6, RequestKinds.START_GAME), RefuseReasons.NONE)
+	await _table.confirm_all()
 
 
 ## The Storyteller on side [param from] gives it to the player on side [param to].

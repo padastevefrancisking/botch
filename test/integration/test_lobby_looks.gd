@@ -90,6 +90,30 @@ func test_it_lob_22_net_11_returning_mid_game_keeps_the_character() -> void:
 	_assert_same_for_everyone()
 
 
+func test_it_lob_46_net_11_spectator_returns_with_the_same_character() -> void:
+	await _table.open(5)
+	await _table.start_game([Roles.CHEF, Roles.EMPATH, Roles.MONK, Roles.POISONER, Roles.IMP])
+	var late := await _table.join("Late")
+	var look := _look(late)
+	await _table.drop(late)
+	await _table.bring_back(late)
+	assert_eq(_look(late), look)
+
+	# Characters are random, so try it often enough
+	for i in 30:
+		var room := Room.new()
+		for id in 3:
+			room.join(Member.new(StringName(str(id)), "P"))
+		room.is_playing = true
+		var watcher := Member.new(&"watcher", "W")
+		room.join(watcher)
+		room.drop(watcher)
+		for id in 9:
+			var newcomer := Member.new(StringName("new%d" % id), "N")
+			room.join(newcomer)
+			assert_ne(newcomer.look, watcher.look, "it's kept for them")
+
+
 func test_it_lob_26_lob_09_every_character_is_complete() -> void:
 	var seen := {}
 	for look in Looks.ALL:
