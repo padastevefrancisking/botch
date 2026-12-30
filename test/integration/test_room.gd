@@ -216,3 +216,11 @@ func test_it_room_15_lob_06_random_roles_need_enough_players() -> void:
 	await _table.join("P5")
 	assert_eq(await _table.send(HOST, RequestKinds.RANDOM_ROLES), RefuseReasons.NONE)
 	assert_true(_table.host_room().can_start())
+
+
+func test_it_room_16_net_08_host_reopens_their_own_room() -> void:
+	await _table.open(5)
+	await _table.send(HOST, RequestKinds.RANDOM_ROLES)
+	var room := _table.host_room()
+	room.take_over(room.member_by_id(room.host_id))
+	assert_eq(room.game_setup.roles(), [])

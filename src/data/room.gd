@@ -27,6 +27,10 @@ var last_winner := Winners.NONE
 ## host's computer, and never in [method to_view], because everyone gets that.
 var notes: Dictionary[StringName, String] = {}
 
+## The characters of people who were away for too long, by id, so they look the same if they return
+## (LOB-09). Only on the host's computer.
+var _old_looks: Dictionary[StringName, StringName] = {}
+
 
 ## Lets [param member] in with a free character (LOB-09), and gives them a spot: the Storyteller if
 ## they created the room, then a seat, or as a spectator when there is none. Returns a
@@ -41,7 +45,7 @@ func join(member: Member) -> StringName:
 		return RefuseReasons.ROOM_FULL
 
 	member.display_name = _free_name(wanted)
-	member.look = Looks.not_taken(self.members).pick_random()
+	member.look = _look_for(member)
 	self.members.append(member)
 	if self.members.size() == 1:
 		self.host_id = member.id
@@ -53,17 +57,20 @@ func join(member: Member) -> StringName:
 
 ## [param member] is gone for good, along with their spot.
 func leave(member: Member) -> void:
+	if not member.is_online:
+		_old_looks[member.id] = member.look
 	stand_up(member)
 	self.members.erase(member)
 
 
-## [param member] lost their connection. Mid-game, the Storyteller and the players keep their spot
-## (NET-06). Anyone else is simply gone.
+## [param member] lost their connection. Their spot is held (NET-06, NET-11), but whoever was only
+## watching a game is simply gone.
 func drop(member: Member) -> void:
-	if self.is_playing and not spectators().has(member):
-		member.is_online = false
-	else:
+	member.is_online = false
+	if self.is_playing and spectators().has(member):
 		leave(member)
+	elif not self.is_playing and member.id == self.storyteller_id:
+		_replace_absent_storyteller()
 
 
 ## [param member] is back, over a new connection.
@@ -78,19 +85,12 @@ func is_waiting() -> bool:
 	return self.is_playing and (storyteller == null or not storyteller.is_online)
 
 
-## Back to the lobby, with everyone in the same spot. Roles are taken back, and whoever isn't here
-## loses their spot.
+## Back to the lobby, with everyone in the same spot. Roles are taken back.
 func end_game() -> void:
 	self.is_playing = false
 	self.notes.clear()
 	_clear_roles()
-	remove_absent()
-
-
-func remove_absent() -> void:
-	for m: Member in self.members.duplicate():
-		if not m.is_online:
-			leave(m)
+	_replace_absent_storyteller()
 
 
 ## The host is gone, and [param member] is the host now, back in the lobby (NET-08). Everyone else
@@ -98,10 +98,13 @@ func remove_absent() -> void:
 func take_over(member: Member) -> void:
 	var old_host := member_by_id(self.host_id)
 	if old_host != null and old_host != member:
+		# Away, so that they get their character back if they return
+		old_host.is_online = false
 		leave(old_host)
 
 	self.is_playing = false
 	self.notes.clear()
+	_clear_roles()
 	self.host_id = member.id
 	for m in self.members:
 		m.is_online = m == member
@@ -145,11 +148,20 @@ func give_storyteller(member: Member) -> void:
 		self.game_setup.move_seat(seat_of(old), position)
 
 
-## Whether the game can begin: everyone is here, someone tells the story, and the roles are ready.
+## Whether the game can begin: everyone it needs is here, someone tells the story, and the roles are
+## ready.
 func can_start() -> bool:
 	if self.is_playing or self.storyteller_id == &"" or not self.game_setup.can_start():
 		return false
-	return self.members.all(func(m: Member) -> bool: return m.is_online)
+	return needed_but_absent().is_empty()
+
+
+## The players and the Storyteller who are away. Nobody waits for a spectator (LOB-03).
+func needed_but_absent() -> Array[Member]:
+	var watching := spectators()
+	return self.members.filter(
+		func(m: Member) -> bool: return not m.is_online and not watching.has(m)
+	)
 
 
 ## Whether the host plays, so their computer knows roles they shouldn't. Everyone is warned
@@ -227,6 +239,31 @@ func load_view(view: Dictionary) -> void:
 	self.game_setup = GameSetup.new()
 	for id: StringName in view["seats"]:
 		self.game_setup.add_seat(Seat.new(id, member_by_id(id).display_name))
+
+
+## The one [param member] had before if they were away, or else a random one. The ones that others
+## may come back for are only given out when nothing else is left.
+func _look_for(member: Member) -> StringName:
+	var free := Looks.not_taken(self.members)
+	var old: StringName = _old_looks.get(member.id, &"")
+	_old_looks.erase(member.id)
+	if free.has(old):
+		return old
+
+	var kept := _old_looks.values()
+	var unclaimed := free.filter(func(l: StringName) -> bool: return not kept.has(l))
+	return (free if unclaimed.is_empty() else unclaimed).pick_random()
+
+
+## In the lobby, the Storyteller's spot isn't held while they are away (LOB-02). They can play.
+func _replace_absent_storyteller() -> void:
+	var storyteller := member_by_id(self.storyteller_id)
+	if storyteller == null or storyteller.is_online:
+		return
+
+	stand_up(storyteller)
+	if can_sit():
+		sit(storyteller)
 
 
 ## Takes back the roles given out so far. A game that is going on keeps them, as undo needs them.

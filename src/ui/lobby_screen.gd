@@ -214,7 +214,7 @@ func _show_chosen(room: Room) -> void:
 		move_button.visible = _is_storyteller() and _chosen != room.storyteller_id
 		move_button.text = TO_WATCHING if is_seated else TO_SEAT
 		move_button.disabled = not is_seated and not room.can_sit()
-		give_button.disabled = _chosen == room.storyteller_id
+		give_button.disabled = _chosen == room.storyteller_id or not member.is_online
 		remove_button.visible = _network.is_host() and _chosen != _network.my_id
 	_show_role_picker()
 	# The list of roles needs the height, and has the name on top
@@ -249,9 +249,9 @@ func _start_problem(room: Room) -> String:
 		var missing := RoomLimits.MIN_PLAYERS - count
 		return "%d more %s needed." % [missing, "player is" if missing == 1 else "players are"]
 
-	for m in room.members:
-		if not m.is_online:
-			return "Waiting for %s to reconnect." % m.display_name
+	var away := room.needed_but_absent()
+	if not away.is_empty():
+		return "Waiting for %s to reconnect." % away[0].display_name
 	return _role_problem() if _is_storyteller() else ""
 
 

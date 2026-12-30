@@ -4,6 +4,10 @@ extends Control
 ## The game, as a player, a spectator or the Storyteller sees it. Decides what is shown. The parts
 ## that show it are scenes of their own.
 
+const STORYTELLER_AWAY := "The Storyteller lost their connection. Waiting for them to return."
+const STORYTELLER_LEFT := "The Storyteller left the game. The host can end it."
+const STORYTELLER_LEFT_AT_THE_END := "The Storyteller left. The host can go back to the lobby."
+
 @export var phase_bar: PhaseBar
 ## The players, for the Storyteller.
 @export var circle: PlayerCircle
@@ -117,10 +121,7 @@ func refresh() -> void:
 	result_label.text = DayWording.result(view)
 	result_label.visible = result_label.text != ""
 
-	var is_waiting := _network.room.is_waiting()
-	message.text = ""
-	if is_waiting:
-		message.text = "The Storyteller lost their connection. Waiting for them to return."
+	message.text = _storyteller_news()
 	message.visible = message.text != ""
 	# The card would cover it
 	var news := message.text + result_label.text
@@ -128,8 +129,19 @@ func refresh() -> void:
 		card.hide()
 	_news = news
 	status_label.visible = status_label.text != ""
-	lobby_button.visible = _network.is_host() and (is_waiting or view.winner() != Winners.NONE)
-	lobby_button.text = "End the game" if is_waiting else "Back to the lobby"
+	var is_over := view.winner() != Winners.NONE
+	lobby_button.visible = _network.is_host() and (is_over or _network.room.is_waiting())
+	lobby_button.text = "Back to the lobby" if is_over else "End the game"
+
+
+## Why nothing happens, if the Storyteller isn't there (NET-13).
+func _storyteller_news() -> String:
+	if not _network.room.is_waiting():
+		return ""
+	if _network.room.storyteller_id != &"":
+		return STORYTELLER_AWAY
+	var is_over := _network.view.winner() != Winners.NONE
+	return STORYTELLER_LEFT_AT_THE_END if is_over else STORYTELLER_LEFT
 
 
 ## The circle for the Storyteller, or the list, which leaves room for the rest.
@@ -178,7 +190,7 @@ func _refresh_panels(view: GameView) -> void:
 		undo_button.text = "Undo" if undoing == "" else "Undo: %s" % undoing
 		return
 
-	player_panel.update(view, _network.my_id)
+	player_panel.update(view, _network.my_id, _network.room.storyteller_id != &"")
 	confirm.refresh()
 	# The card or the log would cover what they have to do now
 	var is_choosing := not view.awake().is_empty() and view.waiting().is_empty()
@@ -192,7 +204,12 @@ func _refresh_panels(view: GameView) -> void:
 func _status() -> String:
 	if _is_storyteller():
 		return ""
-	if _network.view.player(_network.my_id).is_empty() and _network.view.phase() != Phases.SETUP:
+	if _network.view.phase() == Phases.SETUP:
+		return ""
+
+	# Whoever was marked as gone is still in the game, but can only watch it (NET-11)
+	var me := _network.view.player(_network.my_id)
+	if me.is_empty() or me["departed"]:
 		return "You are watching."
 	return ""
 
@@ -257,12 +274,17 @@ func _on_role() -> void:
 
 func _on_lobby() -> void:
 	var back := _network.request.bind(RequestKinds.BACK_TO_LOBBY)
-	if _network.room.is_waiting():
-		confirm.ask("End the game without a winner?", "End the game", back)
+	if _network.view.winner() == Winners.NONE:
+		confirm.ask("End the game without a winner?", "End the game", back, _can_end_early)
 	elif not DayWording.is_all_revealed(_network.view):
 		confirm.ask("Go back before every role is shown?", "Go back", back)
 	else:
 		back.call()
+
+
+## Only while the Storyteller is away, and nobody has won (NET-13).
+func _can_end_early() -> bool:
+	return _network.room.is_waiting() and _network.view.winner() == Winners.NONE
 
 
 ## Time doesn't stop for a game we left.
