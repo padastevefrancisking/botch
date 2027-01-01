@@ -680,7 +680,7 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-DEPART-09 | RULE-40 | After the game | Evil has won; the Imp leaves | Evil still wins; nobody is told they're the Imp | Pass |
 | IT-DEPART-10 | RULE-40 | On the block | The Saint is on the block and leaves; the day ends | Nobody is executed; the game goes on | Pass |
 | IT-DEPART-11 | RULE-40 | Awake at night | The Poisoner leaves while awake, then picks | No poison; the next player wakes | Pass |
-| IT-DEPART-12 | RULE-40, Monk | Protection ends | The Monk protects the Chef and leaves; the Imp attacks the Chef | The Chef dies | Not run |
+| IT-DEPART-12 | RULE-40, Monk | Protection ends | The Monk protects the Chef and leaves; the Imp attacks the Chef | The Chef dies | Pass |
 | IT-DEPART-13 | RULE-10, RULE-40 | The Imp leaves during the setup questions | The Scarlet Woman takes over; the first night starts (in `test_setup_departures.gd`) | Evil learns the new Imp as the Demon; the Storyteller picks bluffs for the new Imp only | Pass |
 | IT-DEPART-14 | RULE-10, RULE-40 | A Minion leaves during the setup questions | The first night starts (in `test_setup_departures.gd`) | Evil isn't told that they were a Minion, and their role isn't a bluff | Pass |
 
@@ -1522,7 +1522,7 @@ together with each fix, so they're "Not run" until then.
 | D-43 | `GameManager.prepare` | Resolved: the Storyteller was asked setup questions for someone who left. | IT-SETUP-07 |
 | D-44 | `GameManager._clear` | Resolved: players from earlier replays were never freed, so every undo and question used a little more memory. | IT-ABIL-03 |
 | D-45 | `FortuneTellerAbility.prepare` | Resolved: a player who left could be the red herring. | IT-SETUP-08 |
-| D-46 | `MonkAbility` | Open: the protection stays when the Monk leaves. | IT-DEPART-12 |
+| D-46 | `MonkAbility` | Resolved: the protection stayed when the Monk left. | IT-DEPART-12 |
 | D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Open: if the night ends before their turn, or they're skipped, they act on it the next night. | IT-RAVEN-07, IT-UND-07 |
 | D-48 | `WasherwomanAbility` | Open: as the only Townsfolk, they wake and are told nothing. | IT-ROLE-04 |
 | D-49 | `ImpAbility` | Open: if the Imp leaves at night, the Scarlet Woman can attack that same night. | IT-SCARLET-09 |
