@@ -18,6 +18,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	GameManager.answers = null
 	GameManager.reset()
 
 
@@ -47,3 +48,20 @@ func test_it_role_03_investigator_is_told_zero_if_no_one_looks_like_a_minion() -
 	assert_not_null(info, "told a CountInfo")
 	assert_eq(info.count, 0)
 	assert_eq(info.reveal.id(), Teams.get_id(Teams.Kind.MINION))
+
+
+func test_it_role_04_the_only_townsfolk_learns_that_there_are_no_others() -> void:
+	var players := TroubleBrewing.start(
+		[Roles.WASHERWOMAN, Roles.DRUNK, Roles.BUTLER, Roles.BARON, Roles.IMP]
+	)
+	GameManager.answers = Answers.new([])
+	players[0].ability.act([] as Array[PlayerState])
+	assert_true(GameManager.answers.was_asked, "the Storyteller confirms it")
+	assert_signal_emit_count(EventBus, "info_told", 1)
+	if get_signal_emit_count(EventBus, "info_told") == 0:
+		return
+
+	var info := get_signal_parameters(EventBus, "info_told")[0] as CountInfo
+	assert_not_null(info, "told a CountInfo")
+	assert_eq(info.count, 0)
+	assert_eq(info.reveal.id(), Teams.get_id(Teams.Kind.TOWNSFOLK))

@@ -255,7 +255,7 @@ The roles offered come from the Washerwoman's ability.
 | IT-ROLE-01 | | Washerwoman | One other Townsfolk in play | Told that Townsfolk role, with them shown | Pass |
 | IT-ROLE-02 | | Investigator | One Minion in play | Told that Minion role, with them shown | Pass |
 | IT-ROLE-03 | Glossary "Register as" | No visible Minion | The only Minion is a Spy registering as Butler | CountInfo of Minions, 0 | Pass |
-| IT-ROLE-04 | | The only Townsfolk | 5 players with the Baron; the Washerwoman is the only Townsfolk | CountInfo of Townsfolk, 0; the Storyteller confirms it | Not run |
+| IT-ROLE-04 | | The only Townsfolk | 5 players with the Baron; the Washerwoman is the only Townsfolk | CountInfo of Townsfolk, 0; the Storyteller confirms it | Pass |
 
 ### 2.9 Empath (`EmpathAbility`, `CountForm`): `test/integration/test_empath.gd`
 
@@ -1524,7 +1524,7 @@ together with each fix, so they're "Not run" until then.
 | D-45 | `FortuneTellerAbility.prepare` | Resolved: a player who left could be the red herring. | IT-SETUP-08 |
 | D-46 | `MonkAbility` | Resolved: the protection stayed when the Monk left. | IT-DEPART-12 |
 | D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Resolved: if the night ended before their turn, or they were skipped, they acted on it the next night. | IT-RAVEN-07, IT-UND-07 |
-| D-48 | `WasherwomanAbility` | Open: as the only Townsfolk, they wake and are told nothing. | IT-ROLE-04 |
+| D-48 | `WasherwomanAbility` | Resolved: as the only Townsfolk, they woke and were told nothing. | IT-ROLE-04 |
 | D-49 | `ImpAbility` | Open: if the Imp leaves at night, the Scarlet Woman can attack that same night. | IT-SCARLET-09 |
 | D-50 | `Day.close_vote` | Open: a nominee who left during their own vote can take the block, which saves whoever was on it, and last votes are spent on them. | IT-VOTES-06 to 09 |
 | D-51 | `History.add` | Open: if someone leaves while the Storyteller is asked whether a step may end the game, the step can happen without a yes. | IT-ASK-37 |

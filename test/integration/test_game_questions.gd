@@ -315,6 +315,7 @@ func test_it_word_01_every_info() -> void:
 	var evil := {"reveal_id": &"EVIL"}
 	var demon := {"reveal_id": Teams.get_id(Teams.Kind.DEMON)}
 	var outsider := {"reveal_id": Teams.get_id(Teams.Kind.OUTSIDER)}
+	var townsfolk := {"reveal_id": Teams.get_id(Teams.Kind.TOWNSFOLK)}
 	var chef := {"reveal_id": Roles.CHEF}
 	for step: Array in [
 		[
@@ -326,6 +327,7 @@ func test_it_word_01_every_info() -> void:
 		[InfoKinds.COUNT, evil, {"count": 1, "among": [0, 1]}, "Ana and Ben: 1 of them is evil."],
 		[InfoKinds.COUNT, evil, {"count": 2, "among": [0, 1]}, "Ana and Ben: 2 of them are evil."],
 		[InfoKinds.COUNT, outsider, {"count": 0, "among": []}, "No Outsider is in play."],
+		[InfoKinds.COUNT, townsfolk, {"count": 0, "among": []}, "No other Townsfolk is in play."],
 		[InfoKinds.PAIR, evil, {"count": 0}, "No evil players sit next to each other."],
 		[InfoKinds.PAIR, evil, {"count": 1}, "There is 1 pair of evil players next to each other."],
 		[

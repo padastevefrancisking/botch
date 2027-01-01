@@ -12,7 +12,10 @@ func gives_info() -> bool:
 
 
 func act(_targets: Array[PlayerState]) -> void:
-	var form := OneOfForm.new(self.me, self.role_reveals(Teams.Kind.TOWNSFOLK), self.SHOWN)
+	var townsfolk := TeamReveal.new(Teams.Kind.TOWNSFOLK)
+	var form := OneOfForm.new(
+		self.me, self.role_reveals(Teams.Kind.TOWNSFOLK), self.SHOWN, townsfolk
+	)
 
 	GameManager.tell(form)
 

@@ -149,7 +149,10 @@ static func _count(told: Dictionary, names: Array) -> String:
 	# Nobody in particular means everyone in play
 	if names.is_empty():
 		if count == 0:
-			return "No %s is in play." % _reveal(told).get_slice(" ", 1)
+			# Only a Townsfolk is ever told this about Townsfolk, and they don't count themself
+			var is_own: bool = told["reveal_id"] == Teams.get_id(Teams.Kind.TOWNSFOLK)
+			var who := "other " if is_own else ""
+			return "No %s%s is in play." % [who, _reveal(told).get_slice(" ", 1)]
 		return "%d in play: %s." % [count, _reveal(told)]
 
 	var amount := "None" if count == 0 else str(count)
