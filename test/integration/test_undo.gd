@@ -129,7 +129,7 @@ func test_it_undo_03_st_13_closed_vote() -> void:
 	assert_eq(_table.view(MONK).on_block(), _table.id(IMP))
 
 	await _undo()
-	var hands := [_table.id(MONK), _table.id(SLAYER), _table.id(EMPATH), _table.id(VIRGIN)]
+	var hands := [_table.id(MONK), _table.id(SLAYER), _table.id(VIRGIN), _table.id(EMPATH)]
 	assert_eq(_table.view(MONK).phase(), Phases.VOTING)
 	assert_eq(_table.view(MONK).vote()["hands"], hands)
 	assert_true(_table.view(MONK).player(_table.id(MONK))["has_ghost_vote"])
@@ -473,3 +473,83 @@ func test_it_undo_21_st_13_hands_stay_in_their_own_vote() -> void:
 	assert_eq(await _undo(), OK, "closing the first vote")
 	assert_eq(_table.view(IMP).vote()["nominee"], _table.id(IMP))
 	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(MONK)], "as it was")
+
+
+func test_it_undo_23_st_13_st_14_a_closed_vote_was_seen() -> void:
+	await _start()
+	await _table.vote(MONK, IMP, [MONK])
+	assert_true(_table.view(HOST).undo()["was_seen"])
+
+
+func test_it_undo_24_st_13_voters_stay_in_the_same_order() -> void:
+	await _start()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(MONK, RequestKinds.NOMINATE, _target(IMP))
+	await _table.send(UNDERTAKER, RequestKinds.RAISE_HAND)
+	await _table.send(EMPATH, RequestKinds.RAISE_HAND)
+	await _table.act(SLAYER, RequestKinds.CLAIM, _target(MONK))
+	await _table.send(UNDERTAKER, RequestKinds.LOWER_HAND)
+	await _table.send(UNDERTAKER, RequestKinds.RAISE_HAND)
+	var hands: Array = _table.view(IMP).vote()["hands"]
+	assert_eq(hands, [_table.id(UNDERTAKER), _table.id(EMPATH)], "by seat")
+
+	# Undo plays everything before it again
+	await _table.act(VIRGIN, RequestKinds.CLAIM, _target(MONK))
+	await _undo()
+	assert_eq(_table.view(IMP).vote()["hands"], hands)
+
+
+func test_it_undo_22_st_13_rule_40_someone_leaving_ended_the_game() -> void:
+	await _start()
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _leave(IMP)
+	assert_eq(_table.view(EMPATH).winner(), Winners.GOOD)
+	var over := _everything()
+	for i in 2:
+		assert_eq(await _undo(), RefuseReasons.SOMEONE_LEFT)
+		assert_eq(_everything(), over)
+
+
+func test_it_undo_27_st_13_rule_40_undoing_it_brings_the_game_back() -> void:
+	# Four are alive when the Imp attacks
+	await _start()
+	await _table.next_phase(Phases.NIGHT)
+	await _wake(IMP)
+	for side: int in [MONK, UNDERTAKER, VIRGIN]:
+		await _leave(side)
+	await _pick(IMP, SLAYER)
+	assert_eq(_table.view(EMPATH).winner(), Winners.NONE)
+	await _leave(POISONER)
+	assert_eq(_table.view(EMPATH).winner(), Winners.EVIL, "only the Imp and the Empath are left")
+
+	assert_eq(await _undo(), OK)
+	assert_eq(_table.view(EMPATH).winner(), Winners.NONE)
+	assert_true(_table.player(SLAYER).alive)
+	assert_eq(_table.view(EMPATH).phase(), Phases.NIGHT)
+
+
+func test_it_undo_26_st_13_rule_40_undoing_it_would_end_the_game() -> void:
+	# The Poisoner becomes the Imp, so the old Imp can leave
+	await _start()
+	await _table.next_phase(Phases.NIGHT)
+	await _wake(IMP)
+	await _pick(IMP, IMP)
+	await _leave(IMP)
+	assert_eq(_table.view(EMPATH).winner(), Winners.NONE)
+
+	var before := _everything()
+	assert_eq(await _undo(), RefuseReasons.SOMEONE_LEFT)
+	assert_eq(_everything(), before)
+	assert_eq(_table.view(POISONER).role_id(), Roles.IMP)
+
+	# The game really goes on
+	await _table.next_phase(Phases.TALKS)
+	assert_eq(await _undo(), OK)
+	assert_eq(_table.view(EMPATH).phase(), Phases.DAWN)
+
+
+func _leave(side: int) -> void:
+	var id := _table.id(side)
+	_table.sides[side].leave_room()
+	await _table.until(func() -> bool: return GameManager.player_by_id(id).departed)
+	await _table.settle()

@@ -12,6 +12,8 @@ const NOMINATED := &"LOG_NOMINATED"
 ## [code]player[/code], [code]voters[/code], [code]count[/code]. Only if a tie cleared the block:
 ## [code]tied_with[/code], who was on it.
 const VOTED := &"LOG_VOTED"
+## [code]player[/code], who left during the vote about them. It doesn't count.
+const VOTE_CANCELLED := &"LOG_VOTE_CANCELLED"
 ## [code]player[/code]. They may have been dead already.
 const EXECUTED := &"LOG_EXECUTED"
 ## [code]player[/code], [code]cause[/code]. Secret at night.

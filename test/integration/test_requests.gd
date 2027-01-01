@@ -333,7 +333,7 @@ func test_it_req_18_net_04_up_and_down_again_and_again() -> void:
 	# Undoing something else plays it all again
 	await _table.act(UNDERTAKER, RequestKinds.CLAIM, _target(MONK))
 	await _table.send(HOST, RequestKinds.UNDO)
-	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(SLAYER), _table.id(MONK)])
+	assert_eq(_table.view(IMP).vote()["hands"], [_table.id(MONK), _table.id(SLAYER)])
 
 
 func test_it_req_19_net_04_nonsense_with_the_storytellers_own_step() -> void:

@@ -82,6 +82,8 @@ static func _public(kind: StringName, data: Dictionary, view: GameView) -> Strin
 			text = "%s nominated %s." % [Wording.player_name(data["nominator"], view), who]
 		LogKinds.VOTED:
 			text = _votes(data, view)
+		LogKinds.VOTE_CANCELLED:
+			text = DayWording.cancelled_vote(who)
 		LogKinds.EXECUTED:
 			text = "%s was executed." % who
 		LogKinds.DIED:

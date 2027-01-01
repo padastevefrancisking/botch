@@ -115,7 +115,7 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 | RULE-24 | A nominee is **on the block** (about to be executed) if their votes are at least **half the living players, rounded up**, *and* strictly more than any earlier nomination that day. |
 | RULE-25 | If a later nomination **ties** the one on the block, nobody is on the block. A later nomination must still beat that count. |
 | RULE-26 | When the Storyteller closes the day, the player on the block (if any) is **executed** and dies. Then the game moves to dusk (`RULE-16`). Executing a dead player is allowed: nobody dies, but it is still the day's execution. |
-| RULE-27 | Votes and their counts are public. |
+| RULE-27 | Votes and their counts are public. Voters are always listed in seat order. |
 
 ---
 
@@ -127,7 +127,7 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 | RULE-31 | **Evil wins** when only **2 living players** remain and one of them is the Demon. |
 | RULE-32 | If both a good and an evil win condition are met by the same event, **good wins**. |
 | RULE-33 | **Win conditions on roles.** The Saint and the Mayor have their own (section 7). They are checked before `RULE-30` and `RULE-31`, and don't apply while that player is poisoned. |
-| RULE-40 | **Leaving.** A player whose **connection drops** mid-game is still in the game: they count as alive, can be nominated and chosen, and a raised hand stays up. Their seat is held until they return or the Storyteller marks them as gone. A player who is marked as gone, or who chooses to leave, becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. What their ability was still doing ends at once, such as the Poisoner's poison or the Monk's protection. If a nominee becomes Departed while their vote is open, that vote doesn't count: the block and the count to beat stay as they were, and no last votes are spent. Win conditions are re-checked immediately. If they come back after that, they join as a spectator and do not take their seat back. |
+| RULE-40 | **Leaving.** A player whose **connection drops** mid-game is still in the game: they count as alive, can be nominated and chosen, and a raised hand stays up. Their seat is held until they return or the Storyteller marks them as gone. A player who is marked as gone, or who chooses to leave, becomes **Departed**: they count as dead for win checks and their role is not revealed. It isn't a death, so abilities don't react to it, except that the Scarlet Woman takes over from a departing Demon as if they had died. What their ability was still doing ends at once, such as the Poisoner's poison or the Monk's protection. If a nominee becomes Departed while their vote is open, that vote doesn't count: the block and the count to beat stay as they were, and no last votes are spent. The nominator has still used their nomination. Win conditions are re-checked immediately. If they come back after that, they join as a spectator and do not take their seat back. |
 | RULE-41 | The Storyteller may also **end the game manually** and declare a winner (e.g. too many players left). |
 
 ---
