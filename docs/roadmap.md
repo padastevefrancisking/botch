@@ -70,7 +70,7 @@ Before playing with friends:
 - [x] The lobby and the room: short drops, a Storyteller who leaves (D-37 to D-40, D-67, D-69 to D-71)
 - [x] Refuse giving the Storyteller to someone who is away, written by the owner (D-68)
 - [x] Wrong or secret information: the Demon, the Drunk, setup questions (D-41 to D-44, D-72, D-73)
-- [ ] The abilities, written by the owner: Fortune Teller, Monk, Ravenkeeper, Undertaker, Washerwoman, Imp
+- [x] The abilities, written by the owner: Fortune Teller, Monk, Ravenkeeper, Undertaker, Washerwoman, Imp
       (D-45 to D-49)
 
 After that:

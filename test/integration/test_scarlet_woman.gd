@@ -113,3 +113,62 @@ func test_it_scarlet_08_good_wins_when_she_dies_as_the_imp() -> void:
 	GameManager.execute(_imp)
 	GameManager.execute(_scarlet)
 	assert_eq(GameManager.winner, Winners.GOOD)
+
+
+func test_it_scarlet_09_rule_40_imp_leaves_before_their_turn() -> void:
+	_start_second_night()
+	GameManager.depart(_imp)
+	assert_eq(_scarlet.role.id, Roles.IMP)
+	assert_eq(_who_wakes().count(_scarlet), 1, "a quiet night would give the Imp away")
+	_next_night()
+	assert_eq(_who_wakes().count(_scarlet), 1)
+
+
+func test_it_scarlet_09_rule_40_imp_leaves_when_their_turn_has_begun() -> void:
+	for attacks_first: bool in [false, true]:
+		_start_second_night()
+		while GameManager.night.current != _imp:
+			GameManager.night.wake_next()
+		if attacks_first:
+			GameManager.night.act([_players[5]] as Array[PlayerState])
+			assert_false(_players[5].alive)
+		GameManager.depart(_imp)
+		assert_eq(_scarlet.role.id, Roles.IMP)
+		assert_does_not_have(_who_wakes(), _scarlet, "only one attack each night")
+		_next_night()
+		assert_has(_who_wakes(), _scarlet)
+
+
+func test_it_scarlet_09_rule_40_imp_leaves_on_the_first_night_or_by_day() -> void:
+	for is_day: bool in [false, true]:
+		_start(7)
+		GameManager.start_night()
+		if is_day:
+			GameManager.end_night()
+		GameManager.depart(_imp)
+		if not is_day:
+			assert_does_not_have(_who_wakes(), _scarlet, "no attacks on the first night")
+			GameManager.end_night()
+		GameManager.start_night()
+		assert_has(_who_wakes(), _scarlet)
+
+
+func _start_second_night() -> void:
+	_start(7)
+	GameManager.start_night()
+	_next_night()
+
+
+func _next_night() -> void:
+	GameManager.end_night()
+	GameManager.start_night()
+
+
+## Everyone who wakes in the rest of the night, without choosing anyone.
+func _who_wakes() -> Array[PlayerState]:
+	var out: Array[PlayerState] = []
+	GameManager.night.wake_next()
+	while GameManager.night.current != null:
+		out.append(GameManager.night.current)
+		GameManager.night.wake_next()
+	return out

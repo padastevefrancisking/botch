@@ -542,7 +542,7 @@ BotC Scarlet Woman: becomes the Demon if they die with 5 or more alive. Seats: 0
 | IT-SCARLET-06 | Imp | Before other Minions | Imp kills themselves, in both seat orders | Scarlet Woman, whoever is picked | Pass |
 | IT-SCARLET-07 | Imp | When they don't take over | 4 alive; then 5 alive and poisoned | The Storyteller picks a Minion | Pass |
 | IT-SCARLET-08 |  | Dies as the Imp | Execute both | Good wins | Pass |
-| IT-SCARLET-09 | RULE-40 | The Imp leaves at night | The Imp leaves before their turn; then the next night | Doesn't wake as the Imp that night; attacks the next | Not run |
+| IT-SCARLET-09 | RULE-40 | The Imp leaves at night | The Imp leaves on the first night, before their turn, while awake, after attacking, or by day | The Scarlet Woman wakes as the Imp once that night, only if the Imp's turn is still to come; always the next night | Pass |
 
 ### 2.28 Poisoner (`PoisonerAbility`): `test/integration/test_poisoner.gd`
 
@@ -1525,7 +1525,7 @@ together with each fix, so they're "Not run" until then.
 | D-46 | `MonkAbility` | Resolved: the protection stayed when the Monk left. | IT-DEPART-12 |
 | D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Resolved: if the night ended before their turn, or they were skipped, they acted on it the next night. | IT-RAVEN-07, IT-UND-07 |
 | D-48 | `WasherwomanAbility` | Resolved: as the only Townsfolk, they woke and were told nothing. | IT-ROLE-04 |
-| D-49 | `ImpAbility` | Open: if the Imp leaves at night, the Scarlet Woman can attack that same night. | IT-SCARLET-09 |
+| D-49 | `ImpAbility` | Not a bug: if the Imp leaves at night before their turn, the Scarlet Woman attacks that same night. The rule was changed, because a quiet night would give away that the Demon left. | IT-SCARLET-09 |
 | D-50 | `Day.close_vote` | Open: a nominee who left during their own vote can take the block, which saves whoever was on it, and last votes are spent on them. | IT-VOTES-06 to 09 |
 | D-51 | `History.add` | Open: if someone leaves while the Storyteller is asked whether a step may end the game, the step can happen without a yes. | IT-ASK-37 |
 | D-52 | `History.undo` | Open: if someone leaving ended the game, undo removes steps but can't bring the game back. | IT-UNDO-22 |
