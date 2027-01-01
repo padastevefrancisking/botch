@@ -332,7 +332,7 @@ Washerwoman), 3 Recluse (registers as the Imp), 4 Poisoner, 5 Imp.
 | IT-UND-04 | Recluse | Registers even if dead | Execute the Recluse; night | Learns Imp | Pass |
 | IT-UND-05 | | Today only | Execute the Chef; night; night again | Chef; then nothing | Pass |
 | IT-UND-06 | Poisoned | Only the executed | Poisoned; execute the Chef; Storyteller picks the Imp | Asked once, about the Chef only; told Imp | Pass |
-| IT-UND-07 | | Night ends before their turn | Execute the Chef; the Storyteller goes to dawn before they wake; next night | Doesn't wake; nothing told | Not run |
+| IT-UND-07 | | Night ends before their turn | Execute the Chef; the Storyteller goes to dawn before they wake; next night | Doesn't wake; nothing told | Pass |
 
 ### 2.15 Monk (`MonkAbility`, night statuses): `test/integration/test_monk.gd`
 
@@ -361,7 +361,7 @@ Seats: 0 Ravenkeeper, 1 Chef, 2 Poisoner, 3 Imp.
 | IT-RAVEN-04 | | Once | Killed at night; pick; then pick again | `can_act` false after; nothing told the second time | Pass |
 | IT-RAVEN-05 | | Any pick | Chef dead; killed at night; pick themselves | Themselves and the dead Chef pickable; learns Ravenkeeper | Pass |
 | IT-RAVEN-06 | Poisoned | Still wakes | Poisoned, killed at night; Storyteller says the Imp is the Chef | `can_act` true; told Chef | Pass |
-| IT-RAVEN-07 | | Skipped | Killed at night; skipped; next night | Doesn't wake | Not run |
+| IT-RAVEN-07 | | Skipped | Killed at night; skipped; next night | Doesn't wake | Pass |
 
 ### 2.17 Virgin (`VirginAbility`): `test/integration/test_virgin.gd`
 
@@ -1523,7 +1523,7 @@ together with each fix, so they're "Not run" until then.
 | D-44 | `GameManager._clear` | Resolved: players from earlier replays were never freed, so every undo and question used a little more memory. | IT-ABIL-03 |
 | D-45 | `FortuneTellerAbility.prepare` | Resolved: a player who left could be the red herring. | IT-SETUP-08 |
 | D-46 | `MonkAbility` | Resolved: the protection stayed when the Monk left. | IT-DEPART-12 |
-| D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Open: if the night ends before their turn, or they're skipped, they act on it the next night. | IT-RAVEN-07, IT-UND-07 |
+| D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Resolved: if the night ended before their turn, or they were skipped, they acted on it the next night. | IT-RAVEN-07, IT-UND-07 |
 | D-48 | `WasherwomanAbility` | Open: as the only Townsfolk, they wake and are told nothing. | IT-ROLE-04 |
 | D-49 | `ImpAbility` | Open: if the Imp leaves at night, the Scarlet Woman can attack that same night. | IT-SCARLET-09 |
 | D-50 | `Day.close_vote` | Open: a nominee who left during their own vote can take the block, which saves whoever was on it, and last votes are spent on them. | IT-VOTES-06 to 09 |

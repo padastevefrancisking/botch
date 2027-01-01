@@ -37,8 +37,14 @@ func act(_target: Array[PlayerState]) -> void:
 
 func connect_signals() -> void:
 	self.listen(EventBus.player_died, _on_player_died)
+	self.listen(EventBus.phase_changed, _on_phase_changed)
 
 
 func _on_player_died(p_id: StringName, _cause: StringName) -> void:
 	if p_id == self.me.id and Phases.is_night(GameManager.phase):
 		self._died_tonight = true
+
+
+func _on_phase_changed(phase: StringName) -> void:
+	if phase == Phases.DAWN:
+		self._died_tonight = false

@@ -89,3 +89,14 @@ func test_it_raven_06_poisoned_ravenkeeper_still_wakes_and_can_be_lied_to() -> v
 		form.pick(_players[3], RoleReveal.new(Roles.CHEF))
 	assert_true(GameManager.can_act(_players[0]), "an info ability still wakes when poisoned")
 	assert_eq(_learned(_pick(3)), Roles.CHEF, "told the Storyteller's false character")
+
+
+func test_it_raven_07_skipped_ravenkeeper_does_not_wake_the_next_night() -> void:
+	_imp_kills_the_ravenkeeper_tonight()
+	assert_true(GameManager.can_act(_players[0]))
+
+	# The Storyteller ends the night before their turn
+	GameManager.end_night()
+	GameManager.start_night()
+	assert_false(GameManager.can_act(_players[0]), "they didn't die tonight")
+	assert_null(_pick(3))

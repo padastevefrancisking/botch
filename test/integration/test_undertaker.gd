@@ -95,3 +95,17 @@ func test_it_und_06_poisoned_undertaker_is_asked_once_about_the_executed_only() 
 	var info := _night()
 	assert_eq(subjects, [_players[1]], "only the executed player can be named")
 	assert_eq(_learned(info), Roles.IMP, "told the Storyteller's false role")
+
+
+func test_it_und_07_skipped_undertaker_does_not_learn_it_the_next_night() -> void:
+	GameManager.start_night()
+	GameManager.end_night()
+	GameManager.execute(_players[1])
+	GameManager.start_night()
+	assert_true(GameManager.can_act(_players[0]))
+
+	# The Storyteller ends the night before their turn. Nobody is executed the next day
+	GameManager.end_night()
+	GameManager.start_night()
+	assert_false(GameManager.can_act(_players[0]), "nobody was executed today")
+	assert_null(_night())

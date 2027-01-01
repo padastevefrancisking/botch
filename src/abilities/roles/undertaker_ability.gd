@@ -30,6 +30,7 @@ func act(_target: Array[PlayerState]) -> void:
 
 func connect_signals() -> void:
 	self.listen(EventBus.player_died, _on_player_died)
+	self.listen(EventBus.phase_changed, _on_phase_changed)
 
 
 ## Listens for the death, not the execution, because an execution that kills nobody teaches nothing.
@@ -38,3 +39,8 @@ func _on_player_died(p_id: StringName, cause: StringName) -> void:
 		return
 
 	self.executed = GameManager.player_by_id(p_id)
+
+
+func _on_phase_changed(phase: StringName) -> void:
+	if phase == Phases.DAWN:
+		self.executed = null
