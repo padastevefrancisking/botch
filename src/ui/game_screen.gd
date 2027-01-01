@@ -33,6 +33,7 @@ const STORYTELLER_LEFT_AT_THE_END := "The Storyteller left. The host can go back
 @export var menu_button: Button
 @export var menu: GameMenu
 @export var sounds: GameSounds
+@export var music: GameMusic
 ## Names what it takes back. Only for the Storyteller, like the next two.
 @export var undo_button: Button
 @export var tools_button: Button
@@ -106,6 +107,7 @@ func open() -> void:
 	log_panel.clear()
 	menu.hide()
 	sounds.clear()
+	music.clear()
 
 
 func refresh() -> void:
@@ -115,6 +117,7 @@ func refresh() -> void:
 	table.update(view, _network.room, _network.my_id)
 	log_panel.update(view, _network.my_id)
 	sounds.update(view, _network.my_id)
+	music.update(view)
 	_refresh_role(view.role_id())
 	_refresh_panels(view)
 	status_label.text = _status()
@@ -291,6 +294,7 @@ func _can_end_early() -> bool:
 func _on_visibility_changed() -> void:
 	if not visible:
 		sounds.clear()
+		music.clear()
 
 
 func _on_leave() -> void:

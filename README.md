@@ -107,5 +107,6 @@ release that nobody else can see until it's published.
 
 - Art, sounds and music: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by
   Pixel-boy and AAA (CC0)
+- Music when evil wins: [Orcs Victorious](https://opengameart.org/content/orcs-victorious) by bobjt (CC0)
 - Fonts: [m5x7](https://managore.itch.io/m5x7) by Daniel Linssen (CC0), and Jacquard 12 and 24 by the
   [Soft Type Project](https://github.com/scfried/soft-type-jacquard) ([licence](assets/Fonts/LICENSE.txt))

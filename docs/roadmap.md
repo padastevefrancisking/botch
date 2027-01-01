@@ -135,6 +135,8 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 
 - [x] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12), in `assets/Icons/`
 - [ ] Put the icons on the game's screens. Words are used until then
+- [ ] Music for each phase and for who won, all equally loud (`PLAY-20`, `PLAY-23`), and the bells, execution,
+      vote and winner sounds (`PLAY-19`, `PLAY-21`)
 - [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
       tools CI no longer uses
 - [x] Use the same fixed `gdtoolkit` version in CI and on our own computers

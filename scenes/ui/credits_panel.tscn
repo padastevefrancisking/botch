@@ -67,6 +67,15 @@ text = "Art, sounds, music"
 layout_mode = 2
 text = "Ninja Adventure, by Pixel-boy and AAA (CC0)"
 
+[node name="Part7" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Evil's victory"
+
+[node name="Name7" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Orcs Victorious, by bobjt (CC0)"
+
 [node name="Part3" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2
 theme_type_variation = &"Faint"
