@@ -235,7 +235,7 @@ func test_it_day_ui_09_st_16_the_storyteller_acts_for_a_player() -> void:
 	assert_eq(_play.seen_buttons(CHEF), ["Lower hand", "Claim Slayer"], "they see it")
 	await _play.click(HOST, SLAYER)
 	await _play.press(teller.actions.hand_button)
-	assert_eq(_table.view(CHEF).vote()["hands"], [_table.id(CHEF), _table.id(SLAYER)])
+	assert_eq(_table.view(CHEF).vote()["hands"], [_table.id(SLAYER), _table.id(CHEF)])
 	await _play.next()
 
 	# Someone who already nominated, then a claim

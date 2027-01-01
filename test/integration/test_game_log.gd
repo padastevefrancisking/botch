@@ -107,7 +107,7 @@ func test_it_log_03_rule_27_votes_show_the_hands_that_counted() -> void:
 		GameManager.day.raise_hand(_players[seat])
 	GameManager.depart(_players[SLAYER])
 	GameManager.next_phase()
-	assert_eq(_seen(LogKinds.VOTED), [{"player": &"p2", "voters": [&"p4", &"p0"], "count": 2}])
+	assert_eq(_seen(LogKinds.VOTED), [{"player": &"p2", "voters": [&"p0", &"p4"], "count": 2}])
 
 
 func test_it_log_10_rule_25_a_tie_says_who_is_saved() -> void:

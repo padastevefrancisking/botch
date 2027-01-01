@@ -599,7 +599,7 @@ The real Recluse and Spy. The Storyteller answers each time someone looks at the
 | IT-COMBO-17 | Slayer | Dead Imp | Shoot the dead Imp; then the new one | Nothing; the shot is spent | Pass |
 | IT-COMBO-18 |  | First win stands | Execute the Saint; then kill the Imp | Evil; `game_over` sent once | Pass |
 
-### 2.31 Raising hands and counting: `test/integration/test_votes.gd`
+### 2.31 Raising hands and counting: `test/integration/test_votes.gd`, `test_nominations.gd`
 
 Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 
@@ -610,10 +610,10 @@ Seats: 0 Butler, 1 Chef (dead), 2 Empath, 3 Imp.
 | IT-VOTES-03 | RULE-22 | Raised twice | Empath raises twice | 1 | Pass |
 | IT-VOTES-04 | RULE-40 | Leaves before the count | Empath raises, then leaves | 0 | Pass |
 | IT-VOTES-05 | Butler, RULE-23 | Dead Butler | Votes without their Master; then again | 1; then can't | Pass |
-| IT-VOTES-06 | RULE-40 | The nominee leaves with the most votes | P5 on the block with 4; P2 leaves during their own vote and gets 5 | P5 is still on the block | Not run |
-| IT-VOTES-07 | RULE-40 | The nominee leaves with a tie | The same, but P2 gets 4 | P5 is still on the block | Not run |
-| IT-VOTES-08 | RULE-23, RULE-40 | A dead voter | A dead player's hand is up when the nominee leaves | They keep their last vote | Not run |
-| IT-VOTES-09 | RULE-40 | The next nomination | After IT-VOTES-06, someone else is nominated | They still have to beat 4 | Not run |
+| IT-VOTES-06 | RULE-40 | The nominee leaves with the most votes | P5 on the block with 4; P2 leaves during their own vote and gets 5 | P5 is still on the block | Pass |
+| IT-VOTES-07 | RULE-40 | The nominee leaves with a tie | The same, but P2 gets 4 | P5 is still on the block | Pass |
+| IT-VOTES-08 | RULE-23, RULE-40 | A dead voter | A dead player's hand is up when the nominee leaves | They keep their last vote | Pass |
+| IT-VOTES-09 | RULE-40 | The next nomination | After IT-VOTES-06, someone else is nominated | They still have to beat 4; the nominator has used their nomination | Pass |
 
 ### 2.32 Running a night: `test/integration/test_night.gd`
 
@@ -930,10 +930,12 @@ Side 0 is the Storyteller. The players are 1 Imp, 2 Poisoner, 3 Monk, 4 Undertak
 | IT-UNDO-19 | ST-13 | During the first night, go back to the choices made before it | They're asked again; settled once the day has begun | Pass |
 | IT-UNDO-20 | ST-13 | Undo a winner declared at night | The night goes on; everyone is told, since they saw the end | Pass |
 | IT-UNDO-21 | ST-13 | Undo a second nomination with hands up, then undo closing the first vote | The first vote has only its own hands | Pass |
-| IT-UNDO-22 | ST-13 | Someone leaving ends the game | Undo is refused, and nothing is lost | Not run |
-| IT-UNDO-23 | ST-13, ST-14 | Close a vote | Undo warns that people have seen it | Not run |
-| IT-UNDO-24 | ST-13 | P4 and P7 raise their hands, someone makes a claim, P4 lowers and raises again; then play it again | The voters are in the same order | Not run |
+| IT-UNDO-22 | ST-13, RULE-40 | The Imp leaves, which ends the game; undo twice | Refused, with the reason, and nothing is lost | Pass |
+| IT-UNDO-23 | ST-13, ST-14 | Close a vote | Undo warns that people have seen it | Pass |
+| IT-UNDO-24 | ST-13 | P4 and P7 raise their hands, someone makes a claim, P4 lowers and raises again; then play it again | The voters are in the same order, by seat | Pass |
 | IT-UNDO-25 | ST-13, RULE-40 | Undo the start after the Fortune Teller, the Drunk, the red herring or the Imp has left (in `test_setup_departures.gd`) | Every question that is left is asked again, and the game can start | Pass |
+| IT-UNDO-26 | ST-13, RULE-40 | The Imp kills themself and a Minion takes over; the old Imp leaves; undo the kill | Refused, with the reason; the game stays as it was and goes on | Pass |
+| IT-UNDO-27 | ST-13, RULE-40 | The Imp kills someone, then someone leaves and only 2 are left; undo the kill | The game goes on, with one more alive | Pass |
 
 ### 2.47 Waiting for the Storyteller: `test/integration/test_decisions.gd`, `test_confirming.gd`, `test_answers.gd`
 
@@ -979,7 +981,8 @@ players do, and doing it for them, is in `test_confirming.gd`.
 | IT-ASK-34 | ST-12, NET-11 | Someone whose pick waits drops and returns | Still waiting | Pass |
 | IT-ASK-35 | ST-12, NET-07 | A player nominates or claims while the Storyteller's own step waits | "Not now", without saying that something waits; the Storyteller is told to wait | Pass |
 | IT-ASK-36 | ST-12, RULE-40 | Someone whose pick waits is marked as gone | Nothing waits anymore, and nobody is poisoned; the next player can be woken | Pass |
-| IT-ASK-37 | ST-12, RULE-40 | The Saint is about to be executed and leaves while the Storyteller is asked to confirm | The day goes on until the Storyteller presses again | Not run |
+| IT-ASK-37 | ST-12, RULE-40 | The Saint is about to be executed and leaves while the Storyteller is asked to confirm | The day goes on until the Storyteller presses again | Pass |
+| IT-ASK-38 | ST-12, RULE-40 | The Slayer's shot would end the game, and someone else leaves while the Storyteller is asked | Asked again, and the shot isn't lost | Pass |
 
 ### 2.48 Dusk: `test/integration/test_dusk.gd`
 
@@ -1260,6 +1263,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-LOG-UI-07 | PLAY-18, ST-11, ST-12 | The Storyteller reads the log when a question comes, and a player when their pick is sent back | It closes; it can be opened again, until the next question | Pass |
 | IT-LOG-UI-08 | PLAY-18 | A vote begins while a player and a spectator read the log | It closes only for the player | Pass |
 | IT-LOG-UI-09 | PLAY-18, RULE-25 | A tie clears the block | Everyone reads who it was a tie with | Pass |
+| IT-LOG-UI-10 | PLAY-18, RULE-40 | The nominee leaves during the vote about them | Everyone reads that the vote doesn't count, before and after it's closed | Pass |
 
 ### 2.63 The menu and sounds during a game (`GameMenu`, `GameSounds`): `test/integration/test_game_menu.gd`
 
@@ -1472,7 +1476,7 @@ what isn't built, same setup.
 
 ### Defects
 
-D-31 to D-73 come from the reviews of 2026-12-30, and from fixing what they found. Their tests are written
+D-31 to D-74 come from the reviews of 2026-12-30, and from fixing what they found. Their tests are written
 together with each fix, so they're "Not run" until then.
 
 | # | Area | Defect | Test |
@@ -1526,11 +1530,11 @@ together with each fix, so they're "Not run" until then.
 | D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Resolved: if the night ended before their turn, or they were skipped, they acted on it the next night. | IT-RAVEN-07, IT-UND-07 |
 | D-48 | `WasherwomanAbility` | Resolved: as the only Townsfolk, they woke and were told nothing. | IT-ROLE-04 |
 | D-49 | `ImpAbility` | Not a bug: if the Imp leaves at night before their turn, the Scarlet Woman attacks that same night. The rule was changed, because a quiet night would give away that the Demon left. | IT-SCARLET-09 |
-| D-50 | `Day.close_vote` | Open: a nominee who left during their own vote can take the block, which saves whoever was on it, and last votes are spent on them. | IT-VOTES-06 to 09 |
-| D-51 | `History.add` | Open: if someone leaves while the Storyteller is asked whether a step may end the game, the step can happen without a yes. | IT-ASK-37 |
-| D-52 | `History.undo` | Open: if someone leaving ended the game, undo removes steps but can't bring the game back. | IT-UNDO-22 |
-| D-53 | `History.EYE_CATCHING` | Open: undoing a closed vote gives no warning, although everyone saw the result. | IT-UNDO-23 |
-| D-54 | `History._forget_last_hand` | Open: the order of the voters can change after a question or an undo. Who voted stays right. | IT-UNDO-24 |
+| D-50 | `Day.close_vote` | Resolved: a nominee who left during their own vote could take the block, which saved whoever was on it, and last votes were spent on them. | IT-VOTES-06 to 09, IT-LOG-UI-10 |
+| D-51 | `History.add` | Resolved: if someone left while the Storyteller was asked whether a step may end the game, the step could happen without a yes. | IT-ASK-37 |
+| D-52 | `History.undo` | Resolved: if someone leaving ended the game, undo removed steps but couldn't bring the game back. | IT-UNDO-22, IT-UNDO-27 |
+| D-53 | `History.EYE_CATCHING` | Resolved: undoing a closed vote gave no warning, although everyone saw the result. | IT-UNDO-23 |
+| D-54 | `History._forget_last_hand` | Resolved: the order of the voters could change after a question or an undo. Who voted stayed right. | IT-UNDO-24 |
 | D-55 | `WebRtcTransport._on_welcomed` | Open: every retry resets the time limit, so someone who can't reach the host is never told. | IT-LINK-07 |
 | D-56 | `RoomService`, `WebRtcTransport` | Open: if the service closed the room meanwhile, the host isn't told that nobody can return. | IT-LINK-08 |
 | D-57 | `RoomService._on_closed` | Open: when someone connects twice, the older copy gets a vague message that doesn't say why. | IT-LINK-09 |
@@ -1550,6 +1554,7 @@ together with each fix, so they're "Not run" until then.
 | D-71 | `GameScreen` | Resolved: the question about ending the game stayed open after the Storyteller had returned. | IT-LOB-51 |
 | D-72 | `History.undo` | Resolved: undoing the start of the game after someone had left could leave it without a question and without a way to start. | IT-UNDO-25 |
 | D-73 | `Wording` | Resolved: a Demon without Minions read "Your Minions are ." | IT-WORD-01 |
+| D-74 | `History.undo` | Resolved: undoing a step could end the game for good, if someone who had left since was the Demon again without it. | IT-UNDO-26 |
 
 ### Observations
 

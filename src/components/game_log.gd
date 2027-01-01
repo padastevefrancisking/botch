@@ -14,6 +14,7 @@ func _ready() -> void:
 	EventBus.phase_changed.connect(_on_phase_changed)
 	EventBus.player_nominated.connect(_on_player_nominated)
 	EventBus.vote_closed.connect(_on_vote_closed)
+	EventBus.vote_cancelled.connect(_on_vote_cancelled)
 	EventBus.player_executed.connect(_on_player_executed)
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.night_deaths_announced.connect(_on_night_deaths_announced)
@@ -79,6 +80,10 @@ func _on_vote_closed(
 	if saved_id != &"":
 		data["tied_with"] = saved_id
 	_add(LogKinds.VOTED, data)
+
+
+func _on_vote_cancelled(p_id: StringName) -> void:
+	_add(LogKinds.VOTE_CANCELLED, {"player": p_id})
 
 
 func _on_player_executed(p_id: StringName) -> void:

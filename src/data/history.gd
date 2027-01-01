@@ -11,6 +11,8 @@ extends RefCounted
 ## Once the players have seen one of these, undoing it can't make them forget.
 const EYE_CATCHING: Array[StringName] = [
 	LogKinds.TOLD,
+	LogKinds.VOTED,
+	LogKinds.VOTE_CANCELLED,
 	LogKinds.CLAIMED,
 	LogKinds.EXECUTED,
 	LogKinds.NIGHT_DEATHS,
@@ -72,8 +74,11 @@ func add(action: GameAction) -> StringName:
 		var waiting := _waiting
 		_waiting = null
 		waiting.answers.clear()
+		# The Storyteller's own step may not need a yes anymore, but they never gave one. They can
+		# press the button again. A player's action always asks again, so it isn't lost
+		var is_dropped := _question.has("winner") and not waiting.is_by_player()
 		# Nothing is left to ask if that ended the game, not even while it was being prepared
-		if GameManager.winner == Winners.NONE:
+		if GameManager.winner == Winners.NONE and not is_dropped:
 			_try(waiting)
 	return reason
 
@@ -220,22 +225,30 @@ func can_undo() -> bool:
 
 
 ## Takes back the last step, or the last answer if one is waiting. Check [method can_undo] first.
-## Hands raised for a vote that is gone now are forgotten with it.
-func undo() -> void:
+## Hands raised for a vote that is gone now are forgotten with it. Returns a [RefuseReasons] id.
+func undo() -> StringName:
 	if _waiting != null:
 		_reopen(_waiting)
-		return
+		return RefuseReasons.NONE
 
 	var position := _last_step()
 	var step := _actions[position]
 	var phase := GameManager.phase
 	var starts_over := _starts_over(position)
+	var before := _actions.duplicate()
 
 	_actions.remove_at(position)
 	# They would go up in an earlier vote if closing that one is undone too
 	if step.kind == RequestKinds.NOMINATE:
 		_actions.assign(_actions.slice(0, position) + _without_hands(_actions.slice(position)))
 	_play_again()
+
+	# Leaving can't be undone, so the game would stay over. Either it already was, or without that
+	# step, someone who left since was the Demon
+	if _ended_by_leaving():
+		_actions = before
+		_play_again()
+		return RefuseReasons.SOMEONE_LEFT
 
 	# The clock kept running, so it only goes back along with the phase
 	if GameManager.phase != phase:
@@ -252,6 +265,19 @@ func undo() -> void:
 		_try(step)
 	elif step.kind == GameAction.START:
 		_reopen(step)
+	return RefuseReasons.NONE
+
+
+func _ended_by_leaving() -> bool:
+	return _actions.any(
+		func(a: GameAction) -> bool:
+			return (
+				a.kind == GameAction.DEPART
+				and a.entries.any(
+					func(e: Dictionary) -> bool: return e["kind"] == LogKinds.GAME_OVER
+				)
+			)
+	)
 
 
 ## Whether undoing the step at [param position] takes back every choice from before the first night.
