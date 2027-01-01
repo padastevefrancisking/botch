@@ -5,6 +5,8 @@ extends Ability
 
 const TARGET := 1
 
+var protected: PlayerState
+
 
 func target_count() -> int:
 	return self.TARGET
@@ -15,5 +17,11 @@ func can_target(_target: PlayerState) -> bool:
 
 
 func act(_target: Array[PlayerState]) -> void:
-	var subject := _target[0]
-	GameManager.add_status(subject, Statuses.PROTECTED)
+	self.protected = _target[0]
+	GameManager.add_status(self.protected, Statuses.PROTECTED)
+
+
+func stop_listening() -> void:
+	super()
+	if self.protected != null:
+		GameManager.remove_status(self.protected, Statuses.PROTECTED)

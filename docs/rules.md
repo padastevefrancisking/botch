@@ -180,14 +180,14 @@ Lobby → Setup → First Night → Day → Dusk → Night → Day → … → G
 | --- | --- |
 | **Poisoner** | Each night, choose a player. They are poisoned tonight and tomorrow. It ends early if you die or stop being the Poisoner. |
 | **Spy** | Each night, you see the Grimoire. You might register as good, and as a Townsfolk or an Outsider, even when dead (`RULE-63`). |
-| **Scarlet Woman** | If the Demon dies or departs while 5 or more players are alive (counting the Demon), you become the Demon. If the Demon departs at night, you don't attack until the next night. |
+| **Scarlet Woman** | If the Demon dies or departs while 5 or more players are alive (counting the Demon), you become the Demon. If the Demon departs at night before their turn, you attack that same night, so a quiet night doesn't give away who the Demon was. If they already had their turn, you attack from the next night. |
 | **Baron** | *Setup:* 2 more Outsiders are in play, each replacing a Townsfolk (`RULE-07`). |
 
 ### Demon (evil)
 
 | Role | Ability |
 | --- | --- |
-| **Imp** | Each night\*, choose a player: they die. If you kill yourself this way, a living Minion becomes the Imp. The Scarlet Woman comes first if their ability applies; otherwise the Storyteller picks. The new Imp is told right away, but doesn't attack until the next night. |
+| **Imp** | Each night\*, choose a player: they die. If you kill yourself this way, a living Minion becomes the Imp. The Scarlet Woman comes first if their ability applies; otherwise the Storyteller picks. The new Imp is told right away, but doesn't attack until the next night, as you used tonight's attack on yourself. |
 
 ---
 

@@ -130,3 +130,18 @@ func test_it_depart_11_player_leaves_while_awake() -> void:
 	assert_false(_players[CHEF].has_status(Statuses.POISONED))
 	GameManager.night.wake_next()
 	assert_eq(GameManager.night.current, _players[IMP], "the night goes on")
+
+
+func test_it_depart_12_rule_40_the_monks_protection_ends() -> void:
+	const MONK := 1
+	const TARGET := 2
+	for monk_leaves: bool in [false, true]:
+		_players = TroubleBrewing.start(
+			[Roles.IMP, Roles.MONK, Roles.CHEF, Roles.EMPATH, Roles.SAINT]
+		)
+		GameManager.set_phase(Phases.NIGHT)
+		_players[MONK].ability.act([_players[TARGET]] as Array[PlayerState])
+		if monk_leaves:
+			_depart(MONK)
+		_players[IMP].ability.act([_players[TARGET]] as Array[PlayerState])
+		assert_eq(_players[TARGET].alive, not monk_leaves, "the Monk left: %s" % monk_leaves)

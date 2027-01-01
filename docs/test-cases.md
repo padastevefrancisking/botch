@@ -255,7 +255,7 @@ The roles offered come from the Washerwoman's ability.
 | IT-ROLE-01 | | Washerwoman | One other Townsfolk in play | Told that Townsfolk role, with them shown | Pass |
 | IT-ROLE-02 | | Investigator | One Minion in play | Told that Minion role, with them shown | Pass |
 | IT-ROLE-03 | Glossary "Register as" | No visible Minion | The only Minion is a Spy registering as Butler | CountInfo of Minions, 0 | Pass |
-| IT-ROLE-04 | | The only Townsfolk | 5 players with the Baron; the Washerwoman is the only Townsfolk | CountInfo of Townsfolk, 0; the Storyteller confirms it | Not run |
+| IT-ROLE-04 | | The only Townsfolk | 5 players with the Baron; the Washerwoman is the only Townsfolk | CountInfo of Townsfolk, 0; the Storyteller confirms it | Pass |
 
 ### 2.9 Empath (`EmpathAbility`, `CountForm`): `test/integration/test_empath.gd`
 
@@ -332,7 +332,7 @@ Washerwoman), 3 Recluse (registers as the Imp), 4 Poisoner, 5 Imp.
 | IT-UND-04 | Recluse | Registers even if dead | Execute the Recluse; night | Learns Imp | Pass |
 | IT-UND-05 | | Today only | Execute the Chef; night; night again | Chef; then nothing | Pass |
 | IT-UND-06 | Poisoned | Only the executed | Poisoned; execute the Chef; Storyteller picks the Imp | Asked once, about the Chef only; told Imp | Pass |
-| IT-UND-07 | | Night ends before their turn | Execute the Chef; the Storyteller goes to dawn before they wake; next night | Doesn't wake; nothing told | Not run |
+| IT-UND-07 | | Night ends before their turn | Execute the Chef; the Storyteller goes to dawn before they wake; next night | Doesn't wake; nothing told | Pass |
 
 ### 2.15 Monk (`MonkAbility`, night statuses): `test/integration/test_monk.gd`
 
@@ -361,7 +361,7 @@ Seats: 0 Ravenkeeper, 1 Chef, 2 Poisoner, 3 Imp.
 | IT-RAVEN-04 | | Once | Killed at night; pick; then pick again | `can_act` false after; nothing told the second time | Pass |
 | IT-RAVEN-05 | | Any pick | Chef dead; killed at night; pick themselves | Themselves and the dead Chef pickable; learns Ravenkeeper | Pass |
 | IT-RAVEN-06 | Poisoned | Still wakes | Poisoned, killed at night; Storyteller says the Imp is the Chef | `can_act` true; told Chef | Pass |
-| IT-RAVEN-07 | | Skipped | Killed at night; skipped; next night | Doesn't wake | Not run |
+| IT-RAVEN-07 | | Skipped | Killed at night; skipped; next night | Doesn't wake | Pass |
 
 ### 2.17 Virgin (`VirginAbility`): `test/integration/test_virgin.gd`
 
@@ -542,7 +542,7 @@ BotC Scarlet Woman: becomes the Demon if they die with 5 or more alive. Seats: 0
 | IT-SCARLET-06 | Imp | Before other Minions | Imp kills themselves, in both seat orders | Scarlet Woman, whoever is picked | Pass |
 | IT-SCARLET-07 | Imp | When they don't take over | 4 alive; then 5 alive and poisoned | The Storyteller picks a Minion | Pass |
 | IT-SCARLET-08 |  | Dies as the Imp | Execute both | Good wins | Pass |
-| IT-SCARLET-09 | RULE-40 | The Imp leaves at night | The Imp leaves before their turn; then the next night | Doesn't wake as the Imp that night; attacks the next | Not run |
+| IT-SCARLET-09 | RULE-40 | The Imp leaves at night | The Imp leaves on the first night, before their turn, while awake, after attacking, or by day | The Scarlet Woman wakes as the Imp once that night, only if the Imp's turn is still to come; always the next night | Pass |
 
 ### 2.28 Poisoner (`PoisonerAbility`): `test/integration/test_poisoner.gd`
 
@@ -680,7 +680,7 @@ The Storyteller steps through a `Night`, waking one player at a time. Seats: 0 M
 | IT-DEPART-09 | RULE-40 | After the game | Evil has won; the Imp leaves | Evil still wins; nobody is told they're the Imp | Pass |
 | IT-DEPART-10 | RULE-40 | On the block | The Saint is on the block and leaves; the day ends | Nobody is executed; the game goes on | Pass |
 | IT-DEPART-11 | RULE-40 | Awake at night | The Poisoner leaves while awake, then picks | No poison; the next player wakes | Pass |
-| IT-DEPART-12 | RULE-40, Monk | Protection ends | The Monk protects the Chef and leaves; the Imp attacks the Chef | The Chef dies | Not run |
+| IT-DEPART-12 | RULE-40, Monk | Protection ends | The Monk protects the Chef and leaves; the Imp attacks the Chef | The Chef dies | Pass |
 | IT-DEPART-13 | RULE-10, RULE-40 | The Imp leaves during the setup questions | The Scarlet Woman takes over; the first night starts (in `test_setup_departures.gd`) | Evil learns the new Imp as the Demon; the Storyteller picks bluffs for the new Imp only | Pass |
 | IT-DEPART-14 | RULE-10, RULE-40 | A Minion leaves during the setup questions | The first night starts (in `test_setup_departures.gd`) | Evil isn't told that they were a Minion, and their role isn't a bluff | Pass |
 
@@ -1522,10 +1522,10 @@ together with each fix, so they're "Not run" until then.
 | D-43 | `GameManager.prepare` | Resolved: the Storyteller was asked setup questions for someone who left. | IT-SETUP-07 |
 | D-44 | `GameManager._clear` | Resolved: players from earlier replays were never freed, so every undo and question used a little more memory. | IT-ABIL-03 |
 | D-45 | `FortuneTellerAbility.prepare` | Resolved: a player who left could be the red herring. | IT-SETUP-08 |
-| D-46 | `MonkAbility` | Open: the protection stays when the Monk leaves. | IT-DEPART-12 |
-| D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Open: if the night ends before their turn, or they're skipped, they act on it the next night. | IT-RAVEN-07, IT-UND-07 |
-| D-48 | `WasherwomanAbility` | Open: as the only Townsfolk, they wake and are told nothing. | IT-ROLE-04 |
-| D-49 | `ImpAbility` | Open: if the Imp leaves at night, the Scarlet Woman can attack that same night. | IT-SCARLET-09 |
+| D-46 | `MonkAbility` | Resolved: the protection stayed when the Monk left. | IT-DEPART-12 |
+| D-47 | `RavenkeeperAbility`, `UndertakerAbility` | Resolved: if the night ended before their turn, or they were skipped, they acted on it the next night. | IT-RAVEN-07, IT-UND-07 |
+| D-48 | `WasherwomanAbility` | Resolved: as the only Townsfolk, they woke and were told nothing. | IT-ROLE-04 |
+| D-49 | `ImpAbility` | Not a bug: if the Imp leaves at night before their turn, the Scarlet Woman attacks that same night. The rule was changed, because a quiet night would give away that the Demon left. | IT-SCARLET-09 |
 | D-50 | `Day.close_vote` | Open: a nominee who left during their own vote can take the block, which saves whoever was on it, and last votes are spent on them. | IT-VOTES-06 to 09 |
 | D-51 | `History.add` | Open: if someone leaves while the Storyteller is asked whether a step may end the game, the step can happen without a yes. | IT-ASK-37 |
 | D-52 | `History.undo` | Open: if someone leaving ended the game, undo removes steps but can't bring the game back. | IT-UNDO-22 |
