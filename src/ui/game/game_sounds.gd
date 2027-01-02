@@ -1,8 +1,8 @@
 class_name GameSounds
 extends Node
 
-## Plays a quiet sound when we should look at the screen. At night, only for whoever it's about, so
-## a sound never tells anyone that someone else is awake (RULE-12).
+## Calls us to the screen (PLAY-19), and plays the big moments of the game (PLAY-21). At night, only
+## for whoever it's about, so a sound never tells anyone that someone else is awake (RULE-12).
 
 @export var awake: AudioStreamPlayer
 ## A vote begins.
@@ -11,7 +11,11 @@ extends Node
 @export var tie: AudioStreamPlayer
 @export var time_up: AudioStreamPlayer
 @export var announcement: AudioStreamPlayer
-@export var end: AudioStreamPlayer
+@export var dawn: AudioStreamPlayer
+@export var dusk: AudioStreamPlayer
+@export var execution: AudioStreamPlayer
+@export var good_wins: AudioStreamPlayer
+@export var evil_wins: AudioStreamPlayer
 
 var _view: GameView
 # What we knew before
@@ -20,6 +24,7 @@ var _was_awake := false
 var _had_time := false
 var _heard := 0
 var _ties := 0
+var _executions := 0
 ## What arrives now may be old, so it's quiet.
 var _is_quiet := true
 
@@ -29,7 +34,8 @@ func _process(_delta: float) -> void:
 		_follow_time()
 
 
-## Forgets the game, when a new one begins or we leave. Nothing from before makes a sound.
+## Forgets the game, when a new one begins or we leave. Nothing from before makes a sound, and
+## what still plays stops.
 func clear() -> void:
 	_view = null
 	_phase = Phases.SETUP
@@ -37,7 +43,10 @@ func clear() -> void:
 	_had_time = false
 	_heard = 0
 	_ties = 0
+	_executions = 0
 	_is_quiet = true
+	for sound: AudioStreamPlayer in get_children():
+		sound.stop()
 
 
 func update(view: GameView, my_id: StringName) -> void:
@@ -48,15 +57,13 @@ func update(view: GameView, my_id: StringName) -> void:
 	_is_quiet = _is_quiet or view.is_catching_up
 	if is_awake and not _was_awake:
 		_play(awake)
-	if phase == Phases.VOTING and _phase == Phases.NOMINATIONS:
-		_play(nomination)
-	if phase == Phases.GAME_OVER and _phase not in [Phases.SETUP, Phases.GAME_OVER]:
-		_play(end)
+	_follow_phase(phase)
 	_was_awake = is_awake
 	_phase = phase
 	_follow_time()
 	_follow_announcements(is_awake)
 	_follow_ties()
+	_follow_executions()
 	_is_quiet = view.is_catching_up
 
 
@@ -64,6 +71,25 @@ func update(view: GameView, my_id: StringName) -> void:
 func _play(sound: AudioStreamPlayer) -> void:
 	if not _is_quiet and not _view.is_catching_up:
 		sound.play()
+
+
+## Only as the game moves on, so an undo that goes back to dawn or dusk is quiet.
+func _follow_phase(phase: StringName) -> void:
+	if phase == _phase:
+		return
+	match phase:
+		Phases.VOTING:
+			if _phase == Phases.NOMINATIONS:
+				_play(nomination)
+		Phases.DAWN:
+			if Phases.is_night(_phase):
+				_play(dawn)
+		Phases.DUSK:
+			if Phases.is_day(_phase):
+				_play(dusk)
+		Phases.GAME_OVER:
+			if _phase != Phases.SETUP:
+				_play(good_wins if _view.winner() == Winners.GOOD else evil_wins)
 
 
 ## Not after an undo goes back to when time was already up, because everyone has heard that.
@@ -90,3 +116,12 @@ func _follow_ties() -> void:
 	if ties > _ties:
 		_play(tie)
 	_ties = ties
+
+
+## Also the one the Virgin causes. If it ends the game, we only hear who won.
+func _follow_executions() -> void:
+	var is_execution := func(e: LogEntry) -> bool: return e.kind == LogKinds.EXECUTED
+	var executions := _view.log_entries.filter(is_execution).size()
+	if executions > _executions and _phase != Phases.GAME_OVER:
+		_play(execution)
+	_executions = executions

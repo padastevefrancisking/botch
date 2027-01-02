@@ -1283,10 +1283,33 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-SOUND-06 | PLAY-19, NET-11 | Someone returns to a log that comes in parts | Quiet | Pass |
 | IT-SOUND-07 | PLAY-19 | Someone leaves before time is up | Quiet at the main menu | Pass |
 | IT-SOUND-08 | PLAY-19, ST-13 | Undo back to a phase whose time was up | Quiet, as everyone has heard it | Pass |
-| IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and nobody else in the morning | Pass |
+| IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and in the morning nobody hears more than the bell | Pass |
 | IT-SOUND-10 | PLAY-19, ST-15 | Every role is revealed after many announcements, so the log comes again in parts | Quiet | Pass |
 | IT-SOUND-11 | PLAY-19, NET-13 | Time runs out on their screen while reconnecting | Quiet | Pass |
 | IT-SOUND-12 | PLAY-19, RULE-25 | A tie clears the block, the same count again, then every role is revealed | One sound for everyone; then none | Pass |
+
+### 2.64 Music and big moments during a game (`GameMusic`, `GameSounds`): `test/integration/test_game_music.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-MUSIC-01 | PLAY-20 | Go through a whole day and night | Music of that mood at night, in the talks, and in the discussion and nominations; none at dawn, in a vote, an execution and at dusk | Pass |
+| IT-MUSIC-02 | PLAY-20 | A track ends, many times | After a pause, another track of the same mood follows, never the same one twice in a row | Pass |
+| IT-MUSIC-03 | PLAY-20 | From the discussion to the nominations, then a vote begins and closes | The same track goes on; silence; it goes on where it stopped | Pass |
+| IT-MUSIC-04 | PLAY-20, PLAY-22, RULE-12 | Someone wakes, chooses and is attacked at night | The music doesn't change for anyone | Pass |
+| IT-MUSIC-05 | PLAY-20, NET-11 | Someone returns during the talks | They hear the music of the talks | Pass |
+| IT-MUSIC-06 | PLAY-20, MENU-02 | Leave during the talks, and go back to the lobby after the end | The game's music stops, and the menu's plays again | Pass |
+| IT-MUSIC-07 | PLAY-20, MENU-02 | Turn the music down to nothing in the settings during a game | Silent, while the sounds still work | Pass |
+| IT-MUSIC-08 | PLAY-20 | Good wins; in another game, evil wins; then back to the lobby | The music of the side that won, then the menu's | Pass |
+| IT-MUSIC-09 | PLAY-23 | The volume of every mood's tracks | The talks are the quietest and the end is the loudest | Pass |
+| IT-MUSIC-10 | PLAY-20 | The Storyteller ends the game during a vote | Only the music of who won; the music that stopped for the vote doesn't come back | Pass |
+| IT-MUSIC-11 | PLAY-20 | A track is almost over | It fades out, even if its file ends suddenly; the next one is as loud as before | Pass |
+| IT-SOUND-13 | PLAY-21 | A night ends, and a day without an execution | Everyone hears the bell of dawn once, then the one of dusk | Pass |
+| IT-SOUND-14 | PLAY-21 | Someone on the block is executed; another day, the Virgin's nominator | One heavy sound each time, for everyone | Pass |
+| IT-SOUND-15 | PLAY-21 | Good wins by an execution; in another game, evil wins | Only the sound of the side that won | Pass |
+| IT-SOUND-16 | PLAY-21, ST-13 | Undo from the talks to dawn, and from the night to dusk | Quiet; going on again rings the next bell | Pass |
+| IT-SOUND-17 | PLAY-21, NET-11 | Someone returns at dawn, and after an execution | Quiet | Pass |
+| IT-SOUND-18 | PLAY-22, RULE-12 | One night someone dies, another night nobody does | The same bell | Pass |
+| IT-SOUND-19 | PLAY-21 | Back to the lobby while the sound of who won still plays | It stops | Pass |
 
 ---
 

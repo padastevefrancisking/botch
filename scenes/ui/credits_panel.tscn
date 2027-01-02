@@ -61,11 +61,41 @@ text = "Blood on the Clocktower, by The Pandemonium Institute"
 [node name="Part2" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2
 theme_type_variation = &"Faint"
-text = "Art, sounds, music"
+text = "Art, sounds"
 
 [node name="Name2" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2
 text = "Ninja Adventure, by Pixel-boy and AAA (CC0)"
+
+[node name="Part9" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"Faint"
+text = "Music"
+
+[node name="Name9" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Also from Ninja Adventure: Manor, Lost Village, Temple,
+The Cave, Mystical, Dream, Chill, Peaceful, Clearing,
+Ruins, Tension, Dungeon, Curse, End Theme 2"
+
+[node name="Part7" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Bell"
+
+[node name="Name7" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Old Church Bell, by igroglaz (CC0)"
+
+[node name="Part8" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Evil's victory"
+
+[node name="Name8" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Orcs Victorious, by bobjt, and chords by tams_kp (CC0)"
 
 [node name="Part3" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2

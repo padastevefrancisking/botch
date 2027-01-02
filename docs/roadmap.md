@@ -3,7 +3,7 @@
 What's being worked on, what comes next and what waits. This is the only checklist: tick or move a line
 here when it changes. What each feature must do is in [requirements.md](requirements.md).
 
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 
 ## Now: version 0.2.0, a whole game on screen
 
@@ -34,10 +34,56 @@ Last updated: 2026-12-30
 2. **The mood of each phase:** try the shader in the real game, then decide which moods to keep.
 3. **Lights** in the town. Test the speed in the browser early.
 4. **Proximity voice** (`VOICE-00` to `VOICE-13`). Until then, people talk in a call of their own.
+   The plan is [below](#the-plan-for-proximity-voice), and its trial can come before the town.
 5. **Journal:** a notebook for each player, filled in with what they were told, true or not. Everyone can
    edit their own, so it never proves anything.
 
 Voice and the journal come after the town. Whether voice goes before the mood and the lights isn't decided.
+
+## The plan for proximity voice
+
+Suggested on 2026-12-31, and nothing is built yet. Stop after each stage for a review.
+
+**How it works:** your game records you and shrinks the sound with Opus, a way to compress speech. The host sends
+it only to the people who may hear you, and their games play it with the right volume and direction. Voices always
+go through the host. Sending them straight to each other would tell every game who is near, even the Storyteller
+who is invisible at night (`MOVE-09`).
+
+**The plugin to try:** [TwoVoIP](https://github.com/goatchurchprime/two-voip-godot-4) (MIT, Godot 4.6). Start with
+6.6.2, because its author calls the 7.0 versions unstable. It has web builds, but we found no proof that they were
+tested.
+
+### Stage 1: a trial, on a branch that is never merged
+
+The question: can a Windows player and a browser player talk clearly in one room? No distance, walls or design.
+
+- [ ] Open the plugin's [browser demo](https://goatchurch.itch.io/twovoip-mqtt) in Chrome, Edge and Firefox
+- [ ] Add the plugin on `trial/voice`, and check that the game still starts on Windows
+- [ ] Turn on Extensions Support in the web export. Check that the web version still starts and joins a room, and
+      note how much bigger the download is
+- [ ] Record, shrink and play your own voice on one computer, on Windows and in the browser
+- [ ] Send it through the host in the lobby, with push-to-talk. Lost sound is skipped, never sent again
+- [ ] Talk for 10 minutes on two networks, once with the Windows player as host and once with the browser player
+- [ ] Write down the delay, the host's upload, any stutter or echo, and whether the game itself got slower
+
+It works if both understand each other easily, the delay is under about 0.3 seconds, and the game stays smooth.
+If only the browser fails, try the browser's own microphone and Opus through JavaScript. If that fails too, the
+owner chooses: a paid voice service, or voice only on Windows and Linux at first.
+
+### After the trial
+
+- [ ] **Stage 2, basic voice in the lobby:** choosing a microphone, push-to-talk and open mic, mute and volume for
+      each person, and who is talking (`VOICE-10`, `VOICE-11`)
+- [ ] **Stage 3, who hears whom:** distance, direction, buildings and shared places (`VOICE-01` to `VOICE-04`,
+      `VOICE-08`). Needs the town and walking around
+- [ ] **Stage 4, the special voices:** the Storyteller to everyone, private talk, the night and spectators
+      (`VOICE-05` to `VOICE-07`, `VOICE-09`, `VOICE-12`, `VOICE-13`)
+- [ ] **Stage 5, a full room:** real people, slow internet and a host in a browser. Fix the hidden tab (D-60) first,
+      or voices stop when that host hides the tab
+
+The owner writes the check "may A hear B?", because it keeps secrets like `view_sender.gd` does. The host must not
+send a voice to someone who may not hear it: muting it on their computer isn't enough. Claude builds the sound,
+the sending and the screens, and writes the tests.
 
 ## Look for old bugs
 
@@ -89,6 +135,8 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 
 - [x] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12), in `assets/Icons/`
 - [ ] Put the icons on the game's screens. Words are used until then
+- [x] Music for each phase and for who won, all equally loud (`PLAY-20`, `PLAY-23`), and the bells, execution,
+      vote and winner sounds (`PLAY-19`, `PLAY-21`)
 - [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
       tools CI no longer uses
 - [x] Use the same fixed `gdtoolkit` version in CI and on our own computers

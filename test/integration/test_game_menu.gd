@@ -154,7 +154,7 @@ func test_it_sound_02_by_day_everyone_hears_it() -> void:
 		assert_eq(_heard(side), [])
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
 	for side: int in everyone:
-		assert_eq(_heard(side), ["End"])
+		assert_eq(_heard(side), ["EvilWins"])
 	await _table.send(HOST, RequestKinds.REVEAL_ROLES)
 	for side: int in everyone:
 		assert_eq(_heard(side), [])
@@ -176,7 +176,7 @@ func test_it_sound_03_st_03_time_is_up() -> void:
 	await _table.send(HOST, RequestKinds.RESTART_TIMER)
 	await _table.next_phase(Phases.NOMINATIONS)
 	await _table.next_phase(Phases.DUSK)
-	assert_eq(_heard(SLAYER), [])
+	assert_eq(_heard(SLAYER), ["Dusk"], "only the bell")
 
 
 func test_it_sound_04_net_11_returning_is_quiet() -> void:
@@ -240,6 +240,7 @@ func test_it_sound_07_leaving_before_time_is_up() -> void:
 func test_it_sound_08_st_13_undo_back_to_when_time_was_up() -> void:
 	_play.open(SLAYER)
 	await _table.next_phase(Phases.TALKS)
+	_heard(SLAYER)
 	GameManager.timer.start(0.05)
 	await _table.send(HOST, RequestKinds.PAUSE_TIMER, {"is_paused": false})
 	await wait_seconds(0.15)
@@ -264,7 +265,7 @@ func test_it_sound_09_rule_12_announcements_at_night() -> void:
 		assert_eq(_heard(side), [])
 	# Nor is it made up for in the morning
 	await _table.next_phase(Phases.DAWN)
-	assert_eq(_heard(EMPATH), [])
+	assert_eq(_heard(EMPATH), ["Dawn"], "only the bell")
 
 
 func test_it_sound_10_st_15_revealing_every_role_is_quiet() -> void:
@@ -325,13 +326,9 @@ func _lose_connection() -> void:
 
 ## Which sounds started on [param side] since the last time we asked.
 func _heard(side: int) -> Array:
-	var out := []
 	for player: AudioStreamPlayer in _play.game(side).sounds.get_children():
 		assert_eq(player.bus, AudioBuses.SOUNDS)
-		if player.playing:
-			out.append(String(player.name))
-			player.stop()
-	return out
+	return _play.heard(side)
 
 
 func _escape() -> void:

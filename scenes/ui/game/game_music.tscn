@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game/game_music.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/game/music_mood.gd" id="2"]
+[ext_resource type="Script" path="res://src/ui/game/music_track.gd" id="3"]
+[ext_resource type="AudioStream" uid="uid://dbxp7etui0gck" path="res://assets/Musics/26 - Lost Village.ogg" id="4"]
+[ext_resource type="AudioStream" uid="uid://dtxy76jg8p04p" path="res://assets/Musics/12 - Temple.ogg" id="5"]
+[ext_resource type="AudioStream" uid="uid://c1egs513spjxy" path="res://assets/Musics/2 - The Cave.ogg" id="6"]
+[ext_resource type="AudioStream" uid="uid://c8lcqkmiybfpu" path="res://assets/Musics/13 - Mystical.ogg" id="7"]
+[ext_resource type="AudioStream" uid="uid://bcwaeinnlmlu7" path="res://assets/Musics/22 - Dream.ogg" id="8"]
+[ext_resource type="AudioStream" uid="uid://d2rb3807yfsyb" path="res://assets/Musics/27 - Chill.ogg" id="9"]
+[ext_resource type="AudioStream" uid="uid://dpncu0aeymvkb" path="res://assets/Musics/5 - Peaceful.ogg" id="10"]
+[ext_resource type="AudioStream" uid="uid://ctbspx4m8oohb" path="res://assets/Musics/11 - Clearing.ogg" id="11"]
+[ext_resource type="AudioStream" uid="uid://dxahvit345twg" path="res://assets/Musics/30 - Ruins.ogg" id="12"]
+[ext_resource type="AudioStream" uid="uid://dpdcr8commylh" path="res://assets/Musics/28 - Tension.ogg" id="13"]
+[ext_resource type="AudioStream" uid="uid://bnc2bsf2jlya8" path="res://assets/Musics/21 - Dungeon.ogg" id="14"]
+[ext_resource type="AudioStream" uid="uid://cw5d48fg8usyq" path="res://assets/Musics/14 - Curse.ogg" id="15"]
+[ext_resource type="AudioStream" uid="uid://d4lvd56y22ka" path="res://assets/Musics/25 - End Theme 2.ogg" id="16"]
+[ext_resource type="AudioStream" uid="uid://y0dd6d4p7647" path="res://assets/Musics/33 - Evil Victorious.ogg" id="17"]
+
+[sub_resource type="Resource" id="LostVillage"]
+script = ExtResource("3")
+stream = ExtResource("4")
+volume_db = -0.4
+
+[sub_resource type="Resource" id="Temple"]
+script = ExtResource("3")
+stream = ExtResource("5")
+volume_db = -6.0
+
+[sub_resource type="Resource" id="TheCave"]
+script = ExtResource("3")
+stream = ExtResource("6")
+volume_db = -6.1
+
+[sub_resource type="Resource" id="Mystical"]
+script = ExtResource("3")
+stream = ExtResource("7")
+volume_db = -7.8
+
+[sub_resource type="Resource" id="Dream"]
+script = ExtResource("3")
+stream = ExtResource("8")
+volume_db = 1.7
+
+[sub_resource type="Resource" id="Chill"]
+script = ExtResource("3")
+stream = ExtResource("9")
+volume_db = 0.7
+
+[sub_resource type="Resource" id="Peaceful"]
+script = ExtResource("3")
+stream = ExtResource("10")
+volume_db = -6.5
+
+[sub_resource type="Resource" id="Clearing"]
+script = ExtResource("3")
+stream = ExtResource("11")
+volume_db = -7.6
+
+[sub_resource type="Resource" id="Ruins"]
+script = ExtResource("3")
+stream = ExtResource("12")
+volume_db = 2.1
+
+[sub_resource type="Resource" id="Tension"]
+script = ExtResource("3")
+stream = ExtResource("13")
+volume_db = -1.4
+
+[sub_resource type="Resource" id="Dungeon"]
+script = ExtResource("3")
+stream = ExtResource("14")
+volume_db = -3.7
+
+[sub_resource type="Resource" id="Curse"]
+script = ExtResource("3")
+stream = ExtResource("15")
+volume_db = -8.3
+
+[sub_resource type="Resource" id="EndTheme2"]
+script = ExtResource("3")
+stream = ExtResource("16")
+volume_db = -2.1
+
+[sub_resource type="Resource" id="EvilVictorious"]
+script = ExtResource("3")
+stream = ExtResource("17")
+volume_db = -11.4
+
+[node name="GameMusic" type="Node" node_paths=PackedStringArray("night", "talks", "debate", "good", "evil")]
+script = ExtResource("1")
+night = NodePath("Night")
+talks = NodePath("Talks")
+debate = NodePath("Debate")
+good = NodePath("Good")
+evil = NodePath("Evil")
+
+[node name="Night" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+script = ExtResource("2")
+tracks = Array[ExtResource("3")]([SubResource("LostVillage"), SubResource("Temple"), SubResource("TheCave"), SubResource("Mystical")])
+loudness_db = -4.0
+
+[node name="Talks" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+script = ExtResource("2")
+tracks = Array[ExtResource("3")]([SubResource("Dream"), SubResource("Chill"), SubResource("Peaceful"), SubResource("Clearing")])
+loudness_db = -9.0
+
+[node name="Debate" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+script = ExtResource("2")
+tracks = Array[ExtResource("3")]([SubResource("Ruins"), SubResource("Tension"), SubResource("Dungeon"), SubResource("Curse")])
+loudness_db = -7.0
+
+[node name="Good" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+script = ExtResource("2")
+tracks = Array[ExtResource("3")]([SubResource("EndTheme2")])
+loudness_db = 0.0
+delay = 1.5
+
+[node name="Evil" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+script = ExtResource("2")
+tracks = Array[ExtResource("3")]([SubResource("EvilVictorious")])
+loudness_db = 0.0
+delay = 5.5

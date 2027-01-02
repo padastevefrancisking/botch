@@ -13,9 +13,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game/log_panel.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/game_menu.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/game_sounds.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game/game_music.tscn" id="15"]
 [ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="14"]
 
-[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "log_button", "log_panel", "menu_button", "menu", "sounds", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "log_button", "log_panel", "menu_button", "menu", "sounds", "music", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,6 +41,7 @@ log_panel = NodePath("LogPanel")
 menu_button = NodePath("Margin/Box/Bottom/MenuButton")
 menu = NodePath("GameMenu")
 sounds = NodePath("GameSounds")
+music = NodePath("GameMusic")
 undo_button = NodePath("Margin/Box/Bottom/UndoButton")
 tools_button = NodePath("Margin/Box/Bottom/ToolsButton")
 tools = NodePath("StorytellerTools")
@@ -170,6 +172,8 @@ visible = false
 layout_mode = 1
 
 [node name="GameSounds" parent="." instance=ExtResource("13")]
+
+[node name="GameMusic" parent="." instance=ExtResource("15")]
 
 [node name="ConfirmPanel" parent="." instance=ExtResource("9")]
 visible = false

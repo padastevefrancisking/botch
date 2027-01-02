@@ -163,6 +163,16 @@ func play_night(picks: Dictionary) -> void:
 			await next()
 
 
+## Which sounds started on [param side] since the last time we asked.
+func heard(side: int) -> Array:
+	var out := []
+	for player: AudioStreamPlayer in game(side).sounds.get_children():
+		if player.playing:
+			out.append(String(player.name))
+			player.stop()
+	return out
+
+
 ## The ones of the three day buttons that [param side] sees.
 func seen_buttons(side: int) -> Array:
 	var day := actions(side)
