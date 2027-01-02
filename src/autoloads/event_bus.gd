@@ -19,6 +19,8 @@ signal player_nominated(player_id: StringName, nominator_id: StringName)
 signal vote_closed(
 	player_id: StringName, voter_ids: Array[StringName], count: int, saved_id: StringName
 )
+## The vote about them was closed but doesn't count, because they left during it (RULE-40).
+signal vote_cancelled(player_id: StringName)
 ## They left the game, which isn't a death (RULE-40).
 signal player_departed(player_id: StringName)
 ## Someone claimed to use a day ability, such as the Slayer's shot. It may be a bluff.

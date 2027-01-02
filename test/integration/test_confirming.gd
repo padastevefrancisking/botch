@@ -466,3 +466,37 @@ func test_it_ask_36_st_12_rule_40_the_picker_is_marked_as_gone() -> void:
 	assert_eq(_table.view(HOST).awake(), {})
 	assert_eq(await _table.send(HOST, RequestKinds.WAKE_NEXT, {"awake": &""}), OK)
 	assert_eq(_table.view(HOST).awake()["player"], _table.id(EMPATH))
+
+
+func test_it_ask_37_st_12_rule_40_the_saint_leaves_before_the_answer() -> void:
+	const SAINT := 4
+	var role_ids := ROLE_IDS.duplicate()
+	role_ids.insert(SAINT - 1, Roles.SAINT)
+	await _start(role_ids)
+	await _table.vote(MONK, SAINT, [IMP, POISONER, MONK, SAINT])
+	assert_eq(await _table.send(HOST, RequestKinds.NEXT_PHASE), OK)
+	assert_eq(_question()["winner"], Winners.EVIL)
+
+	await _leave(SAINT)
+	assert_eq(_question(), {})
+	assert_eq(GameManager.phase, Phases.NOMINATIONS, "nobody said yes")
+	assert_eq(await _table.send(HOST, RequestKinds.NEXT_PHASE), OK)
+	assert_eq(GameManager.phase, Phases.DUSK)
+
+
+func test_it_ask_38_st_12_rule_40_a_players_action_still_waits() -> void:
+	await _start()
+	await _table.next_phase(Phases.TALKS)
+	await _table.send(SLAYER, RequestKinds.CLAIM, {"target": _table.id(IMP)})
+	assert_eq(_question()["winner"], Winners.GOOD)
+	await _leave(EMPATH)
+	assert_eq(_question()["winner"], Winners.GOOD, "asked again")
+	assert_eq(await _table.confirm(), OK)
+	assert_eq(GameManager.winner, Winners.GOOD)
+
+
+func _leave(side: int) -> void:
+	var id := _table.id(side)
+	_table.sides[side].leave_room()
+	await _table.until(func() -> bool: return GameManager.player_by_id(id).departed)
+	await _table.settle()

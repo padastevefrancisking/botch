@@ -82,7 +82,7 @@ func test_it_log_ui_09_rule_25_a_tie_that_clears_the_block() -> void:
 	await _table.vote(IMP, SLAYER, [IMP, EMPATH, MONK])
 	await _table.vote(SLAYER, IMP, [SLAYER, EMPATH, MONK])
 	for side: int in [EMPATH, HOST]:
-		var line := "P1 got 3 votes: P4, P3 and P6. A tie with P4, so nobody is on the block."
+		var line := "P1 got 3 votes: P3, P4 and P6. A tie with P4, so nobody is on the block."
 		assert_eq(_lines(side)[-1], line)
 
 
@@ -289,3 +289,22 @@ func _assert_readable(entry: LogEntry, about: String) -> void:
 		assert_ne(text, "", about)
 		for sign_of_id: String in ["_", "{", "%", "someone", _table.id(IMP)]:
 			assert_false(text.contains(sign_of_id), "%s: %s" % [about, text])
+
+
+func test_it_log_ui_10_rule_40_the_nominee_left_during_the_vote() -> void:
+	await _start([EMPATH])
+	await _table.next_phase(Phases.NOMINATIONS)
+	await _table.act(IMP, RequestKinds.NOMINATE, {"target": _table.id(SLAYER)})
+	await _table.send(EMPATH, RequestKinds.RAISE_HAND)
+	var slayer := _table.id(SLAYER)
+	_table.sides[SLAYER].leave_room()
+	await _table.until(func() -> bool: return GameManager.player_by_id(slayer).departed)
+	await _table.settle()
+	var line := "P4 left, so the vote about them doesn't count."
+	assert_eq(DayWording.of(_table.view(EMPATH)), line, "while it's still open")
+
+	await _table.send(HOST, RequestKinds.NEXT_PHASE)
+	assert_eq(_lines(EMPATH).slice(-2), ["P4 left the game.", line])
+	assert_string_contains(DayWording.of(_table.view(EMPATH)), line)
+	assert_eq(UndoWording.of(_table.view(HOST).undo(), _table.view(HOST)), "closing the vote")
+	assert_true(_table.view(HOST).undo()["was_seen"])

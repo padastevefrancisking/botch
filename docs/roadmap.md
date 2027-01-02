@@ -108,7 +108,7 @@ Before the town:
 
 ### Fix what the reviews found
 
-The bugs are D-31 to D-73 in [test-cases.md](test-cases.md). Each group gets its own branch, in this order.
+The bugs are D-31 to D-74 in [test-cases.md](test-cases.md). Each group gets its own branch, in this order.
 
 Before playing with friends:
 
@@ -121,7 +121,7 @@ Before playing with friends:
 
 After that:
 
-- [ ] Votes and undo (D-50 to D-54)
+- [x] Votes and undo (D-50 to D-54, D-74)
 - [ ] Connecting (D-55 to D-57), and who won when the new host was away too (D-66)
 - [ ] What the screens say during a vote (D-58, D-59)
 - [ ] The room service (D-61 to D-65). It has to be put online again afterwards

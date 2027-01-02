@@ -436,8 +436,7 @@ func _undo(_sender: Member, data: Dictionary) -> StringName:
 	if data.has("number") and not is_same(data["number"], history.next_undo()["number"]):
 		return RefuseReasons.NOT_NOW
 
-	history.undo()
-	return RefuseReasons.NONE
+	return history.undo()
 
 
 ## With "phase", only if that is still the current one, so a double click doesn't skip a phase.

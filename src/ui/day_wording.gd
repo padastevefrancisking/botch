@@ -49,6 +49,8 @@ static func count_deeds(id: StringName, view: GameView) -> int:
 
 static func _voting(view: GameView) -> String:
 	var vote := view.vote()
+	if view.player(vote["nominee"]).get("departed", false):
+		return cancelled_vote(Wording.player_name(vote["nominee"], view))
 	return (
 		"%s nominated %s.\n%s, %d needed."
 		% [
@@ -92,6 +94,8 @@ static func _last_event(view: GameView) -> String:
 					var saved := Wording.player_name(data["tied_with"], view)
 					text += ", a tie with %s. Nobody is on the block now" % saved
 				text += "."
+			LogKinds.VOTE_CANCELLED:
+				text = cancelled_vote(who)
 			LogKinds.CLAIMED:
 				var whom := Wording.player_name(data["target"], view)
 				var is_hit := i + 1 < today.size() and today[i + 1].kind == LogKinds.DIED
@@ -128,6 +132,10 @@ static func night_deaths(ids: Array, view: GameView) -> String:
 	if ids.is_empty():
 		return "Nobody died last night."
 	return "%s died last night." % Wording.join(ids.map(Wording.player_name.bind(view)))
+
+
+static func cancelled_vote(who: String) -> String:
+	return "%s left, so the vote about them doesn't count." % who
 
 
 static func votes(count: int) -> String:

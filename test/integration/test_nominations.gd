@@ -116,3 +116,44 @@ func test_it_day_10_executing_a_dead_player_is_the_days_execution() -> void:
 	GameManager.day.end()
 	GameManager.set_phase(Phases.NOMINATIONS)
 	assert_false(GameManager.day.can_nominate(_players[3], _players[4]), "one execution a day")
+
+
+## Seat 2 is on the block with 4 votes. Then seat 1 is nominated, [param seats] raise their hands,
+## and seat 1 leaves before the vote is closed.
+func _nominee_leaves(seats: Array) -> void:
+	_vote(0, 2, [0, 2, 3, 4])
+	GameManager.day.nominate(_players[3], _players[1])
+	for seat: int in seats:
+		GameManager.day.raise_hand(_players[seat])
+	GameManager.depart(_players[1])
+	GameManager.day.close_vote()
+
+
+func test_it_votes_06_rule_40_nominee_leaves_with_the_most_votes() -> void:
+	_nominee_leaves([0, 2, 3, 4, 5])
+	assert_eq(GameManager.phase, Phases.NOMINATIONS)
+	assert_eq(GameManager.day.on_block, _players[2])
+	GameManager.day.end()
+	assert_eq(GameManager.day.executed, _players[2])
+
+
+func test_it_votes_07_rule_40_nominee_leaves_with_a_tie() -> void:
+	_nominee_leaves([0, 2, 3, 4])
+	assert_eq(GameManager.day.on_block, _players[2])
+
+
+func test_it_votes_08_rule_23_rule_40_dead_voter_keeps_their_last_vote() -> void:
+	_players[4].alive = false
+	GameManager.day.nominate(_players[3], _players[1])
+	GameManager.day.raise_hand(_players[4])
+	GameManager.depart(_players[1])
+	GameManager.day.close_vote()
+	assert_eq(GameManager.phase, Phases.NOMINATIONS)
+	assert_true(_players[4].has_ghost_vote)
+
+
+func test_it_votes_09_rule_40_next_nominee_still_has_to_beat_the_block() -> void:
+	_nominee_leaves([0, 2, 3, 4, 5])
+	assert_false(GameManager.day.nominators().has(_players[3]), "their nomination is used")
+	_vote(4, 5, [0, 2, 3, 4])
+	assert_null(GameManager.day.on_block, "a tie with the 4 from before")

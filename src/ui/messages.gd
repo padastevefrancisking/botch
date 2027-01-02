@@ -13,6 +13,7 @@ const REFUSED: Dictionary[StringName, String] = {
 	RefuseReasons.REMOVED: "The host removed you from the room.",
 	RefuseReasons.NOT_ALLOWED: "You can't do that.",
 	RefuseReasons.NOT_NOW: "That isn't possible right now.",
+	RefuseReasons.SOMEONE_LEFT: "That can't be undone, because someone has left since.",
 	RefuseReasons.WAITING: "Wait for the Storyteller, then try again.",
 	RefuseReasons.BAD_REQUEST: "That didn't work. Try again.",
 }

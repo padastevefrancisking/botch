@@ -60,7 +60,7 @@ static func _who_was_told(step: Dictionary, view: GameView, awake: StringName) -
 static func _next_phase(step: Dictionary) -> String:
 	var text := "the last step"
 	for entry: Dictionary in step["entries"]:
-		if entry["kind"] == LogKinds.VOTED:
+		if entry["kind"] in [LogKinds.VOTED, LogKinds.VOTE_CANCELLED]:
 			return "closing the vote"
 		if entry["kind"] == LogKinds.PHASE:
 			text = BEGAN.get(entry["data"]["phase"], text)

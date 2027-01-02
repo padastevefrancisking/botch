@@ -64,9 +64,13 @@ func can_vote(voter: PlayerState) -> bool:
 	return self.current != null and _ask_vote(voter).allowed
 
 
+## Hands stay in seat order, so playing the game again can't change it.
 func raise_hand(voter: PlayerState) -> void:
 	if can_vote(voter) and not self.current.hands.has(voter):
 		self.current.hands.append(voter)
+		self.current.hands.sort_custom(
+			func(a: PlayerState, b: PlayerState) -> bool: return a.seat_no < b.seat_no
+		)
 
 
 func lower_hand(voter: PlayerState) -> void:
@@ -75,12 +79,21 @@ func lower_hand(voter: PlayerState) -> void:
 
 
 ## Ends the vote: counts the hands, spends the last vote of each dead voter, and updates who is on
-## the block.
+## the block. If the nominee has left, the vote doesn't count and nothing changes (RULE-40).
 func close_vote() -> void:
 	# Not during a vote, or the game ended in the middle of one
 	if GameManager.phase != Phases.VOTING:
 		return
 
+	if self.current.nominee.departed:
+		EventBus.vote_cancelled.emit(self.current.nominee.id)
+	else:
+		_count_vote()
+	self.current = null
+	GameManager.set_phase(Phases.NOMINATIONS)
+
+
+func _count_vote() -> void:
 	var best := _best_count()
 	var count := _count_hands()
 	self.current.final_count = count
@@ -96,8 +109,6 @@ func close_vote() -> void:
 	EventBus.vote_closed.emit(
 		self.current.nominee.id, PlayerState.ids(self.current.hands), count, saved
 	)
-	self.current = null
-	GameManager.set_phase(Phases.NOMINATIONS)
 
 
 ## Ends the day: executes whoever is on the block, then checks for wins that need the day to be
