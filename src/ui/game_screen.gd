@@ -31,6 +31,8 @@ const STORYTELLER_LEFT_AT_THE_END := "The Storyteller left. The host can go back
 ## Everyone's log and the way out.
 @export var log_button: Button
 @export var log_panel: LogPanel
+## Hides the list, or shows it. Not for the Storyteller.
+@export var players_button: Button
 @export var menu_button: Button
 @export var menu: GameMenu
 @export var sounds: GameSounds
@@ -47,6 +49,8 @@ const STORYTELLER_LEFT_AT_THE_END := "The Storyteller left. The host can go back
 var table: PlayerTable
 
 var _network: Main.NetworkScript
+## Lies over the game while it's open, like the windows of our own.
+var _settings_panel: Control
 ## The role on the card, or empty before we have one.
 var _role_id: StringName
 ## We had to choose, or could vote.
@@ -55,15 +59,21 @@ var _was_needed := false
 var _asked := 0
 ## What stood in the middle last: who won, or that we wait for the Storyteller.
 var _news := ""
+## We didn't hide the list ourselves. It also shows when we have to choose someone in it.
+var _wants_list := true
+var _was_over := false
 
 
-func setup(network: Main.NetworkScript) -> void:
+func setup(network: Main.NetworkScript, settings_panel: Control) -> void:
 	_network = network
+	_settings_panel = settings_panel
 	phase_bar.wanted.connect(_network.request)
 	player_panel.setup(list)
 	player_panel.chosen.connect(_on_chosen)
 	player_panel.wanted.connect(_network.request)
 	player_panel.wanted_if_sure.connect(_on_player_wanted_if_sure)
+	player_panel.actions.started.connect(_refresh_table)
+	player_panel.actions.stopped.connect(_refresh_table)
 	storyteller_panel.setup(circle)
 	storyteller_panel.wanted.connect(_network.request)
 	storyteller_panel.wanted_if_sure.connect(_on_wanted_if_sure)
@@ -78,21 +88,49 @@ func setup(network: Main.NetworkScript) -> void:
 	lobby_button.pressed.connect(_on_lobby)
 	role_button.pressed.connect(_on_role)
 	log_button.pressed.connect(log_panel.open)
+	players_button.pressed.connect(_on_players)
 	menu_button.pressed.connect(menu.open)
 	menu.leave_button.pressed.connect(_on_leave)
 	visibility_changed.connect(_on_visibility_changed)
 
 
 ## Escape closes what is open first, and only then opens the menu. The panels over the game do that
-## themselves.
+## themselves. Keys that someone types never come here.
 func _unhandled_input(event: InputEvent) -> void:
-	var is_in_room := _network.my_id != &""
-	if is_in_room and is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+	if not _is_playing():
+		return
+
+	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if card.visible:
 			card.hide()
 		else:
 			menu.open()
+	elif event.is_action_pressed(InputActions.SHOW_LOG, false, true) and log_panel.visible:
+		log_panel.hide()
+	elif _is_in_front():
+		_use_key(event)
+
+
+func _use_key(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.SHOW_LOG, false, true):
+		log_panel.open()
+	elif event.is_action_pressed(InputActions.SHOW_ROLE, false, true) and role_button.visible:
+		_on_role()
+	elif event.is_action_pressed(InputActions.SHOW_PLAYERS, false, true):
+		if players_button.visible and not players_button.disabled:
+			_on_players()
+
+
+## Not while we look for the host again.
+func _is_playing() -> bool:
+	return _network.my_id != &"" and is_visible_in_tree()
+
+
+## Whether no window lies over the game.
+func _is_in_front() -> bool:
+	var windows := [confirm, tools, phase_lengths, log_panel, menu, _settings_panel]
+	return _is_playing() and not windows.any(func(w: Control) -> bool: return w.visible)
 
 
 func open() -> void:
@@ -100,6 +138,8 @@ func open() -> void:
 	_was_needed = false
 	_asked = 0
 	_news = ""
+	_wants_list = true
+	_was_over = false
 	player_panel.open()
 	card.hide()
 	confirm.hide()
@@ -113,14 +153,21 @@ func open() -> void:
 
 func refresh() -> void:
 	var view := _network.view
+	var is_over := view.winner() != Winners.NONE
+	# The roles are shown in it
+	if is_over and not _was_over:
+		_wants_list = true
+	_was_over = is_over
 	phase_bar.update(view, _is_storyteller())
-	show_table(_is_storyteller())
+	_refresh_table()
 	table.update(view, _network.room, _network.my_id)
 	log_panel.update(view, _network.my_id)
 	sounds.update(view, _network.my_id)
 	music.update(view)
 	_refresh_role(view.role_id())
 	_refresh_panels(view)
+	# Now we know whether we have to choose
+	_refresh_table()
 	status_label.text = _status()
 	result_label.text = DayWording.result(view)
 	result_label.visible = result_label.text != ""
@@ -135,7 +182,6 @@ func refresh() -> void:
 		card.hide()
 	_news = news
 	status_label.visible = status_label.text != ""
-	var is_over := view.winner() != Winners.NONE
 	lobby_button.visible = _network.is_host() and (is_over or _network.room.is_waiting())
 	lobby_button.text = "Back to the lobby" if is_over else "End the game"
 
@@ -151,11 +197,19 @@ func _storyteller_news() -> String:
 	return STORYTELLER_LEFT_AT_THE_END if is_over else STORYTELLER_LEFT
 
 
-## The circle for the Storyteller, or the list, which leaves room for the rest.
+## The circle for the Storyteller, or the list, which leaves room for the rest. Only the list can be
+## hidden, and not while we choose someone in it (PLAY-24).
 func show_table(is_storyteller: bool) -> void:
 	table = circle if is_storyteller else list
 	circle.visible = is_storyteller
-	list_panel.visible = not is_storyteller
+	var is_choosing := player_panel.is_choosing()
+	list_panel.visible = not is_storyteller and (_wants_list or is_choosing)
+	players_button.visible = not is_storyteller
+	players_button.disabled = is_choosing
+
+
+func _refresh_table() -> void:
+	show_table(_is_storyteller())
 
 
 func show_refusal(text: String) -> void:
@@ -277,6 +331,11 @@ func _on_role() -> void:
 		card.hide()
 	else:
 		card.open(RoleDef.load_by_id(_role_id))
+
+
+func _on_players() -> void:
+	_wants_list = not _wants_list
+	_refresh_table()
 
 
 func _on_lobby() -> void:

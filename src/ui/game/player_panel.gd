@@ -82,6 +82,11 @@ func update(view: GameView, my_id: StringName, has_storyteller: bool) -> void:
 	_show_learned()
 
 
+## Whether we choose now, at night or by day, so we need the list of players.
+func is_choosing() -> bool:
+	return _is_choosing or actions.is_choosing()
+
+
 ## Whether we choose now, at night or by day, and have everyone we need. Not anymore if one of them
 ## leaves.
 func has_choice() -> bool:
