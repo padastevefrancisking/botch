@@ -106,7 +106,12 @@ release that nobody else can see until it's published.
 ## Credits
 
 - Art, sounds and music: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by
-  Pixel-boy and AAA (CC0)
+  Pixel-boy and AAA (CC0). The music from it:
+  - Menu: Manor
+  - Night: Lost Village, Temple, The Cave, Mystical
+  - Talks: Dream, Chill, Peaceful, Clearing
+  - Discussion and nominations: Ruins, Tension, Dungeon, Curse
+  - Good wins: End Theme 2
 - Music when evil wins: [Orcs Victorious](https://opengameart.org/content/orcs-victorious) by bobjt (CC0),
   after [evil entrance chords](https://freesound.org/s/653663/) by tams_kp (CC0)
 - Bell: [Old Church Bell](https://freesound.org/s/633208/) by igroglaz (CC0)
