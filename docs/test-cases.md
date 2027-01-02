@@ -836,11 +836,11 @@ A host and several clients run in one test process, connected over localhost. On
 | IT-VIEW-21 | NET-11 | Someone returns while the log is still empty | They are sent the empty log, once | Pass |
 | IT-VIEW-22 | RULE-40, RULE-27 | A voter drops with their hand up, then is marked as gone | The hand stays up, then goes; everyone sees as many votes as are counted | Pass |
 
-### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`, `test_lobby_drops.gd`
+### 2.44 Dropping, returning and changing host (`Network`): `test/integration/test_reconnect.gd`, `test_host_change.gd`, `test_who_won.gd`, `test_lobby_drops.gd`
 
 A stand-in for the room service (`FakeService`) keeps the join order and picks the next host.
-IT-CONN-12 to 14, 17, 20, 21, 24, 28, 29 and 34 are in `test_host_change.gd`. IT-CONN-31 and 36 to 43 are in
-`test_lobby_drops.gd`.
+IT-CONN-12 to 14, 17, 20, 21, 24, 28, 29 and 34 are in `test_host_change.gd`, and IT-CONN-35 and
+45 to 56 in `test_who_won.gd`. IT-CONN-31 and 36 to 43 are in `test_lobby_drops.gd`.
 
 | Test ID | Req | Case | Expected behaviour | Result |
 | --- | --- | --- | --- | --- |
@@ -878,7 +878,7 @@ IT-CONN-12 to 14, 17, 20, 21, 24, 28, 29 and 34 are in `test_host_change.gd`. IT
 | IT-CONN-32 | NET-13 | The Storyteller leaves a game on purpose (in `test_lobby_screen.gd`) | Everyone reads that they left, not that they may return; the host can end the game | Pass |
 | IT-CONN-33 | NET-11 | Return with a room that an older version of the game saved, without the second secret | Same seat and role, and the room service knows them from then on | Pass |
 | IT-CONN-34 | NET-08, PLAY-13 | The next host was away since someone won, and the host leaves during the next game | Nobody is told that the old winner won this one | Pass |
-| IT-CONN-35 | NET-08, PLAY-13 | Two people are away when someone wins, then the host leaves and one of the two becomes the host | They aren't told that there was no winner | Not run |
+| IT-CONN-35 | NET-08, PLAY-13 | Two people are away when someone wins, then the host leaves and one of the two becomes the host | Both read who won, from those who saw it | Pass |
 | IT-CONN-36 | NET-11 | Someone is away in the lobby for too long | Their seat is free after 60 seconds | Pass |
 | IT-CONN-37 | NET-11 | Someone drops, returns, and drops again within the minute | They get a new minute | Pass |
 | IT-CONN-38 | LOB-02, NET-11 | The Storyteller drops in the lobby, with and without a free seat | The spot is empty and the roles are taken back; they're held as a player, or a spectator, with the same character | Pass |
@@ -888,6 +888,18 @@ IT-CONN-12 to 14, 17, 20, 21, 24, 28, 29 and 34 are in `test_host_change.gd`. IT
 | IT-CONN-42 | NET-11 | A spectator's minute ends after the game has started | They are held until then, then gone, and the game goes on | Pass |
 | IT-CONN-43 | NET-08 | After a host change, someone drops while the Storyteller is still finding the new host | The Storyteller keeps the spot | Pass |
 | IT-CONN-44 | LOB-02, NET-07 | The Storyteller drops in the lobby after dealing, and returns as a player | The roles they dealt are no longer on their screen | Pass |
+| IT-CONN-45 | NET-08, PLAY-13 | The same after going back to the lobby, and those who saw the end find the new host last | First told that there was no winner, then who won | Pass |
+| IT-CONN-46 | NET-04 | Nonsense about who won, then two different answers | Nonsense is ignored; of two people who know as much, the first one counts | Pass |
+| IT-CONN-47 | PLAY-13 | An answer about an older game than the last one | Ignored | Pass |
+| IT-CONN-48 | PLAY-13, ST-13 | Someone drops after a win, the win is undone, the host leaves, and they return | Everyone reads that there was no winner, whoever returns too | Pass |
+| IT-CONN-49 | PLAY-13, ST-13 | Someone is away while a win is undone and the other side wins, then the host leaves | They read who really won | Pass |
+| IT-CONN-50 | PLAY-13, ST-13 | The next host was away while a win was undone, and the host leaves | Everyone reads that the game ended without a winner, the new host too | Pass |
+| IT-CONN-51 | NET-08, PLAY-13 | Only the old host saw who won, and returns as an ordinary person | Everyone then reads who won | Pass |
+| IT-CONN-52 | PLAY-13, ST-13 | The new host missed the end; first someone returns who saw a win undone, then someone who missed that | Everyone reads once that there was no winner | Pass |
+| IT-CONN-53 | PLAY-13, ST-13 | The same, but the other side won in the end, and whoever missed the undo returns first | Everyone ends up reading who really won | Pass |
+| IT-CONN-54 | PLAY-13, ST-13 | The new host saw a win but missed that it was undone, and that the other side won | They and everyone who was away end up reading who really won | Pass |
+| IT-CONN-55 | PLAY-13, ST-13 | Someone saw a win, and was away while it was undone and the other side won | Back in the lobby, they read who really won | Pass |
+| IT-CONN-56 | NET-04 | A stranger joins after the host left, and returns with a made-up winner | Ignored | Pass |
 
 ### 2.45 Ways to connect (`Transport`): `test/integration/test_transport.gd`
 
@@ -1553,7 +1565,7 @@ together with each fix, so they're "Not run" until then.
 | D-63 | `room.js` | Open: a room with only silent people never closes. | UT-ROOM-26 |
 | D-64 | `keeper.js`, `worker.js`, `room.js`, `RoomService` | Open: a refused join can skip the wait for a new host, `/join/%` and an introduction without data cause errors, and a 27th person can fit. | UT-ROOM-27 to 30 |
 | D-65 | `keeper.js`, `worker.js` | Open: only with the relay on, someone who quits while joining stays behind, and a relay that doesn't answer blocks everyone. | UT-ROOM-31, UT-ROOM-32 |
-| D-66 | `Network._become_host` | Open: if the new host was away too when someone won, whoever was away is told that there was no winner. The new host would have to ask those who saw the end. | IT-CONN-35 |
+| D-66 | `Network._become_host` | Resolved: if the new host was away too when someone won, whoever was away was told that there was no winner. | IT-CONN-35, 45 |
 | D-67 | `GameScreen` | Resolved: if the Storyteller was away after someone won, the host was asked to end the game without a winner. | IT-LOB-50 |
 | D-68 | `Requests._give_storyteller` | Resolved: the host accepted giving the Storyteller to someone who is away. Only the button was disabled. | IT-CONN-41 |
 | D-69 | `Network._receive_room` | Resolved: a Storyteller who dropped in the lobby returned as a player, and still saw the roles they had dealt. | IT-CONN-44 |

@@ -14,7 +14,8 @@ signal refused(kind: StringName, reason: StringName)
 ## [signal refused] when we can't be.
 signal connection_lost
 ## We're back in the lobby, but didn't see anyone win: the game stopped without a winner, or we were
-## away. [param reason] is a [StopReasons] id.
+## away. Sent again if someone who knows more about the end says that it was different.
+## [param reason] is a [StopReasons] id.
 signal game_stopped(reason: StringName)
 
 const HOST_PEER := 1
@@ -40,9 +41,15 @@ var _service_secret := ""
 var _code := ""
 var _transport: Transport
 var _is_leaving := false
+## How the last game ended, if we know more about it than the host. Otherwise empty. See
+## [method _last_game].
+var _own_ending := {}
 # Only for the host
 var _requests: Requests
 var _views: ViewSender
+## Who was in the room when we became the host, the old host too. Only they can tell us how the last
+## game ended.
+var _witnesses: Array[StringName] = []
 var _is_waiting := false
 var _was_paused := false
 
@@ -156,6 +163,8 @@ func _close_room() -> void:
 	my_id = &""
 	view = GameView.new()
 	_is_leaving = false
+	_own_ending = {}
+	_witnesses.clear()
 	_requests = null
 	_views = null
 
@@ -206,13 +215,15 @@ func _save_room() -> void:
 ## We're the host from now on, of a new room or of the one whose host just left.
 func _become_host() -> void:
 	my_id = _id_from(_secret)
+	_witnesses.assign(room.members.map(func(m: Member) -> StringName: return m.id))
 	if room.member_by_id(my_id) == null:
 		room.join(Member.new(my_id, _name))
 
 	var was_playing := room.is_playing
-	var winner := view.winner()
-	if was_playing:
-		room.last_winner = winner
+	var ending := _last_game()
+	room.last_winner = ending["winner"]
+	room.undone_wins = ending["undone_wins"]
+	_own_ending = {}
 	var me := room.member_by_id(my_id)
 	room.take_over(me)
 	room.bring_back(me, HOST_PEER)
@@ -229,7 +240,7 @@ func _become_host() -> void:
 	_save_room()
 	_update_everyone()
 
-	if was_playing and winner == Winners.NONE:
+	if was_playing and room.last_winner == Winners.NONE:
 		game_stopped.emit(StopReasons.HOST_LEFT)
 	_hold_spots()
 
@@ -278,6 +289,7 @@ func _become_client() -> void:
 
 func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 	var was_playing := room.is_playing
+	var old_winner := GameManager.winner
 	var reason := _requests.handle(sender, kind, data)
 	# What we knew was about a game that is over, its timer too
 	if was_playing and not room.is_playing:
@@ -286,6 +298,11 @@ func _handle(sender: Member, kind: Variant, data: Variant) -> StringName:
 		_hold_spots()
 	elif room.is_playing and not was_playing:
 		room.game_id = randi()
+		room.undone_wins = 0
+		# We see how this one ends ourselves
+		_witnesses.clear()
+	elif room.is_playing and old_winner != Winners.NONE and GameManager.winner != old_winner:
+		room.undone_wins += 1
 	if reason == RefuseReasons.NONE:
 		_update_everyone()
 	return reason
@@ -338,7 +355,7 @@ func _take_news(news: Dictionary) -> void:
 # From the others to the host. The types are Variant, because anyone could send anything
 
 @rpc("any_peer", "reliable")
-func _receive_join(display_name: Variant, secret: Variant) -> void:
+func _receive_join(display_name: Variant, secret: Variant, last_game: Variant) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
 	if not is_host() or room.member_by_peer(peer_id) != null:
 		return
@@ -358,9 +375,51 @@ func _receive_join(display_name: Variant, secret: Variant) -> void:
 		return
 	else:
 		_bring_back(member, peer_id)
+	_hear_who_won(member, last_game)
 	# Also for someone new: a spectator who dropped is forgotten by the room, but has the same id
 	_views.forget(member)
 	_update_everyone()
+
+
+## Host side: we may have been away when the last game ended, or when a win was undone.
+## [param member] joined, and may know more (PLAY-13). See [method _last_game] for
+## [param last_game], which may hold anything.
+func _hear_who_won(member: Member, last_game: Variant) -> void:
+	if room.is_playing or not _witnesses.has(member.id) or not last_game is Dictionary:
+		return
+	if not last_game.get("game_id") is int or not last_game.get("undone_wins") is int:
+		return
+	var winner: Variant = last_game.get("winner")
+	if not winner is StringName or not winner in [Winners.NONE, Winners.GOOD, Winners.EVIL]:
+		return
+	if not _knows_more(last_game, _last_game()):
+		return
+
+	var is_news: bool = winner != room.last_winner
+	room.last_winner = winner
+	room.undone_wins = last_game["undone_wins"]
+	if is_news:
+		game_stopped.emit(_stop_reason(true, true))
+
+
+## What we know about the end of the last game, or the one going on, for a new host who may have
+## missed it.
+func _last_game() -> Dictionary:
+	if not _own_ending.is_empty() and not room.is_playing:
+		return _own_ending
+	var winner := view.winner() if room.is_playing else room.last_winner
+	return {"game_id": room.game_id, "undone_wins": room.undone_wins, "winner": winner}
+
+
+## Whether [param a] is a later state of the same game than [param b], both from
+## [method _last_game]. A win can only be followed by undoing it, so whoever knows of the most
+## undone wins is right, and then whoever saw a winner.
+func _knows_more(a: Dictionary, b: Dictionary) -> bool:
+	if a["game_id"] == 0 or a["game_id"] != b["game_id"]:
+		return false
+	if a["undone_wins"] != b["undone_wins"]:
+		return a["undone_wins"] > b["undone_wins"]
+	return a["winner"] != Winners.NONE and b["winner"] == Winners.NONE
 
 
 ## [param member] returned (NET-11). Their old connection may not have noticed yet that it's dead.
@@ -403,24 +462,33 @@ func _receive_request(kind: Variant, data: Variant) -> void:
 @rpc("authority", "reliable")
 func _receive_room(member_id: StringName, room_view: Dictionary) -> void:
 	var old_host := room.host_id
-	var old_game := room.game_id
+	var old_ending := _last_game()
 	var was_playing := room.is_playing
 	var was_away := my_id == &""
 	my_id = member_id
+	_own_ending = {}
 	room.load_view(room_view)
 	_save_room()
+	var ending := _last_game()
+	if not room.is_playing and _knows_more(old_ending, ending):
+		_own_ending = old_ending
 
 	# What we knew was about a game that is over, from a host who is gone, or from before we were away
 	var is_new_host := old_host != &"" and old_host != room.host_id
-	var had_winner := view.winner() != Winners.NONE
 	if is_new_host or (not room.is_playing and (was_playing or was_away)):
 		view = GameView.new()
 	room_changed.emit()
 
-	if was_playing and not room.is_playing and not had_winner:
-		# A new host who was away may only know about an earlier game than ours
-		var knows_winner := not is_new_host or room.game_id == old_game
+	if room.is_playing:
+		return
+	if was_playing and old_ending["winner"] == Winners.NONE:
+		# A new host who was away may only know about an earlier game than ours, or an undone win
+		var is_same_game: bool = ending["game_id"] == old_ending["game_id"]
+		var knows_winner := not is_new_host or (is_same_game and _own_ending.is_empty())
 		game_stopped.emit(_stop_reason(is_new_host, knows_winner))
+	elif _knows_more(ending, old_ending) and ending["winner"] != old_ending["winner"]:
+		# What we saw or were told before has changed
+		game_stopped.emit(_stop_reason(is_new_host or not was_playing, true))
 
 
 func _stop_reason(is_new_host: bool, knows_winner: bool) -> StringName:
@@ -469,7 +537,7 @@ func _on_transport_closed() -> void:
 
 
 func _on_connected_to_server() -> void:
-	_receive_join.rpc_id(HOST_PEER, _name, _secret)
+	_receive_join.rpc_id(HOST_PEER, _name, _secret, _last_game())
 
 
 func _on_host_lost() -> void:

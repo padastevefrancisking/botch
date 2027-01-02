@@ -76,7 +76,7 @@ Before playing with friends:
 After that:
 
 - [x] Votes and undo (D-50 to D-54, D-74)
-- [ ] Connecting (D-55 to D-57), and who won when the new host was away too (D-66)
+- [x] Connecting (D-55 to D-57), and who won when the new host was away too (D-66)
 - [ ] What the screens say during a vote (D-58, D-59)
 - [ ] The room service (D-61 to D-65, D-75). It has to be put online again afterwards
 - [ ] Try to keep a browser host's game running in a hidden tab (D-60): host in Chrome, Edge and Firefox, hide the

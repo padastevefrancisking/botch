@@ -11,9 +11,9 @@ class Listener:
 
 	var heard := []
 
-	func _receive_join(display_name: Variant, secret: Variant) -> void:
-		heard.append([display_name, secret])
-		super(display_name, secret)
+	func _receive_join(display_name: Variant, secret: Variant, last_game: Variant) -> void:
+		heard.append([display_name, secret, last_game])
+		super(display_name, secret, last_game)
 
 
 const HOST := OnlineTable.HOST
@@ -313,7 +313,7 @@ func test_it_conn_27_net_08_the_host_cannot_pass_for_a_player() -> void:
 	var identity := monk._transport.identity
 	var heard: Array = _table.sides[HOST].heard
 	assert_eq(heard.size(), 5)
-	assert_eq(heard[MONK - 1], ["P3", monk._secret])
+	assert_eq(heard[MONK - 1].slice(0, 2), ["P3", monk._secret])
 	assert_false(var_to_str(heard).contains(monk._service_secret))
 	assert_false(var_to_str(heard).contains(identity))
 
