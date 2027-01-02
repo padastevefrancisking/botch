@@ -123,7 +123,7 @@ After that:
 
 - [x] Votes and undo (D-50 to D-54, D-74)
 - [x] Connecting (D-55 to D-57), and who won when the new host was away too (D-66)
-- [ ] What the screens say during a vote (D-58, D-59)
+- [x] What the screens say during a vote (D-58, D-59)
 - [ ] The room service (D-61 to D-65, D-75). It has to be put online again afterwards
 - [ ] Try to keep a browser host's game running in a hidden tab (D-60): host in Chrome, Edge and Firefox, hide the
       tab for 10 minutes, and see if a friend can still join. Then change `NET-16` and the lobby's warning

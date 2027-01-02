@@ -1232,8 +1232,8 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-DAY-UI-18 | PLAY-10, RULE-40 | The chosen player leaves while someone is asked if they are sure of their nomination | The question closes, and they can choose someone else | Pass |
 | IT-DAY-UI-19 | PLAY-09, RULE-25 | A tie without enough votes, one that clears the block, then the same count again | Only the second one says who was saved | Pass |
 | IT-DAY-UI-20 | NET-04, RULE-22 | Press "Raise hand" just as that vote closes and the next one opens | The hand isn't up in the next vote, until they press it again | Pass |
-| IT-DAY-UI-21 | PLAY-09, ST-13 | A claim waits during a vote; then it's sent back, confirmed or undone, or someone leaves | The votes so far and the votes needed are always there, with what happened last | Not run |
-| IT-DAY-UI-22 | PLAY-10, ST-12 | The nominee leaves while the nomination waits | The nominator isn't told that the Storyteller sent it back | Not run |
+| IT-DAY-UI-21 | PLAY-09, ST-13 | A claim waits during a vote; then it's sent back, confirmed or undone, or someone leaves | The votes so far and the votes needed are always there, with what happened last, for the Storyteller too | Pass |
+| IT-DAY-UI-22 | PLAY-10, ST-12 | Whoever was nominated or shot leaves while that waits | Whoever chose them reads that they left, not that the Storyteller sent it back, and can try again | Pass |
 | IT-END-UI-01 | PLAY-13, ST-15 | Show one role, then all | Everyone sees exactly those | Pass |
 | IT-END-UI-02 | PLAY-13 | Back to the lobby with hidden roles, then a second game | It asks first; nothing is left of the first game | Pass |
 | IT-END-UI-03 | PLAY-13, PLAY-04 | The game ends while the role card is open, then they open it again | It's put away, so they read who won; then it stays | Pass |
@@ -1580,8 +1580,8 @@ together with each fix, so they're "Not run" until then.
 | D-55 | `WebRtcTransport._on_welcomed` | Resolved: every retry reset the time limit, so someone who couldn't reach the host was never told. | IT-LINK-07 |
 | D-56 | `RoomService`, `WebRtcTransport` | Resolved: if the service had closed the room meanwhile, the host wasn't told that nobody could return. | IT-LINK-08, IT-LOB-52 |
 | D-57 | `RoomService._on_closed` | Resolved: when someone connected twice, the older copy got a vague message, and an older host went on hosting an empty room. | E2E-NET-08, E2E-NET-09 |
-| D-58 | `DayWording` | Open: during a vote, a waiting claim hides the votes, and other events aren't shown. | IT-DAY-UI-21 |
-| D-59 | `PlayerPanel._follow_deed` | Open: "The Storyteller sent it back", although the nominee left. | IT-DAY-UI-22 |
+| D-58 | `DayWording`, `QuestionPanel` | Resolved: during a vote, a waiting claim hid the votes, and other events weren't shown. | IT-DAY-UI-21 |
+| D-59 | `PlayerPanel._follow_deed` | Resolved: "The Storyteller sent it back", although the nominee had left. | IT-DAY-UI-22 |
 | D-60 | `keeper.js`, `room.js` | Open: a host in a hidden browser tab is replaced when someone joins or returns after 45 seconds, which ends the game (NET-16). | After a trial, see the roadmap |
 | D-61 | `keeper.js` | Open: a host who leaves can hand the room to someone who is already gone. | UT-ROOM-23 |
 | D-62 | `room.js`, `worker.js` | Open: one person can take every place, or open connections without end. | UT-ROOM-24, UT-ROOM-25 |

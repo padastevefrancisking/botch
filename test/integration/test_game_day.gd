@@ -45,15 +45,15 @@ func test_it_day_ui_01_rule_20_21_who_may_nominate_and_vote() -> void:
 	assert_eq(_play.seen_buttons(BUTLER), [], "one at a time")
 	await _play.agree()
 
-	assert_eq(_text(BUTLER), "P1 nominated P5.\n0 votes, 3 needed.")
+	assert_eq(_text(BUTLER), "P1 nominated P5.\n0 votes for P5, 3 needed.")
 	assert_eq(_play.seen_buttons(BUTLER), ["Raise hand", "Claim Slayer"])
 	assert_eq(_play.seen_buttons(CHEF), ["Use last vote"])
 	await _play.press(_play.actions(BUTLER).hand_button)
 	await _play.press(_play.actions(CHEF).hand_button)
-	assert_eq(_text(IMP), "P1 nominated P5.\n2 votes, 3 needed.")
+	assert_eq(_text(IMP), "P1 nominated P5.\n2 votes for P5, 3 needed.")
 	assert_eq(_play.seen_buttons(CHEF), ["Lower hand"])
 	await _play.press(_play.actions(BUTLER).hand_button)
-	assert_eq(_text(IMP), "P1 nominated P5.\n1 vote, 3 needed.")
+	assert_eq(_text(IMP), "P1 nominated P5.\n1 vote for P5, 3 needed.")
 	await _play.next()
 	assert_eq(_text(IMP), "P5 got 1 vote.\n3 votes are needed to execute someone.")
 	assert_eq(_play.seen_buttons(IMP), ["Claim Slayer"], "once a day")
@@ -228,7 +228,7 @@ func test_it_day_ui_09_st_16_the_storyteller_acts_for_a_player() -> void:
 	await _play.press(teller.actions.choose_button)
 	assert_eq(_play.game(HOST).confirm.question.text, "Nominate P1 for P5?")
 	await _play.sure(HOST)
-	assert_eq(_text(CHEF), "P5 nominated P1.\n0 votes, 3 needed.", "no need to confirm it")
+	assert_eq(_text(CHEF), "P5 nominated P1.\n0 votes for P1, 3 needed.", "no need to confirm it")
 
 	assert_eq(_play.seen_buttons(HOST), ["Raise hand", "Claim Slayer"], "still about P5")
 	await _play.press(teller.actions.hand_button)
@@ -353,6 +353,10 @@ func test_it_day_ui_14_everything_fits_on_the_screen() -> void:
 	await _assert_fits()
 	for side in range(1, 10):
 		await _table.send(side, RequestKinds.RAISE_HAND)
+	assert_true(await _play.shoot(IMP, BUTLER))
+	await _assert_fits()
+	await _play.agree()
+	await _assert_fits()
 	await _play.next()
 	await _assert_fits()
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
@@ -536,6 +540,66 @@ func test_it_day_ui_19_rule_25_ties_that_save_nobody() -> void:
 	assert_string_starts_with(_text(BUTLER), "P2 got 3 votes, a tie with P1.")
 	await _table.vote(BUTLER, BUTLER, [IMP, SLAYER, CHEF])
 	assert_eq(_text(BUTLER), "P6 got 3 votes." + needed % 4, "the block was already empty")
+
+
+func test_it_day_ui_21_play_09_the_votes_are_always_there() -> void:
+	await _start([IMP, POISONER])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _play.nominate(IMP, CHEF)
+	await _play.agree()
+	await _play.press(_play.actions(IMP).hand_button)
+	var claims := "P2 claims to be the Slayer, and shoots P3.\n"
+	assert_true(await _play.shoot(POISONER, VIRGIN))
+	assert_eq(_text(IMP), claims + "1 vote for P5, 3 needed.")
+	assert_eq(_text(POISONER), claims + "1 vote for P5, 3 needed. Wait for the Storyteller.")
+	assert_eq(_play.teller().question.action_label.text, claims + "1 vote for P5, 3 needed.")
+	await _table.send(BUTLER, RequestKinds.RAISE_HAND)
+	var votes := "2 votes for P5, 3 needed."
+	assert_eq(_text(IMP), claims + votes)
+	assert_eq(_play.teller().question.action_label.text, claims + votes, "while it's open")
+
+	await _play.press(_play.teller().question.back_button)
+	_assert_all_read("P1 nominated P5.\n" + votes)
+	assert_eq(_text(POISONER), "The Storyteller sent it back.\nP1 nominated P5.\n" + votes)
+	await _play.shoot(POISONER, VIRGIN)
+	await _play.agree()
+	_assert_all_read("P2 claimed to be the Slayer and shot P3. Nothing happened.\n" + votes)
+	await _table.send(HOST, RequestKinds.UNDO, {"number": _table.view(HOST).undo()["number"]})
+	_assert_all_read("The Storyteller took back the last step.\n" + votes)
+
+	await _leave(SLAYER)
+	_assert_all_read("P4 left the game.\n" + votes)
+	await _leave(CHEF)
+	var cancelled := "P5 left, so the vote about them doesn't count."
+	_assert_all_read(cancelled)
+	await _play.shoot(POISONER, VIRGIN)
+	assert_eq(_text(IMP), claims + cancelled)
+
+
+func test_it_day_ui_22_st_12_the_target_leaves_while_it_waits() -> void:
+	await _start([IMP])
+	await _play.next_until(Phases.NOMINATIONS)
+	await _play.nominate(IMP, CHEF)
+	await _leave(CHEF)
+	assert_eq(_text(IMP), "P5 left the game.\n3 votes are needed to execute someone.")
+	assert_eq(_play.seen_buttons(IMP), ["Nominate", "Claim Slayer"], "they can try again")
+	await _play.shoot(IMP, SLAYER)
+	await _leave(SLAYER)
+	assert_eq(_text(IMP), "P4 left the game.\n2 votes are needed to execute someone.")
+
+
+## The Imp and the Storyteller both read [param text].
+func _assert_all_read(text: String) -> void:
+	assert_eq(_text(IMP), text)
+	assert_eq(_play.teller().prompt.text, text)
+
+
+## [param side] leaves the game on purpose.
+func _leave(side: int) -> void:
+	var gone := _table.id(side)
+	_table.sides[side].leave_room()
+	await _table.until(func() -> bool: return GameManager.player_by_id(gone).departed)
+	await _table.settle()
 
 
 ## Six players in the first night, with the host as the last one. Returns who tells the story.
