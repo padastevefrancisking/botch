@@ -30,7 +30,7 @@ Last updated: 2027-01-02
 
 A good first game makes people want to play again, so this comes before the town and the tests above.
 
-- [ ] **Hide the player list**, with keys and hints for the buttons: stage 1 of
+- [x] **Hide the player list**, with keys and hints for the buttons: stage 1 of
       [the plan](#the-plan-for-the-guide-and-the-player-list)
 - [ ] **The Guide:** what every role does, and what the phases and words mean, so new players don't have to ask out
       loud. Stages 2 and 3 of the same plan
@@ -60,24 +60,25 @@ Voice and the journal come after the town. Whether voice goes before the mood an
 
 ## The plan for the Guide and the player list
 
-Planned on 2027-01-02, and nothing is built yet. On its own branch from `develop`. Stop after each stage for a
-review. It needs no game rules and no network code.
+Planned on 2027-01-02. Stage 1 is built, with the icons. Each stage is on its own branch from `develop`.
+Stop after each stage for a review. It needs no game rules and no network code.
 
 **The Guide** is one window over the screen, opened with a button or **G**. Tabs stick out of its top edge, like the
 menu in Stardew Valley: Roles, Phases, Terms and Basics. The open tab is joined to the page. Each page has a list on
 the left, and what you chose is explained on the right. The tabs have words, not icons.
 
-**The player list** hides and shows with **Tab** or a **Players** button.
+**The player list** hides and shows with **Q** or a **Players** button. Not Tab, because Godot and browsers
+use it to go to the next button.
 
 **The buttons at the bottom** of the game screen only show an icon. Pointing at one shows its name, its key and what it
-does. Until the owner has drawn an icon, its button shows the short name instead.
+does.
 
 | Button | Key | What it says when you point at it | Icon to draw |
 | --- | --- | --- | --- |
 | Role | R | Look at your role, or hide it | A card with a question mark |
 | Log | L | Read what has happened so far | A scroll |
 | Guide | G | Look up roles, phases and words | An open book |
-| Players | Tab | Show or hide the player list | Two heads |
+| Players | Q | Show or hide the player list | Two heads |
 | Menu | Escape | Change the settings or leave the game | A gear or three lines |
 | Tools (Storyteller) | none | Announce something, set phase lengths or end the game | A hammer or wrench |
 | Undo (Storyteller) | none | Take back the last step | An arrow bending back |
@@ -87,19 +88,18 @@ by accident. Buttons that do something in the game, such as "Nominate", keep the
 
 ### Stage 1: hide the player list
 
-- [ ] Add it to the requirements as `PLAY-24`. In [town-plan.md](town-plan.md), change "while Tab is held" to pressing
-      Tab once to show and once to hide. The town later adds where everyone is to this same list
-- [ ] Add Tab, R and L to the Input Map, Godot's list of named keys, so the key settings can change them later. They do
+- [x] Add it to the requirements as `PLAY-24`. In [town-plan.md](town-plan.md), change "while Tab is held" to pressing
+      Q once to show and once to hide. The town later adds where everyone is to this same list
+- [x] Add Q, R and L to the Input Map, Godot's list of named keys, so the key settings can change them later. They do
       nothing while someone types
-- [ ] Shorten "My role" to "Role". Pointing at any button in the table above shows its name, key and what it does. The
+- [x] Shorten "My role" to "Role". Pointing at any button in the table above shows its name, key and what it does. The
       key is read from the Input Map, so it stays right when someone changes it
-- [ ] Add the **Players** button to the bottom of the game screen, for players and spectators. The Storyteller's
+- [x] Add the **Players** button to the bottom of the game screen, for players and spectators. The Storyteller's
       circle can't be hidden
-- [ ] The list comes back by itself when you have to choose someone, at night or to nominate or claim, and hides again
+- [x] The list comes back by itself when you have to choose someone, at night or to nominate or claim, and hides again
       afterwards. It also comes back when the game ends, because the roles are shown in it
-- [ ] Tab does nothing to the list while a window is open. Godot normally uses Tab to jump between buttons, so check
-      that the arrow keys still do that
-- [ ] Tests: each button and its key, typing those letters in a note, a changed key in the hint, choosing with a
+- [x] Q does nothing while a window is open. Tab and the arrow keys still go from button to button
+- [x] Tests: each button and its key, typing those letters in a note, a changed key in the hint, choosing with a
       hidden list, the end of the game, and the Storyteller
 
 ### Stage 2: the Guide with its Roles
@@ -127,12 +127,12 @@ by accident. Buttons that do something in the game, such as "Nominate", keep the
 
 ### When the icons are drawn
 
-- [ ] The owner draws the seven icons: 12 x 12, in the style of the marks in `assets/Icons/`. No blue or red, which mean
+- [x] The owner draws the seven icons: 12 x 12, in the style of the marks in `assets/Icons/`. No blue or red, which mean
       good and evil there, and easy to see on an orange button
-- [ ] The owner makes the red herring's fish red, because that player looks like the Demon to the Fortune Teller
-- [ ] Put them on the buttons instead of the names. Undo keeps its words
+- [x] The owner makes the red herring's fish red, because that player looks like the Demon to the Fortune Teller
+- [x] Put them on the buttons instead of the names. Undo keeps its words. The open book waits for the Guide
 
-To try by hand after each stage: the keys in the web version too, because browsers also use Tab.
+To try by hand after each stage: the keys in the web version too.
 
 ## The plan for proximity voice
 

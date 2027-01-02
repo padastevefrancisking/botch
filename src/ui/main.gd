@@ -40,7 +40,7 @@ func _ready() -> void:
 	settings_panel.setup(settings)
 	menu.setup(network, new_transport, settings)
 	lobby.setup(network)
-	game.setup(network)
+	game.setup(network, settings_panel)
 	back_button.pressed.connect(network.stop_connecting)
 	menu.settings_button.pressed.connect(settings_panel.open)
 	lobby.settings_button.pressed.connect(settings_panel.open)

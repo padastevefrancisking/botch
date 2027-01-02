@@ -15,8 +15,34 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game/game_sounds.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game/game_music.tscn" id="15"]
 [ext_resource type="Script" path="res://src/ui/game/step_button.gd" id="14"]
+[ext_resource type="Script" path="res://src/ui/game/hint_button.gd" id="16"]
+[ext_resource type="Texture2D" uid="uid://d07hxqwm20an3" path="res://assets/Icons/TilesetButtons.png" id="17"]
 
-[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "log_button", "log_panel", "menu_button", "menu", "sounds", "music", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
+[sub_resource type="AtlasTexture" id="role"]
+atlas = ExtResource("17")
+region = Rect2(0, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="log"]
+atlas = ExtResource("17")
+region = Rect2(12, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="players"]
+atlas = ExtResource("17")
+region = Rect2(36, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="menu"]
+atlas = ExtResource("17")
+region = Rect2(48, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="tools"]
+atlas = ExtResource("17")
+region = Rect2(60, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="undo"]
+atlas = ExtResource("17")
+region = Rect2(72, 0, 12, 12)
+
+[node name="GameScreen" type="Control" node_paths=PackedStringArray("phase_bar", "circle", "list", "list_panel", "status_label", "message", "result_label", "player_panel", "storyteller_panel", "middle", "lobby_button", "role_button", "log_button", "players_button", "log_panel", "menu_button", "menu", "sounds", "music", "undo_button", "tools_button", "tools", "phase_lengths", "card", "confirm")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,6 +63,7 @@ middle = NodePath("Margin/Box/Table/Columns/Side/Center")
 lobby_button = NodePath("Margin/Box/Table/Columns/Side/Center/Middle/LobbyButton")
 role_button = NodePath("Margin/Box/Bottom/RoleButton")
 log_button = NodePath("Margin/Box/Bottom/LogButton")
+players_button = NodePath("Margin/Box/Bottom/PlayersButton")
 log_panel = NodePath("LogPanel")
 menu_button = NodePath("Margin/Box/Bottom/MenuButton")
 menu = NodePath("GameMenu")
@@ -135,25 +162,50 @@ layout_mode = 2
 
 [node name="RoleButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
-text = "My role"
+icon = SubResource("role")
+script = ExtResource("16")
+title = "Role"
+action = &"show_role"
+description = "Look at your role, or hide it"
 
 [node name="UndoButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
+tooltip_text = "Undo
+Take back the last step"
 text = "Undo"
+icon = SubResource("undo")
 script = ExtResource("14")
 
 [node name="ToolsButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
-text = "Tools"
+tooltip_text = "Tools
+Announce something, set phase lengths or end the game"
+icon = SubResource("tools")
 
 [node name="LogButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
-text = "Log"
+icon = SubResource("log")
+script = ExtResource("16")
+title = "Log"
+action = &"show_log"
+description = "Read what has happened so far"
+
+[node name="PlayersButton" type="Button" parent="Margin/Box/Bottom"]
+layout_mode = 2
+icon = SubResource("players")
+script = ExtResource("16")
+title = "Players"
+action = &"show_players"
+description = "Show or hide the player list"
 
 [node name="MenuButton" type="Button" parent="Margin/Box/Bottom"]
 layout_mode = 2
 size_flags_horizontal = 10
-text = "Menu"
+icon = SubResource("menu")
+script = ExtResource("16")
+title = "Menu"
+action = &"ui_cancel"
+description = "Change the settings or leave the game"
 
 [node name="StorytellerTools" parent="." instance=ExtResource("8")]
 visible = false

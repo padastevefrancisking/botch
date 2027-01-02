@@ -1328,6 +1328,22 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-SOUND-18 | PLAY-22, RULE-12 | One night someone dies, another night nobody does | The same bell | Pass |
 | IT-SOUND-19 | PLAY-21 | Back to the lobby while the sound of who won still plays | It stops | Pass |
 
+### 2.65 Hiding the player list, keys and hints (`GameScreen`, `HintButton`): `test/integration/test_game_player_list.gd`
+
+| Test ID | Req | Case | Expected behaviour | Result |
+| --- | --- | --- | --- | --- |
+| IT-LIST-01 | PLAY-24 | A player and a spectator use the button and Q, hold Q down, and the phase changes | The list hides and shows, once for each press, and stays as they left it | Pass |
+| IT-LIST-02 | PLAY-24 | R and L, for a player, a spectator and the Storyteller | The role card, only for whoever has a role; the log opens, and L closes it | Pass |
+| IT-LIST-03 | PLAY-24 | The Storyteller types "q", "r" and "l" in a note, then presses L outside it | Only the note changes; then the log opens | Pass |
+| IT-LIST-04 | PLAY-24 | Point at each button; change the key of the list, then remove it | Name, key and what it does, with the new key, which works instead of Q; no key | Pass |
+| IT-LIST-05 | PLAY-24, RULE-12 | At night with a hidden list: choose, be sent back, choose again; someone wakes who chooses nobody | It shows only while choosing, then hides; no sleeping screen changes | Pass |
+| IT-LIST-06 | PLAY-24, PLAY-10 | By day with a hidden list: nominate and claim, cancel, and be sent back | It shows only while choosing, and Q can't hide it then | Pass |
+| IT-LIST-07 | PLAY-24, PLAY-13 | The game ends with a hidden list, then the roles are shown | It comes back once, and can be hidden again | Pass |
+| IT-LIST-08 | PLAY-24 | Q, R and L with a window open; then Tab, an arrow key and Q without one | The list and the card stay as they are; the first two go from button to button, and Q still hides the list | Pass |
+| IT-LIST-09 | PLAY-24 | The Storyteller presses Q | The circle stays; there is no Players button | Pass |
+| IT-LIST-10 | PLAY-24 | Double-click "Nominate" and "Claim Slayer" with a hidden list, so everything moves | They are still choosing, and nobody is chosen | Pass |
+| IT-LIST-11 | PLAY-24 | The list shown and hidden in the smallest window | It all fits in 640 x 360; what we do is in the middle when it's hidden | Pass |
+
 ---
 
 ## 3. End-to-end tests (`test/e2e`)

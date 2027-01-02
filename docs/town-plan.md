@@ -9,7 +9,7 @@ The design of the town: what is decided, and the layout. It isn't built yet. Whe
 | --- | --- |
 | **Every house has a banner and shows who lives there** | A banner next to the door, with the player's character and name on it. The game writes those while it runs, so no new art is needed for them |
 | **Buildings show their name and who is inside** | A label above the door: "Tavern (3)", and the names when you're close to it or point at it |
-| **Tab shows all players and where they are** | A panel while Tab is held: character, name, dead or alive, and the area, such as "Library" |
+| **Q shows all players and where they are** | The player list (`PLAY-24`): press Q once to show it and once to hide it. It has each character, name, dead or alive, and the area, such as "Library" |
 | **Minimap with highlighted areas** | Yes, that's possible, and not hard. The town is divided into named areas. The minimap draws them, lights up yours, and shows the characters inside each. Pointing at an area names it |
 | **Marked spots in the square** | One for each seat, in seat order. People can walk there themselves. When nominations open, whoever is still outside the square is teleported to their spot. Nominating itself happens on screen |
 
@@ -459,7 +459,7 @@ the edge. With "Fewer animations" it appears without fading. The minimap keeps s
 The open places have curved outlines, so they are painted as areas on the map, not stored as boxes. They don't overlap, and
 no path runs through them. `VOICE-03` only names buildings today, so the town's plan extends it.
 
-**Areas for the minimap and the Tab list:** each voice space above is an area with its own name. Everything else is "North", "East",
+**Areas for the minimap and the player list:** each voice space above is an area with its own name. Everything else is "North", "East",
 "South" or "West Lane", by the side of the square it's on.
 
 **Pieces, all from files we have:** the houses in `assets/Town/`; the igloos, desert houses and overgrown house named above; the shared buildings, 7 cloth banners, fence and statue in
