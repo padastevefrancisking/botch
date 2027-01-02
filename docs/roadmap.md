@@ -108,7 +108,7 @@ Before the town:
 
 ### Fix what the reviews found
 
-The bugs are D-31 to D-74 in [test-cases.md](test-cases.md). Each group gets its own branch, in this order.
+The bugs are D-31 to D-75 in [test-cases.md](test-cases.md). Each group gets its own branch, in this order.
 
 Before playing with friends:
 
@@ -122,9 +122,9 @@ Before playing with friends:
 After that:
 
 - [x] Votes and undo (D-50 to D-54, D-74)
-- [ ] Connecting (D-55 to D-57), and who won when the new host was away too (D-66)
+- [x] Connecting (D-55 to D-57), and who won when the new host was away too (D-66)
 - [ ] What the screens say during a vote (D-58, D-59)
-- [ ] The room service (D-61 to D-65). It has to be put online again afterwards
+- [ ] The room service (D-61 to D-65, D-75). It has to be put online again afterwards
 - [ ] Try to keep a browser host's game running in a hidden tab (D-60): host in Chrome, Edge and Firefox, hide the
       tab for 10 minutes, and see if a friend can still join. Then change `NET-16` and the lobby's warning
 - [ ] The Storyteller chooses which statuses a poisoned Spy sees, not only the roles. A feature, so plan it first

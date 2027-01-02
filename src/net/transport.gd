@@ -14,6 +14,8 @@ extends Node
 signal opened(peer: MultiplayerPeer, is_host: bool)
 ## It didn't work, and won't by itself. [param reason] is a [RefuseReasons] id.
 signal failed(reason: StringName)
+## Nobody can join or return any more, but whoever is connected can play on (NET-14).
+signal closed
 
 ## Shows a room service that we're the same person after our connection dropped. It has nothing to
 ## do with the secret the host knows us by, so neither of them can pretend to be us to the other.

@@ -5,6 +5,7 @@ extends Control
 ## that show it are scenes of their own.
 
 const STORYTELLER_AWAY := "The Storyteller lost their connection. Waiting for them to return."
+const ROOM_CLOSED := "The room is closed, so nobody can join or return."
 const STORYTELLER_LEFT := "The Storyteller left the game. The host can end it."
 const STORYTELLER_LEFT_AT_THE_END := "The Storyteller left. The host can go back to the lobby."
 
@@ -125,6 +126,8 @@ func refresh() -> void:
 	result_label.visible = result_label.text != ""
 
 	message.text = _storyteller_news()
+	if message.text == "" and _network.room.is_closed:
+		message.text = ROOM_CLOSED
 	message.visible = message.text != ""
 	# The card would cover it
 	var news := message.text + result_label.text
@@ -141,7 +144,8 @@ func refresh() -> void:
 func _storyteller_news() -> String:
 	if not _network.room.is_waiting():
 		return ""
-	if _network.room.storyteller_id != &"":
+	# Nobody can return to a closed room, so there they are as good as gone
+	if _network.room.storyteller_id != &"" and not _network.room.is_closed:
 		return STORYTELLER_AWAY
 	var is_over := _network.view.winner() != Winners.NONE
 	return STORYTELLER_LEFT_AT_THE_END if is_over else STORYTELLER_LEFT

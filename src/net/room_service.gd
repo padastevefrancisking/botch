@@ -116,7 +116,9 @@ func _on_closed() -> void:
 
 	if close_code == REFUSED and reason in REASONS:
 		_refuse(reason)
-	elif close_code in [REFUSED, REPLACED] or _round == 0:
+	elif close_code == REPLACED:
+		_refuse(RefuseReasons.CONNECTED_ELSEWHERE)
+	elif close_code == REFUSED or _round == 0:
 		# Without a round we never got in, so there's nothing to return to
 		_refuse(RefuseReasons.CONNECTION_FAILED)
 

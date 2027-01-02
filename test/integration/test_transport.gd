@@ -15,6 +15,23 @@ class BrokenTransport:
 		failed.emit(RefuseReasons.CONNECTION_FAILED)
 
 
+## Lets everyone in at once, but never introduces them to the host.
+class LonelyService:
+	extends RoomService
+
+	var round_number := 1
+
+	func start(_identity_hash: String, p_code := "") -> void:
+		self.code = p_code if p_code != "" else "ABC234"
+		welcomed.emit(p_code == "", round_number, 2, [])
+
+	func reconnect() -> void:
+		welcomed.emit(false, round_number, 2, [])
+
+	func poll(_delta: float) -> void:
+		pass
+
+
 var _table: OnlineTable
 
 
@@ -87,3 +104,84 @@ func test_it_link_06_net_03_leaving_before_it_opens() -> void:
 	await wait_seconds(0.15)
 	assert_eq(network.room.code, "")
 	assert_true(network.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
+
+
+func test_it_link_07_menu_01_host_cannot_be_reached() -> void:
+	var service := LonelyService.new()
+	var transport: WebRtcTransport = add_child_autofree(WebRtcTransport.new(service))
+	transport.set_process(false)
+	watch_signals(transport)
+	transport.join("ABC234")
+	for second in 59:
+		transport._process(1.0)
+	assert_signal_not_emitted(transport, "failed")
+
+	# A new host gets the whole minute again
+	service.round_number = 2
+	service.reconnect()
+	for second in 59:
+		transport._process(1.0)
+	assert_signal_not_emitted(transport, "failed")
+	for second in 2:
+		transport._process(1.0)
+	assert_signal_emitted_with_parameters(transport, "failed", [RefuseReasons.CONNECTION_FAILED])
+
+
+func test_it_link_08_net_14_service_closed_the_room() -> void:
+	var service := LonelyService.new()
+	_table.new_transport = func() -> Transport: return WebRtcTransport.new(service)
+	await _table.open(0)
+	var network := _table.sides[HOST]
+	assert_false(network.room.is_closed)
+
+	service.refused.emit(RefuseReasons.ROOM_NOT_FOUND)
+	assert_true(network.room.is_closed)
+	assert_true(network.is_host(), "the game goes on")
+	assert_eq(_table.refusals, [])
+
+
+func test_it_link_10_menu_01_every_attempt_fails_by_itself() -> void:
+	var transport := _join_lonely()
+	for attempt in 7:
+		for second in 10:
+			transport._process(1.0)
+		transport.lost_host()
+	assert_signal_emitted_with_parameters(transport, "failed", [RefuseReasons.CONNECTION_FAILED])
+
+
+func test_it_link_11_net_11_a_lost_connection_gets_a_whole_minute() -> void:
+	var transport := _join_lonely()
+	for second in 50:
+		transport._process(1.0)
+	_connect_now(transport)
+	transport.lost_host()
+	for second in 59:
+		transport._process(1.0)
+	assert_signal_not_emitted(transport, "failed")
+
+
+func test_it_link_12_net_14_refused_while_still_connected() -> void:
+	# The room may still be there, so the way back isn't forgotten
+	var transport := _join_lonely()
+	_connect_now(transport)
+	transport.service.refused.emit(RefuseReasons.ROOM_FULL)
+	assert_signal_not_emitted(transport, "closed")
+	assert_signal_not_emitted(transport, "failed", "they can play on")
+	transport.lost_host()
+	assert_signal_emitted_with_parameters(transport, "failed", [RefuseReasons.ROOM_FULL])
+
+
+## Someone who is waiting for a host that can't be reached.
+func _join_lonely() -> WebRtcTransport:
+	var transport: WebRtcTransport = add_child_autofree(WebRtcTransport.new(LonelyService.new()))
+	transport.set_process(false)
+	watch_signals(transport)
+	transport.join("ABC234")
+	return transport
+
+
+## As if they got through to the host: a server always counts as connected.
+func _connect_now(transport: WebRtcTransport) -> void:
+	transport._peer = WebRTCMultiplayerPeer.new()
+	transport._peer.create_server()
+	transport._process(0.1)

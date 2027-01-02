@@ -21,8 +21,13 @@ var phase_seconds: Dictionary[StringName, float] = Phases.DEFAULT_SECONDS.duplic
 var is_playing := false
 ## Tells the games in this room apart. The one going on, or else the last one.
 var game_id := 0
+## How often a win in that game was undone. Whoever knows of fewer may believe in one of those, so
+## the highest count is right.
+var undone_wins := 0
 ## Who won the last game that ended here, a [Winners] id. Whoever was away can read it (PLAY-13).
 var last_winner := Winners.NONE
+## Whether the code stopped working, so nobody can join or return (NET-14). Only the host knows.
+var is_closed := false
 ## What the Storyteller wrote about each player in this game (ST-01), by player id. Only on the
 ## host's computer, and never in [method to_view], because everyone gets that.
 var notes: Dictionary[StringName, String] = {}
@@ -209,6 +214,7 @@ func to_view() -> Dictionary:
 		"storyteller": self.storyteller_id,
 		"is_playing": self.is_playing,
 		"game_id": self.game_id,
+		"undone_wins": self.undone_wins,
 		"last_winner": self.last_winner,
 		"seat_count": self.seat_count,
 		"phase_seconds": self.phase_seconds,
@@ -225,6 +231,7 @@ func load_view(view: Dictionary) -> void:
 	self.is_playing = view["is_playing"]
 	# A host with an older build of this version doesn't send these
 	self.game_id = view.get("game_id", 0)
+	self.undone_wins = view.get("undone_wins", 0)
 	self.last_winner = view.get("last_winner", Winners.NONE)
 	self.seat_count = view["seat_count"]
 	self.phase_seconds.assign(view["phase_seconds"])
