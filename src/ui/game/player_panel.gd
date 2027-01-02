@@ -115,7 +115,8 @@ func _day_prompt(waiting: Dictionary) -> String:
 	return DayWording.of(_view)
 
 
-## Notices when what we asked for by day is gone, and nothing came of it (ST-12).
+## Notices when what we asked for by day is gone, and nothing came of it (ST-12). If whoever we
+## chose left the game, the Storyteller didn't send it back.
 func _follow_deed(waiting: Dictionary) -> void:
 	var is_day := Phases.is_day(_view.phase())
 	var deeds := DayWording.count_deeds(_my_id, _view)
@@ -124,8 +125,11 @@ func _follow_deed(waiting: Dictionary) -> void:
 		_deeds = deeds
 		_sent_back_in = &""
 	elif not _deed.is_empty():
+		var has_target_left: bool = _deed["targets"].any(
+			func(id: StringName) -> bool: return _view.player(id).get("departed", false)
+		)
 		_deed = {}
-		_sent_back_in = _view.phase() if deeds == _deeds else &""
+		_sent_back_in = _view.phase() if deeds == _deeds and not has_target_left else &""
 	elif _view.phase() != _sent_back_in or deeds != _deeds:
 		# The log may arrive just after the rest, so it did happen after all
 		_sent_back_in = &""

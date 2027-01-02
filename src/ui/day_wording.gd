@@ -9,15 +9,27 @@ static func of(view: GameView) -> String:
 	var phase := view.phase()
 	if not Phases.is_day(phase) and phase != Phases.DUSK:
 		return ""
-	if not view.waiting().is_empty():
-		return Wording.action(view.waiting(), view)
 	if phase == Phases.VOTING:
 		return _voting(view)
+	if not view.waiting().is_empty():
+		return Wording.action(view.waiting(), view)
 
 	var lines := [_last_event(view)]
 	if phase == Phases.NOMINATIONS:
 		lines.append(_block(view))
 	return "\n".join(lines.filter(func(line: String) -> bool: return line != ""))
+
+
+## The votes so far and how many are needed, or why they don't count. Empty if there is no vote.
+static func vote_count(view: GameView) -> String:
+	var vote := view.vote()
+	if vote.is_empty():
+		return ""
+	var nominee := Wording.player_name(vote["nominee"], view)
+	if view.player(vote["nominee"]).get("departed", false):
+		return cancelled_vote(nominee)
+	var count := votes(vote["hands"].size())
+	return "%s for %s, %d needed." % [count, nominee, view.day()["needed"]]
 
 
 ## Who won, or empty.
@@ -47,19 +59,16 @@ static func count_deeds(id: StringName, view: GameView) -> int:
 	return deeds.size()
 
 
+## What happened last, or waits for the Storyteller, and always the votes below it.
 static func _voting(view: GameView) -> String:
-	var vote := view.vote()
-	if view.player(vote["nominee"]).get("departed", false):
-		return cancelled_vote(Wording.player_name(vote["nominee"], view))
-	return (
-		"%s nominated %s.\n%s, %d needed."
-		% [
-			Wording.player_name(vote["nominator"], view),
-			Wording.player_name(vote["nominee"], view),
-			votes(vote["hands"].size()),
-			view.day()["needed"],
-		]
-	)
+	if not view.waiting().is_empty():
+		return Wording.action(view.waiting(), view) + "\n" + vote_count(view)
+
+	var news := _last_event(view)
+	# The line about the votes already says that the nominee left. The log may also arrive later
+	if news in ["", _left(Wording.player_name(view.vote()["nominee"], view))]:
+		return vote_count(view)
+	return news + "\n" + vote_count(view)
 
 
 ## Who will be executed, and what it takes to change that (RULE-24, RULE-25).
@@ -88,6 +97,8 @@ static func _last_event(view: GameView) -> String:
 			LogKinds.NIGHT_DEATHS:
 				var is_old := view.phase() == Phases.NOMINATIONS
 				text = "" if is_old else night_deaths(data["players"], view)
+			LogKinds.NOMINATED:
+				text = "%s nominated %s." % [Wording.player_name(data["nominator"], view), who]
 			LogKinds.VOTED:
 				text = "%s got %s" % [who, votes(data["count"])]
 				if data.has("tied_with"):
@@ -107,7 +118,7 @@ static func _last_event(view: GameView) -> String:
 					var virgin := Wording.player_name(today[i - 1].data["player"], view)
 					text = "%s nominated %s, and was executed at once." % [who, virgin]
 			LogKinds.DEPARTED:
-				text = "%s left the game." % who
+				text = _left(who)
 			LogKinds.WENT_BACK:
 				text = "The Storyteller took back the last step."
 
@@ -132,6 +143,10 @@ static func night_deaths(ids: Array, view: GameView) -> String:
 	if ids.is_empty():
 		return "Nobody died last night."
 	return "%s died last night." % Wording.join(ids.map(Wording.player_name.bind(view)))
+
+
+static func _left(who: String) -> String:
+	return "%s left the game." % who
 
 
 static func cancelled_vote(who: String) -> String:

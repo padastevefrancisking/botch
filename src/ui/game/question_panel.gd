@@ -10,7 +10,7 @@ signal sent_back(number: int)
 
 const YES_NO := ["Yes", "No"]
 
-## What the player did, if they did something.
+## What the player did, if they did something, and the votes if it happened during a vote.
 @export var action_label: Label
 @export var question_label: Label
 ## What the player will read.
@@ -48,15 +48,17 @@ func update(view: GameView) -> void:
 		if visible:
 			close()
 		return
+	var done: Dictionary = question["action"]
+	# Hands still go up and down while the question is open
+	var lines := [Wording.action(done, view), DayWording.vote_count(view)]
+	action_label.text = "\n".join(lines.filter(func(line: String) -> bool: return line != ""))
+	action_label.visible = action_label.text != ""
 	if visible and question["number"] == _question["number"]:
 		return
 
 	show()
 	_question = question
 	_lies = {}
-	var done: Dictionary = question["action"]
-	action_label.text = Wording.action(done, view)
-	action_label.visible = action_label.text != ""
 	question_label.text = Wording.question(question, view)
 	back_button.visible = done["kind"] != GameAction.START
 	back_button.text = "Send back" if done["player"] != &"" else "Not now"
