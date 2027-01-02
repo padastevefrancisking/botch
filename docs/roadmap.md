@@ -26,6 +26,24 @@ Last updated: 2027-01-02
 - [ ] The host moves from Wi-Fi to a hotspot during a game: the game goes on
 - [ ] Full screen on Linux
 
+## Before the first game night, in this order
+
+A good first game makes people want to play again, so this comes before the town and the tests above.
+
+- [ ] **Hide the player list**, with keys and hints for the buttons: stage 1 of
+      [the plan](#the-plan-for-the-guide-and-the-player-list)
+- [ ] **The Guide:** what every role does, and what the phases and words mean, so new players don't have to ask out
+      loud. Stages 2 and 3 of the same plan
+- [ ] **Put the role and mark icons on the game's screens.** Words are used until then
+- [ ] **Look at every screen**, as a player and as the Storyteller, with long names and a full room. Fix what is
+      cramped, unclear or slow
+- [ ] **Listen to a whole game**, and change whatever is too loud or too quiet
+- [ ] **A short check with one friend**, on two networks and with a new build: join, drop out, return, and the host
+      leaves once
+- [ ] The Storyteller practises with the tools once
+- [ ] **The game night:** the first whole game from the list above. Host it from the Windows version, because a browser
+      host can lose the room in a hidden tab (D-60)
+
 ## Next, in this order
 
 1. **The town and walking around** (`MOVE-01` to `MOVE-11`). The design is in [town-plan.md](town-plan.md),
@@ -39,6 +57,82 @@ Last updated: 2027-01-02
    edit their own, so it never proves anything.
 
 Voice and the journal come after the town. Whether voice goes before the mood and the lights isn't decided.
+
+## The plan for the Guide and the player list
+
+Planned on 2027-01-02, and nothing is built yet. On its own branch from `develop`. Stop after each stage for a
+review. It needs no game rules and no network code.
+
+**The Guide** is one window over the screen, opened with a button or **G**. Tabs stick out of its top edge, like the
+menu in Stardew Valley: Roles, Phases, Terms and Basics. The open tab is joined to the page. Each page has a list on
+the left, and what you chose is explained on the right. The tabs have words, not icons.
+
+**The player list** hides and shows with **Tab** or a **Players** button.
+
+**The buttons at the bottom** of the game screen only show an icon. Pointing at one shows its name, its key and what it
+does. Until the owner has drawn an icon, its button shows the short name instead.
+
+| Button | Key | What it says when you point at it | Icon to draw |
+| --- | --- | --- | --- |
+| Role | R | Look at your role, or hide it | A card with a question mark |
+| Log | L | Read what has happened so far | A scroll |
+| Guide | G | Look up roles, phases and words | An open book |
+| Players | Tab | Show or hide the player list | Two heads |
+| Menu | Escape | Change the settings or leave the game | A gear or three lines |
+| Tools (Storyteller) | none | Announce something, set phase lengths or end the game | A hammer or wrench |
+| Undo (Storyteller) | none | Take back the last step | An arrow bending back |
+
+Undo keeps its words next to the icon, because they name what it takes back. It has no key, so nobody undoes something
+by accident. Buttons that do something in the game, such as "Nominate", keep their words too.
+
+### Stage 1: hide the player list
+
+- [ ] Add it to the requirements as `PLAY-24`. In [town-plan.md](town-plan.md), change "while Tab is held" to pressing
+      Tab once to show and once to hide. The town later adds where everyone is to this same list
+- [ ] Add Tab, R and L to the Input Map, Godot's list of named keys, so the key settings can change them later. They do
+      nothing while someone types
+- [ ] Shorten "My role" to "Role". Pointing at any button in the table above shows its name, key and what it does. The
+      key is read from the Input Map, so it stays right when someone changes it
+- [ ] Add the **Players** button to the bottom of the game screen, for players and spectators. The Storyteller's
+      circle can't be hidden
+- [ ] The list comes back by itself when you have to choose someone, at night or to nominate or claim, and hides again
+      afterwards. It also comes back when the game ends, because the roles are shown in it
+- [ ] Tab does nothing to the list while a window is open. Godot normally uses Tab to jump between buttons, so check
+      that the arrow keys still do that
+- [ ] Tests: each button and its key, typing those letters in a note, a changed key in the hint, choosing with a
+      hidden list, the end of the game, and the Storyteller
+
+### Stage 2: the Guide with its Roles
+
+- [ ] Add it to the requirements as `MENU-05`
+- [ ] Add G to the Input Map, and the Guide's hint
+- [ ] Build the window once, in `main.tscn` like the settings, with Godot's `TabContainer` in our colours. Only show
+      tabs that are finished
+- [ ] The Roles tab: all 22 by team, with the texts the role cards already use. The list scrolls
+- [ ] A **Guide** button in the main menu, the lobby and the game, for everyone. In the game it comes after Log
+- [ ] G, Escape and Back close it. Typing a "g" in a text box never opens it
+- [ ] It closes by itself when you have to do something, like the log, and when the screen changes
+- [ ] It never gives away a secret: it looks the same for everyone, and doesn't mark your role or the roles in play
+- [ ] Tests: every role is there, each way to open and close it, typing a "g", and the same Guide for a player, the
+      Drunk and the Storyteller
+
+### Stage 3: Phases, Terms and Basics
+
+- [ ] **Phases:** what happens in each one, and what you can do in it
+- [ ] **Terms:** the words from the glossary in [rules.md](rules.md) that players meet, and "on the block"
+- [ ] **Basics:** how each side wins, nominating and voting, what the dead can do, and how many of each team there are.
+      Those numbers come from `constants/distribution.gd`, so they can't differ from the real ones
+- [ ] The owner checks every text against [rules.md](rules.md)
+- [ ] Tests: every phase has a text, and the longest text fits at 640 x 360
+
+### When the icons are drawn
+
+- [ ] The owner draws the seven icons: 12 x 12, in the style of the marks in `assets/Icons/`. No blue or red, which mean
+      good and evil there, and easy to see on an orange button
+- [ ] The owner makes the red herring's fish red, because that player looks like the Demon to the Fortune Teller
+- [ ] Put them on the buttons instead of the names. Undo keeps its words
+
+To try by hand after each stage: the keys in the web version too, because browsers also use Tab.
 
 ## The plan for proximity voice
 
@@ -134,7 +228,6 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 ## Whenever there's time
 
 - [x] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12), in `assets/Icons/`
-- [ ] Put the icons on the game's screens. Words are used until then
 - [x] Music for each phase and for who won, all equally loud (`PLAY-20`, `PLAY-23`), and the bells, execution,
       vote and winner sounds (`PLAY-19`, `PLAY-21`)
 - [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
