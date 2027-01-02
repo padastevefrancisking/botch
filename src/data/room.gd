@@ -23,6 +23,8 @@ var is_playing := false
 var game_id := 0
 ## Who won the last game that ended here, a [Winners] id. Whoever was away can read it (PLAY-13).
 var last_winner := Winners.NONE
+## Whether the code stopped working, so nobody can join or return (NET-14). Only the host knows.
+var is_closed := false
 ## What the Storyteller wrote about each player in this game (ST-01), by player id. Only on the
 ## host's computer, and never in [method to_view], because everyone gets that.
 var notes: Dictionary[StringName, String] = {}

@@ -6,6 +6,7 @@ extends RefCounted
 const REFUSED: Dictionary[StringName, String] = {
 	RefuseReasons.ROOM_NOT_FOUND: "There is no open room with that code.",
 	RefuseReasons.CONNECTION_FAILED: "Couldn't connect. Check your internet and try again.",
+	RefuseReasons.CONNECTED_ELSEWHERE: "You connected from another copy of the game.",
 	RefuseReasons.WRONG_VERSION: "Your game and theirs are different versions. Update both.",
 	RefuseReasons.NAME_EMPTY: "Enter a name first.",
 	RefuseReasons.ROOM_FULL: "There is no space left.",

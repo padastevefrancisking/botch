@@ -157,6 +157,25 @@ func test_it_lob_08_net_08_host_leaves_the_lobby() -> void:
 	assert_eq(_names(next.lobby.storyteller), ["P2"])
 
 
+func test_it_lob_52_net_14_host_is_told_that_the_room_is_closed() -> void:
+	await _table.open(5)
+	var host := _open_window(_table.sides[HOST])
+	var other := _open_window(_table.sides[1])
+	_table.sides[HOST]._transport.closed.emit()
+	_table.sides[1]._transport.closed.emit()
+	assert_eq(host.lobby.host_notice.text, LobbyScreen.ROOM_CLOSED)
+	assert_eq(other.lobby.host_notice.text, "", "only the host is told")
+
+	# It stays during a game and after it
+	await _table.start_game(FIVE)
+	await _table.next_phase(Phases.DAWN)
+	assert_eq(host.game.message.text, GameScreen.ROOM_CLOSED)
+	assert_eq(other.game.message.text, "")
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.GOOD})
+	await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
+	assert_eq(host.lobby.host_notice.text, LobbyScreen.ROOM_CLOSED)
+
+
 func test_it_menu_12_net_16_only_a_host_in_a_browser_is_warned() -> void:
 	await _table.open(2)
 	var host := _open_window(_table.sides[HOST]).lobby
@@ -525,6 +544,16 @@ func test_it_lob_51_net_13_storyteller_returns_while_the_host_is_asked() -> void
 	assert_true(host.confirm.visible)
 	await _table.bring_back(6)
 	assert_false(host.confirm.visible, "the game goes on")
+
+
+func test_it_lob_53_net_14_storyteller_drops_from_a_closed_room() -> void:
+	await _start_with_other_storyteller()
+	var host := _open_window(_table.sides[HOST]).game
+	_table.sides[HOST]._transport.closed.emit()
+	await _table.drop(6)
+	assert_eq(host.message.text, GameScreen.STORYTELLER_LEFT, "they can't return")
+	assert_eq(host.lobby_button.text, "End the game")
+	assert_true(host.lobby_button.visible)
 
 
 func test_it_lob_47_net_11_marked_as_gone_then_returns() -> void:

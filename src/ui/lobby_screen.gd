@@ -11,6 +11,7 @@ const BROWSER_HOST := (
 	"Keep this tab in view, because a hidden tab pauses the game for everyone. "
 	+ "If you lose your connection, it ends."
 )
+const ROOM_CLOSED := "This room is closed: nobody can join or return. Open a new one to play again."
 const TO_WATCHING := "To watching"
 const TO_SEAT := "Give a seat"
 
@@ -128,7 +129,9 @@ func _host_notices(room: Room) -> PackedStringArray:
 	var out := PackedStringArray()
 	if room.has_playing_host():
 		out.append(PLAYING_HOST)
-	if _network.is_host() and is_in_browser:
+	if room.is_closed:
+		out.append(ROOM_CLOSED)
+	elif _network.is_host() and is_in_browser:
 		out.append(BROWSER_HOST)
 	elif _network.is_host() and _is_storyteller():
 		out.append(ONE_FOR_ALL)

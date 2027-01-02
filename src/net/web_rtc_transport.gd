@@ -10,9 +10,12 @@ var service: RoomService
 
 var _peer: WebRTCMultiplayerPeer
 var _is_host := false
+## Why the service won't let us back in, if it refused us while we could still play on.
+var _refusal := RefuseReasons.NONE
 var _round := 0
 var _ice_servers: Array = []
-## How long we have been without the host, and since we last asked the service for help.
+## How long it is since we were last connected to a host, or heard of a new one, and since
+## we last asked the service for help.
 var _seconds_lost := 0.0
 var _seconds_tried := 0.0
 
@@ -40,13 +43,15 @@ func join(p_code: String) -> void:
 ## maybe only our own connection failed.
 func lost_host() -> void:
 	_peer = null
-	_seconds_lost = 0.0
 	_seconds_tried = 0.0
+	if _refusal != RefuseReasons.NONE:
+		_fail(_refusal)
 
 
 func _process(delta: float) -> void:
 	self.service.poll(delta)
 	if _is_host or _is_connected():
+		_seconds_lost = 0.0
 		return
 
 	_seconds_lost += delta
@@ -73,9 +78,16 @@ func _fail(reason: StringName) -> void:
 
 
 func _on_refused(reason: StringName) -> void:
-	# The room may have closed while the service was down. Whoever is still connected can play on
-	if not (_is_host and _peer != null) and not _is_connected():
+	# Whoever is still connected can play on, unless they do so in another copy of the game
+	var can_play_on := (_is_host and _peer != null) or _is_connected()
+	if reason == RefuseReasons.CONNECTED_ELSEWHERE or not can_play_on:
 		failed.emit(reason)
+		return
+
+	_refusal = reason
+	# It closed the room while it was down, or while nobody could reach it
+	if reason == RefuseReasons.ROOM_NOT_FOUND:
+		closed.emit()
 
 
 func _on_welcomed(is_host: bool, round_number: int, connection: int, ice_servers: Array) -> void:
@@ -87,9 +99,11 @@ func _on_welcomed(is_host: bool, round_number: int, connection: int, ice_servers
 	if is_same and _peer != null and (is_host or _is_connected()):
 		return
 
+	# Only a new host is worth another minute. The service answers every time we try again
+	if round_number != _round:
+		_seconds_lost = 0.0
 	_is_host = is_host
 	_round = round_number
-	_seconds_lost = 0.0
 	_seconds_tried = 0.0
 	_peer = WebRTCMultiplayerPeer.new()
 	if is_host:

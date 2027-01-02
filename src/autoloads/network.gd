@@ -179,6 +179,7 @@ func _use(transport: Transport) -> void:
 	add_child(transport)
 	transport.opened.connect(_on_transport_opened)
 	transport.failed.connect(_on_transport_failed)
+	transport.closed.connect(_on_transport_closed)
 
 
 func _new_secret() -> String:
@@ -459,6 +460,12 @@ func _on_transport_failed(reason: StringName) -> void:
 		saved.forget()
 	_close_room()
 	refused.emit(&"", reason)
+
+
+func _on_transport_closed() -> void:
+	if is_host():
+		room.is_closed = true
+		room_changed.emit()
 
 
 func _on_connected_to_server() -> void:
