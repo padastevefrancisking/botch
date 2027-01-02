@@ -3,7 +3,7 @@
 What's being worked on, what comes next and what waits. This is the only checklist: tick or move a line
 here when it changes. What each feature must do is in [requirements.md](requirements.md).
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 ## Now: version 0.2.0, a whole game on screen
 
@@ -135,7 +135,7 @@ For a folder: `/code-review medium --include-pre-existing src/net`
 
 - [x] Draw the icons: 22 roles (16 x 16) and 11 marks (12 x 12), in `assets/Icons/`
 - [ ] Put the icons on the game's screens. Words are used until then
-- [ ] Music for each phase and for who won, all equally loud (`PLAY-20`, `PLAY-23`), and the bells, execution,
+- [x] Music for each phase and for who won, all equally loud (`PLAY-20`, `PLAY-23`), and the bells, execution,
       vote and winner sounds (`PLAY-19`, `PLAY-21`)
 - [ ] Close the five old Dependabot pull requests: three updates were made by hand, and the other two are for
       tools CI no longer uses

@@ -126,4 +126,4 @@ bus = &"Music"
 script = ExtResource("2")
 tracks = Array[ExtResource("3")]([SubResource("EvilVictorious")])
 loudness_db = 0.0
-delay = 1.5
+delay = 5.5

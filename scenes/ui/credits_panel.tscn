@@ -70,11 +70,20 @@ text = "Ninja Adventure, by Pixel-boy and AAA (CC0)"
 [node name="Part7" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2
 theme_type_variation = &"Faint"
-text = "Evil's victory"
+text = "Bell"
 
 [node name="Name7" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2
-text = "Orcs Victorious, by bobjt (CC0)"
+text = "Old Church Bell, by igroglaz (CC0)"
+
+[node name="Part8" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+theme_type_variation = &"Faint"
+text = "Evil's victory"
+
+[node name="Name8" type="Label" parent="Center/Panel/Box/Names"]
+layout_mode = 2
+text = "Orcs Victorious, by bobjt, and chords by tams_kp (CC0)"
 
 [node name="Part3" type="Label" parent="Center/Panel/Box/Names"]
 layout_mode = 2

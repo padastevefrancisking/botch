@@ -1279,7 +1279,7 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-SOUND-06 | PLAY-19, NET-11 | Someone returns to a log that comes in parts | Quiet | Pass |
 | IT-SOUND-07 | PLAY-19 | Someone leaves before time is up | Quiet at the main menu | Pass |
 | IT-SOUND-08 | PLAY-19, ST-13 | Undo back to a phase whose time was up | Quiet, as everyone has heard it | Pass |
-| IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and nobody else in the morning | Pass |
+| IT-SOUND-09 | PLAY-19, RULE-12 | An announcement at night | Only whoever is awake hears it, and in the morning nobody hears more than the bell | Pass |
 | IT-SOUND-10 | PLAY-19, ST-15 | Every role is revealed after many announcements, so the log comes again in parts | Quiet | Pass |
 | IT-SOUND-11 | PLAY-19, NET-13 | Time runs out on their screen while reconnecting | Quiet | Pass |
 | IT-SOUND-12 | PLAY-19, RULE-25 | A tie clears the block, the same count again, then every role is revealed | One sound for everyone; then none | Pass |
@@ -1299,12 +1299,13 @@ The outline and the grey can't be tested without a screen, so they are checked b
 | IT-MUSIC-09 | PLAY-23 | The volume of every mood's tracks | The talks are the quietest and the end is the loudest | Pass |
 | IT-MUSIC-10 | PLAY-20 | The Storyteller ends the game during a vote | Only the music of who won; the music that stopped for the vote doesn't come back | Pass |
 | IT-MUSIC-11 | PLAY-20 | A track is almost over | It fades out, even if its file ends suddenly; the next one is as loud as before | Pass |
-| IT-SOUND-13 | PLAY-21 | A night ends, and a day without an execution | Everyone hears the bell of dawn once, then the one of dusk | Pending |
-| IT-SOUND-14 | PLAY-21 | Someone on the block is executed; another day, the Virgin's nominator | One heavy sound each time, for everyone | Pending |
-| IT-SOUND-15 | PLAY-21 | Good wins by an execution; in another game, evil wins | Only the sound of the side that won | Pending |
-| IT-SOUND-16 | PLAY-21, ST-13 | Undo from the talks to dawn, and from the night to dusk | Quiet; going on again rings the next bell | Pending |
-| IT-SOUND-17 | PLAY-21, NET-11 | Someone returns at dawn, and after an execution | Quiet | Pending |
-| IT-SOUND-18 | PLAY-22, RULE-12 | One night someone dies, another night nobody does | The same bell | Pending |
+| IT-SOUND-13 | PLAY-21 | A night ends, and a day without an execution | Everyone hears the bell of dawn once, then the one of dusk | Pass |
+| IT-SOUND-14 | PLAY-21 | Someone on the block is executed; another day, the Virgin's nominator | One heavy sound each time, for everyone | Pass |
+| IT-SOUND-15 | PLAY-21 | Good wins by an execution; in another game, evil wins | Only the sound of the side that won | Pass |
+| IT-SOUND-16 | PLAY-21, ST-13 | Undo from the talks to dawn, and from the night to dusk | Quiet; going on again rings the next bell | Pass |
+| IT-SOUND-17 | PLAY-21, NET-11 | Someone returns at dawn, and after an execution | Quiet | Pass |
+| IT-SOUND-18 | PLAY-22, RULE-12 | One night someone dies, another night nobody does | The same bell | Pass |
+| IT-SOUND-19 | PLAY-21 | Back to the lobby while the sound of who won still plays | It stops | Pass |
 
 ---
 

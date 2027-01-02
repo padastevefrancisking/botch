@@ -138,7 +138,7 @@ func test_it_music_06_menu_02_the_music_ends_with_the_game() -> void:
 	await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
 	assert_true(_play.windows[CHEF].lobby.visible)
 	# Longer than good or evil wait for the sound of who won
-	await wait_seconds(3.0)
+	await wait_seconds(_music(CHEF).evil.delay + 1.0)
 	assert_eq(_playing(_music(CHEF)), [])
 	assert_true(_play.windows[CHEF].music.playing, "the lobby")
 
@@ -166,6 +166,7 @@ func test_it_music_08_play_20_each_side_has_its_own_music() -> void:
 		await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": winner})
 		await _fade()
 		var wanted := music.good if winner == Winners.GOOD else music.evil
+		await wait_seconds(wanted.delay)
 		await _table.until(func() -> bool: return wanted.playing)
 		assert_eq(_playing(music), [wanted])
 		# It goes on while the roles are shown
@@ -198,6 +199,7 @@ func test_it_music_10_play_20_ending_during_a_vote() -> void:
 	await _table.act(SLAYER, RequestKinds.NOMINATE, {"target": _table.id(CHEF)})
 	await _fade()
 	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	await wait_seconds(music.evil.delay)
 	await _table.until(func() -> bool: return music.evil.playing)
 	assert_eq(_playing(music), [music.evil])
 	assert_false(music.debate.stream_paused, "it's over, and doesn't wait for the vote")
@@ -217,32 +219,149 @@ func test_it_music_11_play_20_tracks_fade_at_their_end() -> void:
 
 
 func test_it_sound_13_play_21_bells_at_dawn_and_dusk() -> void:
-	pending("Needs the bells")
+	await _start()
+	_open_all()
+	await _table.next_phase(Phases.DAWN)
+	_everyone_heard(["Dawn"])
+	for phase: StringName in [Phases.TALKS, Phases.DISCUSSION, Phases.NOMINATIONS]:
+		await _table.next_phase(phase)
+		_everyone_heard([])
+	await _table.next_phase(Phases.DUSK)
+	_everyone_heard(["Dusk"])
+	await _table.next_phase(Phases.NIGHT)
+	_everyone_heard([])
 
 
 func test_it_sound_14_play_21_an_execution() -> void:
-	pending("Needs the execution sound")
+	# The Virgin sits where the Chef does in the other tests
+	await _start([Roles.IMP, Roles.POISONER, Roles.EMPATH, Roles.SLAYER, Roles.VIRGIN])
+	_open_all()
+	await _table.vote(SLAYER, EMPATH, [IMP, POISONER, SLAYER])
+	_hear_all()
+	await _table.next_phase(Phases.EXECUTION)
+	_everyone_heard(["Execution"])
+	await _table.next_phase(Phases.DUSK)
+	_everyone_heard(["Dusk"])
+
+	await _table.next_phase(Phases.NOMINATIONS)
+	_hear_all()
+	await _table.act(SLAYER, RequestKinds.NOMINATE, {"target": _table.id(CHEF)})
+	assert_false(_table.player(SLAYER).alive)
+	_everyone_heard(["Execution"])
+	await _table.next_phase(Phases.DUSK)
+	_everyone_heard(["Dusk"])
 
 
 func test_it_sound_15_play_21_each_side_has_its_own_end() -> void:
-	pending("Needs the two winner sounds")
+	await _start()
+	_open_all()
+	await _table.vote(SLAYER, IMP, [POISONER, EMPATH, SLAYER])
+	_hear_all()
+	await _table.next_phase(Phases.EXECUTION)
+	assert_eq(_table.view(SLAYER).winner(), Winners.GOOD)
+	_everyone_heard(["GoodWins"])
+	await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
+
+	# Evil wins by an execution too, with two players left alive
+	await _table.start_game(ROLE_IDS)
+	await _table.vote(SLAYER, CHEF, [IMP, POISONER, SLAYER])
+	await _table.next_phase(Phases.NIGHT)
+	await _table.play_night({POISONER: [SLAYER], IMP: [EMPATH]})
+	await _table.vote(IMP, SLAYER, [IMP, POISONER])
+	_hear_all()
+	await _table.next_phase(Phases.EXECUTION)
+	assert_eq(_table.view(SLAYER).winner(), Winners.EVIL)
+	_everyone_heard(["EvilWins"])
 
 
 func test_it_sound_16_st_13_undo_rings_no_bell() -> void:
-	pending("Needs the bells")
+	await _start()
+	_open_all()
+	await _table.next_phase(Phases.TALKS)
+	_hear_all()
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(SLAYER).phase(), Phases.DAWN)
+	_everyone_heard([])
+	await _table.next_phase(Phases.DUSK)
+	_everyone_heard(["Dusk"])
+
+	await _table.next_phase(Phases.NIGHT)
+	await _table.send(HOST, RequestKinds.UNDO)
+	assert_eq(_table.view(SLAYER).phase(), Phases.DUSK)
+	_everyone_heard([])
+	await _table.next_phase(Phases.DAWN)
+	_everyone_heard(["Dawn"])
 
 
 func test_it_sound_17_net_11_returning_rings_no_bell() -> void:
-	pending("Needs the bells")
+	await _start()
+	_open(SLAYER)
+	await _table.next_phase(Phases.DAWN)
+	await _return()
+	assert_eq(_play.heard(SLAYER), [], "dawn")
+	await _table.vote(SLAYER, CHEF, [IMP, POISONER, SLAYER])
+	await _table.next_phase(Phases.EXECUTION)
+	await _return()
+	assert_eq(_play.heard(SLAYER), [], "an execution")
+	await _table.next_phase(Phases.DUSK)
+	assert_eq(_play.heard(SLAYER), ["Dusk"], "but this is new")
 
 
 func test_it_sound_18_play_22_the_bell_tells_no_secret() -> void:
-	pending("Needs the bells")
+	await _start()
+	_open_all()
+	# Somebody dies in the first of these nights, and nobody in the second
+	for poisoned: int in [CHEF, IMP]:
+		await _table.next_phase(Phases.NIGHT)
+		var living := _living()
+		await _table.play_night({POISONER: [poisoned], IMP: [EMPATH if poisoned == CHEF else CHEF]})
+		_hear_all()
+		await _table.next_phase(Phases.DAWN)
+		assert_eq(_living(), living - 1 if poisoned == CHEF else living)
+		_everyone_heard(["Dawn"])
 
 
-func _start() -> void:
-	await _table.open(ROLE_IDS.size())
-	await _table.start_game(ROLE_IDS)
+func test_it_sound_19_play_21_the_end_stops_in_the_lobby() -> void:
+	await _start()
+	_open(SLAYER)
+	await _table.next_phase(Phases.TALKS)
+	await _table.send(HOST, RequestKinds.DECLARE_WINNER, {"winner": Winners.EVIL})
+	assert_true(_play.game(SLAYER).sounds.evil_wins.playing)
+	await _table.send(HOST, RequestKinds.BACK_TO_LOBBY)
+	assert_eq(_play.heard(SLAYER), [])
+
+
+func _start(role_ids := ROLE_IDS) -> void:
+	await _table.open(role_ids.size())
+	await _table.start_game(role_ids)
+
+
+func _open_all() -> void:
+	for side in _table.sides.size():
+		_open(side)
+
+
+## Forgets every sound so far.
+func _hear_all() -> void:
+	for side: int in _play.windows:
+		_play.heard(side)
+
+
+func _everyone_heard(expected: Array) -> void:
+	for side: int in _play.windows:
+		assert_eq(_play.heard(side), expected, "side %d" % side)
+
+
+## The Slayer drops and returns.
+func _return() -> void:
+	await _table.drop(SLAYER)
+	_play.heard(SLAYER)
+	await _table.bring_back(SLAYER)
+	assert_true(_play.game(SLAYER).visible)
+
+
+func _living() -> int:
+	return GameManager.players.filter(func(p: PlayerState) -> bool: return p.alive).size()
 
 
 func _open(side: int) -> GameMusic:
